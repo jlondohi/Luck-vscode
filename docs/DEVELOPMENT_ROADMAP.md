@@ -7,7 +7,7 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | ID | Task | Depends on | Status |
 |---|---|---|---|
 | VSC-001 | Foundation: structure, tools, tests and documentation | | VERIFIED |
-| VSC-002 | Command line adapter and summary parser | Contract with LUCK | PENDING |
+| VSC-002 | Command line adapter and summary parser | Contract with LUCK | VERIFIED |
 | VSC-003 | Selection of the executable and the data source | VSC-002 | PENDING |
 | VSC-004 | Run the active SQL file | VSC-002, VSC-003 | PENDING |
 | VSC-005 | Results and diagnostics | VSC-004 | PENDING |

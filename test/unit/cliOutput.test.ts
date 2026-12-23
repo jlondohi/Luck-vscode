@@ -1,0 +1,24 @@
+import * as assert from 'node:assert/strict';
+import { decodeConsole, hasRequiredOptions, parseDataSources } from '../../src/cli/cliOutput';
+
+describe('console output', () => {
+  it('reads UTF-8 and the Windows code page', () => {
+    assert.equal(decodeConsole(Buffer.from('Año 東京', 'utf8')), 'Año 東京');
+    assert.equal(decodeConsole(Buffer.from('Año', 'latin1')), 'Año');
+  });
+
+  it('takes only the lines that name a data source', () => {
+    assert.deepEqual(parseDataSources('LUCK_DEMO\tSQLite3\r\nMy data\tDriver\tX\n\n'), [
+      { name: 'LUCK_DEMO', driver: 'SQLite3' },
+      { name: 'My data', driver: 'Driver\tX' }
+    ]);
+    assert.deepEqual(parseDataSources('No ODBC data source is defined (Windows).\n'), []);
+  });
+
+  it('recognizes the options of the contract', () => {
+    const help = '--silent --summary FILE --params-file F --format csv --list-dsn';
+    assert.equal(hasRequiredOptions(help), true);
+    assert.equal(hasRequiredOptions(help.replace('--summary', '--summary-old')), false);
+    assert.equal(hasRequiredOptions(''), false);
+  });
+});
