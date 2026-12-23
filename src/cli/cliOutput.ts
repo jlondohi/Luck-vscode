@@ -1,0 +1,36 @@
+/** A data source of the system, as the command line lists it. */
+export interface DataSource {
+  readonly name: string;
+  readonly driver: string;
+}
+
+const requiredOptions = ['--silent', '--summary', '--params-file', '--format', '--list-dsn'];
+
+/**
+ * Decodes the console output. LUCK writes it in the code page of the system on Windows, so
+ * text that is not UTF-8 is read as windows-1252, the most common one.
+ */
+export function decodeConsole(bytes: Uint8Array): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
+/** Reads the list of data sources: only the lines with a tab name one. */
+export function parseDataSources(text: string): DataSource[] {
+  const sources: DataSource[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    const tab = line.indexOf('\t');
+    if (tab > 0) {
+      sources.push({ name: line.slice(0, tab), driver: line.slice(tab + 1).trim() });
+    }
+  }
+  return sources;
+}
+
+/** Tells whether the help of a program names every option that the extension uses. */
+export function hasRequiredOptions(helpText: string): boolean {
+  return requiredOptions.every((option) => new RegExp(`${option}(?![\\w-])`).test(helpText));
+}
