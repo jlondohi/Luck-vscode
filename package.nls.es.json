@@ -1,0 +1,7 @@
+{
+  "extension.displayName": "LUCK para VS Code (vista previa)",
+  "extension.description": "Ejecuta archivos SQL con la línea de comandos de LUCK.",
+  "capabilities.untrustedWorkspaces.description": "Los programas solo se ejecutan en áreas de trabajo de confianza.",
+  "capabilities.virtualWorkspaces.description": "LUCK necesita archivos guardados en el disco.",
+  "command.showLog.title": "Mostrar registro"
+}

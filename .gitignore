@@ -1,0 +1,26 @@
+# Dependencies and portable tools
+node_modules/
+.tools/
+
+# Build and test output
+out/
+dist/
+*.vsix
+*.tsbuildinfo
+.vscode-test/
+coverage/
+
+# Local records and settings, never published
+docs/DEVELOPMENT_LOG.md
+.claude/
+.env
+.env.*
+*.log
+*.pem
+
+# Parameter files can hold private values
+*.sqlp
+!test/fixtures/**/*.sqlp
+
+.DS_Store
+Thumbs.db
