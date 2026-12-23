@@ -1,5 +1,5 @@
 import * as assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import * as path from 'node:path';
 
 const root = path.resolve(__dirname, '..', '..', '..');
@@ -21,6 +21,24 @@ describe('extension manifest', () => {
 
   it('is translated to Spanish completely', () => {
     assert.deepEqual(Object.keys(spanish).sort(), Object.keys(english).sort());
+  });
+
+  it('translates every message of the code', () => {
+    const messages = readdirSync(path.join(root, 'src'), { recursive: true, encoding: 'utf8' })
+      .filter((name) => name.endsWith('.ts'))
+      .flatMap((name) => [...readFileSync(path.join(root, 'src', name), 'utf8').matchAll(/l10n\.t\(\s*'([^']+)'/g)])
+      .map((match) => match[1] ?? '');
+    assert.ok(messages.length > 0);
+    assert.deepEqual(Object.keys(readJson('l10n/bundle.l10n.es.json')).sort(), [...new Set(messages)].sort());
+  });
+
+  it('lets only the user choose the program and its variables', () => {
+    const { contributes } = readJson('package.json') as {
+      contributes: { configuration: { properties: Record<string, { scope: string }> } };
+    };
+    const { properties } = contributes.configuration;
+    assert.equal(properties['luck.executablePath']?.scope, 'machine');
+    assert.equal(properties['luck.environmentVariables']?.scope, 'machine');
   });
 
   it('never activates by itself', () => {

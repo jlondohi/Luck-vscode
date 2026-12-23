@@ -1,1 +1,25 @@
-{}
+{
+  "Name of the data source": "Nombre de la fuente de datos",
+  "Only the name of an ODBC data source: never a password or a connection string.": "Solo el nombre de una fuente de datos ODBC: nunca una contraseña ni una cadena de conexión.",
+  "Enter a name without ; { } or line breaks.": "Escribe un nombre sin ; { } ni saltos de línea.",
+  "LUCK: reading the data sources": "LUCK: leyendo las fuentes de datos",
+  "The data sources could not be listed. Enter the name.": "No se pudieron listar las fuentes de datos. Escribe el nombre.",
+  "current": "actual",
+  "Enter a name...": "Escribir un nombre...",
+  "Data source for this workspace": "Fuente de datos de esta área de trabajo",
+  "LUCK data source": "Fuente de datos de LUCK",
+  "Data source that LUCK uses in this workspace": "Fuente de datos que LUCK usa en esta área de trabajo",
+  "Select data source": "Seleccionar fuente de datos",
+  "LUCK data source: {0}": "Fuente de datos de LUCK: {0}",
+  "LUCK runs only in a trusted workspace.": "LUCK solo se ejecuta en un área de trabajo de confianza.",
+  "Select the command line program of LUCK first.": "Selecciona primero el programa de línea de comandos de LUCK.",
+  "The path of the LUCK program must be absolute.": "La ruta del programa de LUCK debe ser absoluta.",
+  "Select the command line program of LUCK: Luck-cli.exe on Windows, Luck on Linux.": "Selecciona el programa de línea de comandos de LUCK: Luck-cli.exe en Windows, Luck en Linux.",
+  "The LUCK program was not found in the configured path.": "No se encontró el programa de LUCK en la ruta configurada.",
+  "The LUCK program cannot be inside the open workspace, where the project could replace it.": "El programa de LUCK no puede estar dentro del área de trabajo abierta, donde el proyecto podría reemplazarlo.",
+  "The LUCK program could not be started. Check its permissions and the policies of the system.": "No se pudo iniciar el programa de LUCK. Revisa sus permisos y las directivas del sistema.",
+  "This version of LUCK does not have the options that the extension needs.": "Esta versión de LUCK no tiene las opciones que la extensión necesita.",
+  "LUCK: checking the program": "LUCK: comprobando el programa",
+  "Select Program": "Seleccionar programa",
+  "Select the command line program of LUCK": "Selecciona el programa de línea de comandos de LUCK"
+}

@@ -42,8 +42,39 @@
         "command": "luck.showLog",
         "title": "%command.showLog.title%",
         "category": "LUCK"
+      },
+      {
+        "command": "luck.selectExecutable",
+        "title": "%command.selectExecutable.title%",
+        "category": "LUCK"
+      },
+      {
+        "command": "luck.selectDataSource",
+        "title": "%command.selectDataSource.title%",
+        "category": "LUCK"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "LUCK",
+      "properties": {
+        "luck.executablePath": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "%configuration.executablePath.description%"
+        },
+        "luck.environmentVariables": {
+          "type": "array",
+          "scope": "machine",
+          "default": [],
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z_0-9]*$"
+          },
+          "description": "%configuration.environmentVariables.description%"
+        }
+      }
+    }
   },
   "scripts": {
     "clean": "node scripts/clean.mjs",

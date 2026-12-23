@@ -27,7 +27,6 @@ export const listArguments: readonly string[] = ['--list-dsn'];
  * connection string, so the characters that would add attributes to it are refused.
  */
 export function isValidDataSource(name: string): boolean {
-  // eslint-disable-next-line no-control-regex -- control characters are what is refused
   return name.trim() !== '' && !/[;{}\u0000-\u001f\u007f]/.test(name);
 }
 

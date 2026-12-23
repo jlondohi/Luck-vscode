@@ -19,8 +19,16 @@ Run every command from the root of the repository.
 | `npm run test:extension` | Tests in the Extension Development Host (compile first) |
 | `npm test` | All of the above |
 
-The extension tests download VS Code to `.vscode-test/` and use temporary folders for the user data and the
-extensions, never the profile of the developer. `TEST_CODE_VERSION` chooses another version of VS Code.
+The extension tests use VS Code 1.151.1, already extracted in `.vscode-test/` or named by `LUCK_TEST_CODE`. They never
+download it. They run two suites, each with a temporary profile and Workspace Trust enabled, never the profile of the
+developer:
+
+- **Trusted:** the tests of `test/extension/`, in an empty window.
+- **Restricted:** the tests of `test/extension/restricted/`, in an untrusted folder whose `.vscode/settings.json` tries to
+  choose the program.
+
+VS Code keeps its own sandbox and receives only the environment variables listed in `scripts/runExtensionTests.mjs`.
+Each suite checks the version and the trust of its window, and fails when they are not the expected ones.
 
 npm hooks such as `pretest` do not run, because `ignore-scripts` disables them: chain the steps explicitly.
 
@@ -40,6 +48,14 @@ To debug, press `F5` (**Run Extension**).
 | `l10n/`, `package.nls*.json` | Texts, in English and Spanish | |
 
 The code is compiled with `tsc` and not bundled: the extension has no runtime dependencies.
+
+## How a program starts
+
+- `GuardedRunner` checks the trust of the workspace before every start, besides the check of each command.
+- The path of the program comes only from the settings of the user. Its name must be the one of the command line of LUCK
+  and it cannot be inside the workspace; both are checked before it is started for the first time.
+- The program receives only the environment variables listed in `src/cli/childEnvironment.ts`, and the ones that the user
+  adds in `luck.environmentVariables`. VS Code and Node.js variables are always removed.
 
 ## Versions
 

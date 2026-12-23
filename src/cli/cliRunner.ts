@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { childEnvironment } from './childEnvironment';
 
 /** A program to start: the arguments are always separate and never go through a shell. */
 export interface CliInvocation {
@@ -53,19 +54,15 @@ class TailBuffer {
   }
 }
 
-/** Returns the environment for the program, without what VS Code adds for its own processes. */
-export function childEnvironment(source: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  return Object.fromEntries(
-    Object.entries(source).filter(([name]) => !/^(ELECTRON_|VSCODE_|NODE_OPTIONS$)/i.test(name))
-  );
-}
-
 /** Runs the command line as a child process. */
 export class ProcessRunner implements CliRunner {
+  /** `extraVariables` returns the names that the user allows besides the ones of the contract. */
+  constructor(private readonly extraVariables: () => readonly string[] = () => []) {}
+
   start(invocation: CliInvocation): CliProcess {
     const child = spawn(invocation.executable, invocation.args, {
       cwd: invocation.cwd,
-      env: childEnvironment(process.env),
+      env: childEnvironment(process.env, process.platform, this.extraVariables()),
       shell: false,
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe']
