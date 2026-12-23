@@ -1,0 +1,7 @@
+**
+!package.json
+!package.nls.json
+!package.nls.*.json
+!README.md
+!out/src/**/*.js
+!l10n/*.json
