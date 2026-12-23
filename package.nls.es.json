@@ -3,5 +3,9 @@
   "extension.description": "Ejecuta archivos SQL con la línea de comandos de LUCK.",
   "capabilities.untrustedWorkspaces.description": "Los programas solo se ejecutan en áreas de trabajo de confianza.",
   "capabilities.virtualWorkspaces.description": "LUCK necesita archivos guardados en el disco.",
-  "command.showLog.title": "Mostrar registro"
+  "command.showLog.title": "Mostrar registro",
+  "command.selectExecutable.title": "Seleccionar programa",
+  "command.selectDataSource.title": "Seleccionar fuente de datos",
+  "configuration.executablePath.description": "Ruta absoluta del programa de línea de comandos de LUCK: Luck-cli.exe en Windows, Luck en Linux. Solo se puede definir en la configuración de usuario, y el programa no puede estar dentro del área de trabajo abierta.",
+  "configuration.environmentVariables.description": "Nombres de otras variables de entorno que LUCK puede recibir, para los controladores ODBC que las necesiten. Escribe solo los nombres, nunca los valores."
 }

@@ -1,8 +1,7 @@
 import * as assert from 'node:assert/strict';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
-import { childEnvironment, ProcessRunner } from '../../src/cli/cliRunner';
-import { checkExecutable } from '../../src/cli/executable';
+import { ProcessRunner } from '../../src/cli/cliRunner';
 
 const cwd = tmpdir();
 const runner = new ProcessRunner();
@@ -59,22 +58,14 @@ describe('ProcessRunner', () => {
       assert.equal(exit.code, 130);
     }
   });
-});
 
-describe('childEnvironment', () => {
-  it('removes only what VS Code adds', () => {
-    const source = { PATH: 'p', ELECTRON_RUN_AS_NODE: '1', VSCODE_PID: '2', NODE_OPTIONS: 'x', ODBCINI: 'i' };
-    assert.deepEqual(childEnvironment(source), { PATH: 'p', ODBCINI: 'i' });
-  });
-});
-
-describe('checkExecutable', () => {
-  it('names each problem', async () => {
-    assert.equal(await checkExecutable('', runner), 'not-set');
-    assert.equal(await checkExecutable('Luck', runner), 'not-absolute');
-    assert.equal(await checkExecutable(path.join(cwd, 'luck-does-not-exist'), runner), 'not-found');
-    assert.equal(await checkExecutable(cwd, runner), 'not-found');
-    assert.equal(await checkExecutable(__filename, runner), 'not-started');
-    assert.equal(await checkExecutable(process.execPath, runner), 'not-supported');
+  it('does not pass the other variables of the environment', async () => {
+    process.env['LUCK_TEST_SECRET'] = 'synthetic';
+    try {
+      const exit = await node('process.stdout.write(String("LUCK_TEST_SECRET" in process.env))').finished;
+      assert.equal(Buffer.from(exit.stdout).toString(), 'false');
+    } finally {
+      delete process.env['LUCK_TEST_SECRET'];
+    }
   });
 });

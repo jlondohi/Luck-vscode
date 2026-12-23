@@ -1,0 +1,99 @@
+import { stat } from 'node:fs/promises';
+import * as vscode from 'vscode';
+import { checkLocation, probeExecutable, type ExecutableProblem } from '../cli/executable';
+import { readExecutablePath, saveExecutablePath } from '../configuration/extensionSettings';
+import type { CommandServices } from './services';
+
+/** Tells whether programs can run here, and explains it when they cannot. */
+export function ensureTrusted(): boolean {
+  if (!vscode.workspace.isTrusted) {
+    void vscode.window.showErrorMessage(vscode.l10n.t('LUCK runs only in a trusted workspace.'));
+    return false;
+  }
+  return true;
+}
+
+function describeProblem(problem: ExecutableProblem): string {
+  switch (problem) {
+    case 'not-set':
+      return vscode.l10n.t('Select the command line program of LUCK first.');
+    case 'not-absolute':
+      return vscode.l10n.t('The path of the LUCK program must be absolute.');
+    case 'not-luck':
+      return vscode.l10n.t('Select the command line program of LUCK: Luck-cli.exe on Windows, Luck on Linux.');
+    case 'not-found':
+      return vscode.l10n.t('The LUCK program was not found in the configured path.');
+    case 'in-workspace':
+      return vscode.l10n.t('The LUCK program cannot be inside the open workspace, where the project could replace it.');
+    case 'not-started':
+      return vscode.l10n.t('The LUCK program could not be started. Check its permissions and the policies of the system.');
+    case 'not-supported':
+      return vscode.l10n.t('This version of LUCK does not have the options that the extension needs.');
+  }
+}
+
+/** Programs that answered the probe in this session, by path, with the state of their file. */
+const probed = new Map<string, string>();
+
+/** Checks the program. Its location is checked every time; it is probed again when its file changes. */
+async function findProblem(executable: string, services: CommandServices): Promise<ExecutableProblem | undefined> {
+  const folders = (vscode.workspace.workspaceFolders ?? [])
+    .filter(({ uri }) => uri.scheme === 'file')
+    .map(({ uri }) => uri.fsPath);
+  const locationProblem = await checkLocation(executable, folders);
+  if (locationProblem !== undefined) {
+    return locationProblem;
+  }
+  const fileState = await stat(executable).then(({ mtimeMs, size }) => `${mtimeMs}:${size}`, () => undefined);
+  if (fileState !== undefined && probed.get(executable) === fileState) {
+    return undefined;
+  }
+  const problem = await vscode.window.withProgress(
+    { location: vscode.ProgressLocation.Window, title: vscode.l10n.t('LUCK: checking the program') },
+    () => probeExecutable(executable, services.runner)
+  );
+  if (problem === undefined && fileState !== undefined) {
+    probed.set(executable, fileState);
+  }
+  // The path is not logged: it can hold the name of the user.
+  services.log.info(`Program check: ${problem ?? 'valid'}`);
+  return problem;
+}
+
+/** Returns the program of the user once it is valid; otherwise offers to select one. */
+export async function requireExecutable(services: CommandServices): Promise<string | undefined> {
+  if (!ensureTrusted()) {
+    return undefined;
+  }
+  const executable = readExecutablePath();
+  const problem = await findProblem(executable, services);
+  if (problem === undefined) {
+    return executable;
+  }
+  const select = vscode.l10n.t('Select Program');
+  const answer = await vscode.window.showErrorMessage(describeProblem(problem), select);
+  return answer === select ? selectExecutable(services) : undefined;
+}
+
+/** Asks for the program, checks it and saves it in the settings of the user. */
+export async function selectExecutable(services: CommandServices): Promise<string | undefined> {
+  if (!ensureTrusted()) {
+    return undefined;
+  }
+  const [selected] =
+    (await vscode.window.showOpenDialog({
+      title: vscode.l10n.t('Select the command line program of LUCK'),
+      canSelectMany: false,
+      ...(process.platform === 'win32' ? { filters: { 'Luck-cli': ['exe'] } } : {})
+    })) ?? [];
+  if (selected === undefined) {
+    return undefined;
+  }
+  const problem = await findProblem(selected.fsPath, services);
+  if (problem !== undefined) {
+    void vscode.window.showErrorMessage(describeProblem(problem));
+    return undefined;
+  }
+  await saveExecutablePath(selected.fsPath);
+  return selected.fsPath;
+}
