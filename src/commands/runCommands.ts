@@ -1,0 +1,283 @@
+import * as path from 'node:path';
+import * as vscode from 'vscode';
+import { buildRunArguments, isValidDataSource } from '../cli/cliArguments';
+import { decodeConsole } from '../cli/cliOutput';
+import type { CliExit, CliProcess } from '../cli/cliRunner';
+import { createRunFolder, pruneRunFolders } from '../cli/runFolder';
+import { interpretRun, type RunOutcome } from '../summary/runOutcome';
+import { readSummary, type StatementResult } from '../summary/runSummary';
+import { selectDataSource } from './dataSourceCommands';
+import { ensureTrusted, requireExecutable } from './executableCommands';
+import type { CommandServices } from './services';
+
+/** Runs whose files are kept, counting the new one. */
+const keptRuns = 10;
+/** A driver can take long to obey; after this time the user can force the end. */
+const forcedEndDelayMs = 10_000;
+const maxDetailLength = 300;
+
+/** Asks whether to save the file before the run. */
+export type SaveQuestion = (fileName: string) => Promise<boolean>;
+
+async function askToSave(fileName: string): Promise<boolean> {
+  const save = vscode.l10n.t('Save and Run');
+  const answer = await vscode.window.showWarningMessage(
+    vscode.l10n.t('{0} has changes that are not saved. LUCK runs the file on the disk.', fileName),
+    { modal: true },
+    save
+  );
+  return answer === save;
+}
+
+function isSqlFile({ uri }: vscode.TextDocument): boolean {
+  return uri.scheme === 'file' && path.extname(uri.fsPath).toLowerCase() === '.sql';
+}
+
+function isUnsaved(document: vscode.TextDocument): boolean {
+  return document.isDirty;
+}
+
+/** Makes a text of LUCK or of a driver fit for a notification, where "[a](b)" would be a link. */
+export function toDetail(text: string): string {
+  const line = text.replace(/\s+/g, ' ').trim().replaceAll('](', '] (');
+  return line.length > maxDetailLength ? `${line.slice(0, maxDetailLength)}...` : line;
+}
+
+function lastLine(bytes: Uint8Array): string {
+  return toDetail(decodeConsole(bytes).trimEnd().split(/\r?\n/).at(-1) ?? '');
+}
+
+function lineOf(statement: StatementResult | undefined): string {
+  return statement?.line?.toString() ?? vscode.l10n.t('unknown');
+}
+
+/** Everything that the message about the end of a run needs. */
+interface FinishedRun {
+  readonly outcome: RunOutcome;
+  readonly exit: CliExit;
+  readonly fileName: string;
+  readonly dataSource: string;
+  readonly cancelled: boolean;
+}
+
+function showOutcome({ outcome, exit, fileName, dataSource, cancelled }: FinishedRun): void {
+  const { kind, statements } = outcome;
+  const executed = statements.filter(({ status }) => status === 'executed').length;
+  switch (kind) {
+    case 'completed':
+      void vscode.window.showInformationMessage(
+        vscode.l10n.t('LUCK ran {0}. Statements executed: {1}.', fileName, executed)
+      );
+      return;
+    case 'statement-failed': {
+      const failed = statements.find(({ status }) => status === 'failed');
+      void vscode.window.showErrorMessage(
+        vscode.l10n.t(
+          'Statement {0} of {1} failed (line {2}). {3}',
+          failed?.number ?? '', fileName, lineOf(failed), toDetail(failed?.error ?? '')
+        )
+      );
+      return;
+    }
+    case 'assertion-failed': {
+      const failed = statements.find(({ status }) => status === 'assertion-failed');
+      void vscode.window.showErrorMessage(
+        vscode.l10n.t(
+          'The assertion of statement {0} of {1} was not met (line {2}).',
+          failed?.number ?? '', fileName, lineOf(failed)
+        )
+      );
+      return;
+    }
+    case 'refused':
+      void vscode.window.showErrorMessage(
+        vscode.l10n.t('LUCK did not accept {0} and executed nothing. {1}', fileName, lastLine(exit.stderr))
+      );
+      return;
+    case 'not-connected':
+      void vscode.window.showErrorMessage(
+        vscode.l10n.t(
+          'LUCK could not connect to {0} and executed nothing. {1}',
+          toDetail(dataSource), lastLine(exit.stderr)
+        )
+      );
+      return;
+    case 'cancelled':
+      void vscode.window.showWarningMessage(
+        vscode.l10n.t(
+          'The run of {0} was cancelled. Statements executed before, which are not undone: {1}.',
+          fileName, executed
+        )
+      );
+      return;
+    case 'unknown':
+      void vscode.window.showWarningMessage(
+        cancelled
+          ? vscode.l10n.t(
+              'The run of {0} was stopped and its result is unknown. Some statements may have been executed: check the database.',
+              fileName
+            )
+          : vscode.l10n.t(
+              'LUCK ended without confirming the result of {0} (exit code {1}). Some statements may have been executed: check the database.',
+              fileName, exit.code ?? vscode.l10n.t('unknown')
+            )
+      );
+  }
+}
+
+/** Runs the active .sql file, one at a time in each window: a repeated key must not run it twice. */
+export class FileRunner implements vscode.Disposable {
+  private busy = false;
+  private active: CliProcess | undefined;
+  private cancelled = false;
+  private forcedEndTimer: NodeJS.Timeout | undefined;
+
+  constructor(
+    private readonly services: CommandServices,
+    private readonly storageFolder: string,
+    private readonly confirmSave: SaveQuestion = askToSave
+  ) {}
+
+  /** Returns how the run ended, or undefined when it did not start. */
+  async runActiveFile(): Promise<RunOutcome | undefined> {
+    if (!ensureTrusted()) {
+      return undefined;
+    }
+    const document = vscode.window.activeTextEditor?.document;
+    if (document === undefined || !isSqlFile(document)) {
+      void vscode.window.showErrorMessage(vscode.l10n.t('Open a .sql file saved on the disk to run it.'));
+      return undefined;
+    }
+    if (this.busy) {
+      void vscode.window.showWarningMessage(vscode.l10n.t('LUCK is already running a file in this window.'));
+      return undefined;
+    }
+    this.busy = true;
+    try {
+      return await this.run(document);
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  /** Asks LUCK to stop, and offers to force it when it does not obey. */
+  cancel(): void {
+    const process = this.active;
+    if (process === undefined || this.cancelled) {
+      return;
+    }
+    this.cancelled = true;
+    process.interrupt();
+    this.forcedEndTimer = setTimeout(() => {
+      void this.offerForcedEnd(process);
+    }, forcedEndDelayMs);
+  }
+
+  /** No program outlives the window that started it. */
+  dispose(): void {
+    clearTimeout(this.forcedEndTimer);
+    this.active?.terminate();
+  }
+
+  private async run(document: vscode.TextDocument): Promise<RunOutcome | undefined> {
+    const executable = await requireExecutable(this.services);
+    if (executable === undefined) {
+      return undefined;
+    }
+    const stored = this.services.dataSource.get();
+    const dataSource =
+      stored !== undefined && isValidDataSource(stored) ? stored : await selectDataSource(this.services);
+    if (dataSource === undefined || !(await this.ensureSaved(document))) {
+      return undefined;
+    }
+    const fileName = path.basename(document.uri.fsPath);
+    return vscode.window.withProgress(
+      {
+        location: vscode.ProgressLocation.Notification,
+        title: vscode.l10n.t('LUCK: running {0} on {1}', fileName, dataSource),
+        cancellable: true
+      },
+      async (...[, token]) => {
+        const listener = token.onCancellationRequested(() => {
+          this.cancel();
+        });
+        try {
+          return await this.execute(document.uri.fsPath, executable, dataSource, token);
+        } finally {
+          listener.dispose();
+        }
+      }
+    );
+  }
+
+  private async ensureSaved(document: vscode.TextDocument): Promise<boolean> {
+    if (!isUnsaved(document)) {
+      return true;
+    }
+    if (!(await this.confirmSave(path.basename(document.uri.fsPath)))) {
+      return false;
+    }
+    await document.save();
+    if (isUnsaved(document)) {
+      void vscode.window.showErrorMessage(vscode.l10n.t('The file could not be saved, so it was not run.'));
+      return false;
+    }
+    return true;
+  }
+
+  private async execute(
+    sqlFile: string,
+    executable: string,
+    dataSource: string,
+    token: vscode.CancellationToken
+  ): Promise<RunOutcome | undefined> {
+    const { log, runner } = this.services;
+    try {
+      await pruneRunFolders(this.storageFolder, keptRuns - 1);
+    } catch {
+      // A file of an old run can be open in another program; the next run tries again.
+      log.warn('Run: some old files could not be deleted');
+    }
+    let exit: CliExit;
+    let summaryFile: string;
+    try {
+      const files = await createRunFolder(this.storageFolder);
+      summaryFile = files.summaryFile;
+      const args = buildRunArguments({
+        sqlFile, dataSource, summaryFile, output: { folder: files.outputFolder, format: 'csv' }
+      });
+      if (token.isCancellationRequested) {
+        return undefined;
+      }
+      this.cancelled = false;
+      // The folder of the run, and not the one of the project, whose files could affect the program.
+      this.active = runner.start({ executable, args, cwd: files.folder });
+      exit = await this.active.finished;
+    } catch {
+      // The error is not logged: its text can hold the arguments.
+      log.error('Run: the program could not be started');
+      void vscode.window.showErrorMessage(vscode.l10n.t('The run could not be started. Nothing was executed.'));
+      return undefined;
+    } finally {
+      this.active = undefined;
+      clearTimeout(this.forcedEndTimer);
+    }
+    const outcome = interpretRun(exit.code, await readSummary(summaryFile));
+    // Neither the file, the data source nor the messages of LUCK: they can hold private data.
+    log.info(`Run: ${outcome.kind}, exit code ${exit.code ?? 'none'}, statements ${outcome.statements.length}`);
+    showOutcome({ outcome, exit, fileName: path.basename(sqlFile), dataSource, cancelled: this.cancelled });
+    return outcome;
+  }
+
+  private async offerForcedEnd(process: CliProcess): Promise<void> {
+    const force = vscode.l10n.t('Force End');
+    const answer = await vscode.window.showWarningMessage(
+      vscode.l10n.t('LUCK is still waiting for the database. If you force the end, the result will be unknown.'),
+      force
+    );
+    // The answer can arrive when the run already ended.
+    if (answer === force && this.active === process) {
+      process.terminate();
+    }
+  }
+}

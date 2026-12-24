@@ -3,6 +3,7 @@
   "extension.description": "Runs SQL files through the command line of LUCK.",
   "capabilities.untrustedWorkspaces.description": "Programs run only in trusted workspaces.",
   "capabilities.virtualWorkspaces.description": "LUCK needs files saved on the disk.",
+  "command.runFile.title": "Run SQL File",
   "command.showLog.title": "Show Log",
   "command.selectExecutable.title": "Select Program",
   "command.selectDataSource.title": "Select Data Source",

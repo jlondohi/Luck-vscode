@@ -8,7 +8,7 @@ export class FakeRunner implements CliRunner {
 
   start(invocation: CliInvocation): CliProcess {
     this.invocations.push(invocation);
-    return { finished: this.finish(), interrupt: () => undefined };
+    return { finished: this.finish(), interrupt: () => undefined, terminate: () => undefined };
   }
 
   private async finish(): Promise<CliExit> {
