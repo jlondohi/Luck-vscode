@@ -6,6 +6,10 @@ export const supportedSchemaVersion = 1;
 export const statementStatuses = ['executed', 'failed', 'assertion-failed', 'stopped', 'not-run'] as const;
 export type StatementStatus = (typeof statementStatuses)[number];
 
+/**
+ * A column of numbers that LUCK saved as text to keep its exact values. `textNumber` is the
+ * reason: `too-many-digits`, `not-finite`, `not-convertible` or one of a later version.
+ */
 export interface ColumnWarning {
   readonly column: string;
   readonly textNumber: string;

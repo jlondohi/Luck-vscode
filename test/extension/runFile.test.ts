@@ -242,6 +242,31 @@ describe('run of the active file', () => {
     assert.equal(vscode.window.activeTextEditor?.document.uri.fsPath, vscode.Uri.file(sqlFile).fsPath);
   });
 
+  it('names each column that was saved as text, and why', async () => {
+    await openFile();
+    finishWith(0, [
+      {
+        output: 'rows-01.csv', rows: 1,
+        warnings: [
+          { column: 'total $(x)', textNumber: 'too-many-digits' },
+          { column: 'año', textNumber: 'not-finite' },
+          { column: 'c', textNumber: 'not-convertible' },
+          { column: 'd', textNumber: 'later-reason' }
+        ]
+      },
+      { number: 2, output: '../outside.csv', warnings: [{ column: 'hidden', textNumber: 'not-finite' }] }
+    ]);
+    await createRunner().runActiveFile();
+    const [file, ...columns] = await services.results.list();
+    assert.equal(file?.detail, 'rows-01.csv');
+    assert.deepEqual(columns.map(({ label }) => label.replace(/^\S+ /, '')), ['total $ (x)', 'año', 'c', 'd']);
+    assert.equal(new Set(columns.map(({ description }) => description)).size, 4);
+
+    // One file, but the list is shown so that the columns are seen before it opens.
+    await acceptFirst(services.results.open());
+    assert.equal(path.basename(vscode.window.activeTextEditor?.document.uri.fsPath ?? ''), 'rows-01.csv');
+  });
+
   /** Accepts the first option of the list that a command shows. */
   async function acceptFirst(command: Promise<void>): Promise<void> {
     let done = false;

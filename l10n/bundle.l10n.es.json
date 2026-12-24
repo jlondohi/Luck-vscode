@@ -56,5 +56,11 @@
   "Parameters of {0}": "Parámetros de {0}",
   "Select an existing .sqlp file.": "Selecciona un archivo .sqlp que exista.",
   "LUCK: running {0} on {1} with {2}": "LUCK: ejecutando {0} en {1} con {2}",
-  "The parameter file {0} no longer exists. Select it again; nothing was executed.": "El archivo de parámetros {0} ya no existe. Selecciónalo de nuevo; no se ejecutó nada."
+  "The parameter file {0} no longer exists. Select it again; nothing was executed.": "El archivo de parámetros {0} ya no existe. Selecciónalo de nuevo; no se ejecutó nada.",
+  "saved as text: numbers with too many digits": "guardada como texto: números con demasiados dígitos",
+  "saved as text: values that are not finite numbers": "guardada como texto: valores que no son números finitos",
+  "saved as text: numbers that could not be converted": "guardada como texto: números que no se pudieron convertir",
+  "saved as text": "guardada como texto",
+  "Column {0}": "Columna {0}",
+  "LUCK ran {0}. Statements executed: {1}. Columns of numbers saved as text, listed in the results: {2}.": "LUCK ejecutó {0}. Sentencias ejecutadas: {1}. Columnas numéricas guardadas como texto, detalladas en los resultados: {2}."
 }

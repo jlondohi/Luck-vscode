@@ -74,11 +74,18 @@ function showOutcome(
   const { kind, statements } = outcome;
   const executed = statements.filter(({ status }) => status === 'executed').length;
   switch (kind) {
-    case 'completed':
+    case 'completed': {
+      const columns = statements.reduce((total, { warnings }) => total + warnings.length, 0);
       return vscode.window.showInformationMessage(
-        vscode.l10n.t('LUCK ran {0}. Statements executed: {1}.', fileName, executed),
+        columns === 0
+          ? vscode.l10n.t('LUCK ran {0}. Statements executed: {1}.', fileName, executed)
+          : vscode.l10n.t(
+              'LUCK ran {0}. Statements executed: {1}. Columns of numbers saved as text, listed in the results: {2}.',
+              fileName, executed, columns
+            ),
         ...buttons
       );
+    }
     case 'statement-failed': {
       const failed = statements.find(({ status }) => status === 'failed');
       return vscode.window.showErrorMessage(
