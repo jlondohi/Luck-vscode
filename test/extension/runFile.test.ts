@@ -1,5 +1,5 @@
 import * as assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
@@ -154,6 +154,91 @@ describe('run of the active file', () => {
     };
     await openFile();
     assert.equal((await createRunner().runActiveFile())?.kind, 'statement-failed');
+  });
+
+  /** Ends a run with the given exit code, after saving a file for each statement that names one. */
+  function finishWith(code: number, statements: Parameters<typeof statement>[0][]): void {
+    luck.onRun = (args, end) => {
+      const output = valueOf(args, '--output');
+      mkdirSync(output);
+      const saved = statements.map((values) => {
+        if (typeof values?.output !== 'string') {
+          return statement(values);
+        }
+        const file = path.resolve(output, values.output);
+        writeFileSync(file, 'id\n1\n');
+        return statement({ ...values, output: file });
+      });
+      writeFileSync(valueOf(args, '--summary'), summaryText(code, saved));
+      end(code);
+    };
+  }
+
+  function marks(): vscode.Diagnostic[] {
+    return vscode.languages.getDiagnostics(vscode.Uri.file(sqlFile)).filter(({ source }) => source === 'LUCK');
+  }
+
+  it('marks the statement that failed until the text changes', async () => {
+    writeFileSync(sqlFile, 'select 1;\n  select x;\n');
+    finishWith(1, [{ line: 1 }, { number: 2, line: 2, status: 'failed', error: 'no such column: x' }]);
+    const editor = await openFile();
+    const runner = createRunner(() => Promise.resolve(true));
+    await runner.runActiveFile();
+    const [mark, ...others] = marks();
+    assert.ok(mark);
+    assert.equal(others.length, 0);
+    assert.equal(mark.message, 'no such column: x');
+    assert.deepEqual([mark.range.start.line, mark.range.start.character], [1, 2]);
+
+    await editor.edit((edit) => {
+      edit.insert(new vscode.Position(0, 0), '-- changed\n');
+    });
+    assert.deepEqual(marks(), []);
+
+    await runner.runActiveFile();
+    assert.equal(marks().length, 1);
+    finishWith(0, [{}]);
+    await runner.runActiveFile();
+    assert.deepEqual(marks(), []);
+  });
+
+  it('does not mark a text that changed during the run, or a line that does not exist', async () => {
+    const editor = await openFile();
+    finishWith(4, [{ line: 99, status: 'assertion-failed' }]);
+    assert.equal((await createRunner().runActiveFile())?.kind, 'assertion-failed');
+    assert.deepEqual(marks(), []);
+
+    let finish = (): void => undefined;
+    luck.runs.length = 0;
+    luck.onRun = (args, end) => {
+      finish = () => {
+        writeFileSync(valueOf(args, '--summary'), summaryText(1, [statement({ status: 'failed' })]));
+        end(1);
+      };
+    };
+    const running = createRunner().runActiveFile();
+    await waitForRun();
+    await editor.edit((edit) => {
+      edit.insert(new vscode.Position(0, 0), '-- changed\n');
+    });
+    finish();
+    assert.equal((await running)?.kind, 'statement-failed');
+    assert.deepEqual(marks(), []);
+  });
+
+  it('opens the rows of the last run, but no file outside its folder', async () => {
+    await openFile();
+    finishWith(0, [{ output: 'rows-01.csv', rows: 1 }, { number: 2, output: '../outside.csv' }]);
+    await createRunner().runActiveFile();
+    await services.results.open();
+    assert.equal(path.basename(vscode.window.activeTextEditor?.document.uri.fsPath ?? ''), 'rows-01.csv');
+    await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+
+    finishWith(0, [{ output: '../outside.csv' }]);
+    await openFile();
+    await createRunner().runActiveFile();
+    await services.results.open();
+    assert.equal(vscode.window.activeTextEditor?.document.uri.fsPath, vscode.Uri.file(sqlFile).fsPath);
   });
 
   it('can run again after a program that does not start', async () => {

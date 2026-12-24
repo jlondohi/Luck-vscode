@@ -4,6 +4,7 @@
   "capabilities.untrustedWorkspaces.description": "Los programas solo se ejecutan en áreas de trabajo de confianza.",
   "capabilities.virtualWorkspaces.description": "LUCK necesita archivos guardados en el disco.",
   "command.runFile.title": "Ejecutar archivo SQL",
+  "command.openResults.title": "Abrir resultados de la última ejecución",
   "command.showLog.title": "Mostrar registro",
   "command.selectExecutable.title": "Seleccionar programa",
   "command.selectDataSource.title": "Seleccionar fuente de datos",

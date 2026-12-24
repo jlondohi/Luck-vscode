@@ -1,4 +1,3 @@
 # Results
 
-Shows the outcome of a run and opens its files after checking their paths.
-Empty in the foundation: the behavior arrives with the first release branch.
+Keeps the outcome of the last run and opens its files after checking their paths.

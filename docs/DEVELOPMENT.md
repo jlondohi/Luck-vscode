@@ -65,6 +65,9 @@ The code is compiled with `tsc` and not bundled: the extension has no runtime de
   runs are kept, and older ones are deleted when another run starts.
 - Cancelling interrupts the program. On Windows it ends at once and writes no summary, so the result is unknown. On Linux
   LUCK stops when the driver answers, and after ten seconds the user can force the end.
+- The files that a summary names are opened only when they are CSV files inside the folder of their run, also after
+  following links. The path is checked before the disk is touched.
+- The statement that failed is marked in the editor until the text changes, the document closes or the file runs again.
 - The log has the outcome, the exit code and the number of statements, never names, queries or messages.
 
 ## Versions

@@ -39,5 +39,13 @@
   "The file could not be saved, so it was not run.": "No se pudo guardar el archivo, así que no se ejecutó.",
   "The run could not be started. Nothing was executed.": "No se pudo iniciar la ejecución. No se ejecutó nada.",
   "Force End": "Forzar el final",
-  "LUCK is still waiting for the database. If you force the end, the result will be unknown.": "LUCK sigue esperando a la base de datos. Si fuerzas el final, el resultado será desconocido."
+  "LUCK is still waiting for the database. If you force the end, the result will be unknown.": "LUCK sigue esperando a la base de datos. Si fuerzas el final, el resultado será desconocido.",
+  "There are no saved results from a run in this window.": "No hay resultados guardados de una ejecución en esta ventana.",
+  "The files of the results no longer exist, or are outside the folder of the run.": "Los archivos de resultados ya no existen o están fuera de la carpeta de la ejecución.",
+  "Results of the last run": "Resultados de la última ejecución",
+  "Statement {0} (line {1})": "Sentencia {0} (línea {1})",
+  "Rows: {0}": "Filas: {0}",
+  "The statement failed.": "Falló la sentencia.",
+  "The assertion of the statement was not met.": "No se cumplió la aserción de la sentencia.",
+  "Open Results": "Abrir resultados"
 }

@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 import { buildRunArguments, isValidDataSource } from '../cli/cliArguments';
 import { decodeConsole } from '../cli/cliOutput';
 import type { CliExit, CliProcess } from '../cli/cliRunner';
-import { createRunFolder, pruneRunFolders } from '../cli/runFolder';
+import { createRunFolder, pruneRunFolders, type RunFolder } from '../cli/runFolder';
 import { interpretRun, type RunOutcome } from '../summary/runOutcome';
 import { readSummary, type StatementResult } from '../summary/runSummary';
 import { selectDataSource } from './dataSourceCommands';
@@ -60,58 +60,62 @@ interface FinishedRun {
   readonly cancelled: boolean;
 }
 
-function showOutcome({ outcome, exit, fileName, dataSource, cancelled }: FinishedRun): void {
+/** Shows how a run ended, with the given buttons, and returns the chosen one. */
+function showOutcome(
+  { outcome, exit, fileName, dataSource, cancelled }: FinishedRun,
+  buttons: readonly string[]
+): Thenable<string | undefined> {
   const { kind, statements } = outcome;
   const executed = statements.filter(({ status }) => status === 'executed').length;
   switch (kind) {
     case 'completed':
-      void vscode.window.showInformationMessage(
-        vscode.l10n.t('LUCK ran {0}. Statements executed: {1}.', fileName, executed)
+      return vscode.window.showInformationMessage(
+        vscode.l10n.t('LUCK ran {0}. Statements executed: {1}.', fileName, executed),
+        ...buttons
       );
-      return;
     case 'statement-failed': {
       const failed = statements.find(({ status }) => status === 'failed');
-      void vscode.window.showErrorMessage(
+      return vscode.window.showErrorMessage(
         vscode.l10n.t(
           'Statement {0} of {1} failed (line {2}). {3}',
           failed?.number ?? '', fileName, lineOf(failed), toDetail(failed?.error ?? '')
-        )
+        ),
+        ...buttons
       );
-      return;
     }
     case 'assertion-failed': {
       const failed = statements.find(({ status }) => status === 'assertion-failed');
-      void vscode.window.showErrorMessage(
+      return vscode.window.showErrorMessage(
         vscode.l10n.t(
           'The assertion of statement {0} of {1} was not met (line {2}).',
           failed?.number ?? '', fileName, lineOf(failed)
-        )
+        ),
+        ...buttons
       );
-      return;
     }
     case 'refused':
-      void vscode.window.showErrorMessage(
-        vscode.l10n.t('LUCK did not accept {0} and executed nothing. {1}', fileName, lastLine(exit.stderr))
+      return vscode.window.showErrorMessage(
+        vscode.l10n.t('LUCK did not accept {0} and executed nothing. {1}', fileName, lastLine(exit.stderr)),
+        ...buttons
       );
-      return;
     case 'not-connected':
-      void vscode.window.showErrorMessage(
+      return vscode.window.showErrorMessage(
         vscode.l10n.t(
           'LUCK could not connect to {0} and executed nothing. {1}',
           toDetail(dataSource), lastLine(exit.stderr)
-        )
+        ),
+        ...buttons
       );
-      return;
     case 'cancelled':
-      void vscode.window.showWarningMessage(
+      return vscode.window.showWarningMessage(
         vscode.l10n.t(
           'The run of {0} was cancelled. Statements executed before, which are not undone: {1}.',
           fileName, executed
-        )
+        ),
+        ...buttons
       );
-      return;
     case 'unknown':
-      void vscode.window.showWarningMessage(
+      return vscode.window.showWarningMessage(
         cancelled
           ? vscode.l10n.t(
               'The run of {0} was stopped and its result is unknown. Some statements may have been executed: check the database.',
@@ -120,7 +124,8 @@ function showOutcome({ outcome, exit, fileName, dataSource, cancelled }: Finishe
           : vscode.l10n.t(
               'LUCK ended without confirming the result of {0} (exit code {1}). Some statements may have been executed: check the database.',
               fileName, exit.code ?? vscode.l10n.t('unknown')
-            )
+            ),
+        ...buttons
       );
   }
 }
@@ -202,7 +207,7 @@ export class FileRunner implements vscode.Disposable {
           this.cancel();
         });
         try {
-          return await this.execute(document.uri.fsPath, executable, dataSource, token);
+          return await this.execute(document, executable, dataSource, token);
         } finally {
           listener.dispose();
         }
@@ -226,12 +231,13 @@ export class FileRunner implements vscode.Disposable {
   }
 
   private async execute(
-    sqlFile: string,
+    document: vscode.TextDocument,
     executable: string,
     dataSource: string,
     token: vscode.CancellationToken
   ): Promise<RunOutcome | undefined> {
-    const { log, runner } = this.services;
+    const { log, runner, results, diagnostics } = this.services;
+    const sqlFile = document.uri.fsPath;
     try {
       await pruneRunFolders(this.storageFolder, keptRuns - 1);
     } catch {
@@ -239,17 +245,19 @@ export class FileRunner implements vscode.Disposable {
       log.warn('Run: some old files could not be deleted');
     }
     let exit: CliExit;
-    let summaryFile: string;
+    let files: RunFolder;
+    let version: number;
     try {
-      const files = await createRunFolder(this.storageFolder);
-      summaryFile = files.summaryFile;
+      files = await createRunFolder(this.storageFolder);
       const args = buildRunArguments({
-        sqlFile, dataSource, summaryFile, output: { folder: files.outputFolder, format: 'csv' }
+        sqlFile, dataSource, summaryFile: files.summaryFile, output: { folder: files.outputFolder, format: 'csv' }
       });
       if (token.isCancellationRequested) {
         return undefined;
       }
       this.cancelled = false;
+      diagnostics.clear(document.uri);
+      version = document.version;
       // The folder of the run, and not the one of the project, whose files could affect the program.
       this.active = runner.start({ executable, args, cwd: files.folder });
       exit = await this.active.finished;
@@ -262,11 +270,23 @@ export class FileRunner implements vscode.Disposable {
       this.active = undefined;
       clearTimeout(this.forcedEndTimer);
     }
-    const outcome = interpretRun(exit.code, await readSummary(summaryFile));
+    const outcome = interpretRun(exit.code, await readSummary(files.summaryFile));
     // Neither the file, the data source nor the messages of LUCK: they can hold private data.
     log.info(`Run: ${outcome.kind}, exit code ${exit.code ?? 'none'}, statements ${outcome.statements.length}`);
-    showOutcome({ outcome, exit, fileName: path.basename(sqlFile), dataSource, cancelled: this.cancelled });
+    if (outcome.kind === 'statement-failed' || outcome.kind === 'assertion-failed') {
+      diagnostics.show(document, version, outcome.statements);
+    }
+    const hasResults = results.set(files, outcome.statements);
+    // Not awaited: the message can stay open long after the run.
+    void this.report({ outcome, exit, fileName: path.basename(sqlFile), dataSource, cancelled: this.cancelled }, hasResults);
     return outcome;
+  }
+
+  private async report(run: FinishedRun, hasResults: boolean): Promise<void> {
+    const open = vscode.l10n.t('Open Results');
+    if ((await showOutcome(run, hasResults ? [open] : [])) === open) {
+      await this.services.results.open();
+    }
   }
 
   private async offerForcedEnd(process: CliProcess): Promise<void> {
