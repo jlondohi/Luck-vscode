@@ -11,7 +11,7 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-003 | Selection of the executable and the data source | VSC-002 | VERIFIED (unit tests pass on Windows and Linux, and so do the trusted and restricted suites) |
 | VSC-004 | Run the active SQL file | VSC-002, VSC-003 | VERIFIED (simulated command line, on Windows and Linux) |
 | VSC-005 | Results and diagnostics | VSC-004 | VERIFIED (simulated command line, on Windows and Linux) |
-| VSC-006 | Integration tests, simulated and with the real command line | VSC-005 | PENDING |
+| VSC-006 | Integration tests, simulated and with the real command line | VSC-005 | IN PROGRESS (simulated: pass on Windows and Linux; real command line: pass on Windows, not run on Linux) |
 | VSC-007 | Local VSIX package | VSC-006 | PENDING |
 | VSC-008 | Decide the license, the publisher and the icon before any publication | | PENDING |
 | VSC-009 | Moderate advisories of `minimatch`, used by development tools only | New versions of `mocha` and `@vscode/vsce` | PENDING |
