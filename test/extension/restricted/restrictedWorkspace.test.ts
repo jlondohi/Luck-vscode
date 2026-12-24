@@ -4,6 +4,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { selectDataSource } from '../../../src/commands/dataSourceCommands';
 import { requireExecutable, selectExecutable } from '../../../src/commands/executableCommands';
+import { selectParameterFile } from '../../../src/commands/parameterCommands';
 import { FileRunner } from '../../../src/commands/runCommands';
 import { readExecutablePath, readExtraVariables } from '../../../src/configuration/extensionSettings';
 import { FakeRunner } from '../../fakeRunner';
@@ -30,6 +31,7 @@ describe('restricted workspace', () => {
       assert.equal(await requireExecutable(services), undefined);
       assert.equal(await selectExecutable(services), undefined);
       assert.equal(await selectDataSource(services), undefined);
+      await selectParameterFile(services);
       const file = path.join(__dirname, 'must-not-exist');
       assert.equal(await new FileRunner(services, file).runActiveFile(), undefined);
       assert.equal(existsSync(file), false);

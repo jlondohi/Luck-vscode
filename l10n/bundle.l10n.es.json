@@ -23,7 +23,6 @@
   "Select Program": "Seleccionar programa",
   "Select the command line program of LUCK": "Selecciona el programa de línea de comandos de LUCK",
   "Save and Run": "Guardar y ejecutar",
-  "{0} has changes that are not saved. LUCK runs the file on the disk.": "{0} tiene cambios sin guardar. LUCK ejecuta el archivo del disco.",
   "unknown": "desconocido",
   "LUCK ran {0}. Statements executed: {1}.": "LUCK ejecutó {0}. Sentencias ejecutadas: {1}.",
   "Statement {0} of {1} failed (line {2}). {3}": "Falló la sentencia {0} de {1} (línea {2}). {3}",
@@ -33,7 +32,6 @@
   "The run of {0} was cancelled. Statements executed before, which are not undone: {1}.": "Se canceló la ejecución de {0}. Sentencias ejecutadas antes, que no se deshacen: {1}.",
   "The run of {0} was stopped and its result is unknown. Some statements may have been executed: check the database.": "Se detuvo la ejecución de {0} y su resultado es desconocido. Es posible que se ejecutaran algunas sentencias: revisa la base de datos.",
   "LUCK ended without confirming the result of {0} (exit code {1}). Some statements may have been executed: check the database.": "LUCK terminó sin confirmar el resultado de {0} (código de salida {1}). Es posible que se ejecutaran algunas sentencias: revisa la base de datos.",
-  "Open a .sql file saved on the disk to run it.": "Abre un archivo .sql guardado en el disco para ejecutarlo.",
   "LUCK is already running a file in this window.": "LUCK ya está ejecutando un archivo en esta ventana.",
   "LUCK: running {0} on {1}": "LUCK: ejecutando {0} en {1}",
   "The file could not be saved, so it was not run.": "No se pudo guardar el archivo, así que no se ejecutó.",
@@ -47,5 +45,16 @@
   "Rows: {0}": "Filas: {0}",
   "The statement failed.": "Falló la sentencia.",
   "The assertion of the statement was not met.": "No se cumplió la aserción de la sentencia.",
-  "Open Results": "Abrir resultados"
+  "Open Results": "Abrir resultados",
+  "{0} has changes that are not saved. LUCK reads the file on the disk.": "{0} tiene cambios sin guardar. LUCK lee el archivo del disco.",
+  "Open a .sql file saved on the disk first.": "Abre primero un archivo .sql guardado en el disco.",
+  "Select the parameter file": "Selecciona el archivo de parámetros",
+  "in the same folder": "en la misma carpeta",
+  "Run without a parameter file": "Ejecutar sin archivo de parámetros",
+  "now: {0}": "ahora: {0}",
+  "Choose a file...": "Elegir un archivo...",
+  "Parameters of {0}": "Parámetros de {0}",
+  "Select an existing .sqlp file.": "Selecciona un archivo .sqlp que exista.",
+  "LUCK: running {0} on {1} with {2}": "LUCK: ejecutando {0} en {1} con {2}",
+  "The parameter file {0} no longer exists. Select it again; nothing was executed.": "El archivo de parámetros {0} ya no existe. Selecciónalo de nuevo; no se ejecutó nada."
 }

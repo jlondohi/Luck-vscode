@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import type { CliExit, CliInvocation, CliProcess, CliRunner } from '../../src/cli/cliRunner';
+import { selectParameterFile } from '../../src/commands/parameterCommands';
 import { FileRunner, toDetail, type SaveQuestion } from '../../src/commands/runCommands';
 import { statement, summaryText } from '../fixtures';
 import { createTestServices, type TestServices } from './testServices';
@@ -239,6 +240,62 @@ describe('run of the active file', () => {
     await createRunner().runActiveFile();
     await services.results.open();
     assert.equal(vscode.window.activeTextEditor?.document.uri.fsPath, vscode.Uri.file(sqlFile).fsPath);
+  });
+
+  /** Accepts the first option of the list that a command shows. */
+  async function acceptFirst(command: Promise<void>): Promise<void> {
+    let done = false;
+    const finished = command.finally(() => {
+      done = true;
+    });
+    // An accepted command raises no event when the list is not open yet, so it is repeated.
+    const accept = async (): Promise<void> => {
+      while (!done) {
+        await vscode.commands.executeCommand('workbench.action.acceptSelectedQuickOpenItem');
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+    };
+    await Promise.all([finished, accept()]);
+  }
+
+  it('uses a parameter file only after the user chooses it, and until it is removed', async () => {
+    const parameterFile = path.join(folder, 'my report.sqlp');
+    writeFileSync(parameterFile, "'{year}': '2026'\n");
+    await openFile();
+    const runner = createRunner();
+    await runner.runActiveFile();
+    await acceptFirst(selectParameterFile(services));
+    await runner.runActiveFile();
+    await acceptFirst(selectParameterFile(services));
+    await runner.runActiveFile();
+    const used = luck.runs.map(({ args }) => args.includes('--params-file'));
+    assert.deepEqual(used, [false, true, false]);
+    const chosen = valueOf(luck.runs[1]?.args ?? [], '--params-file');
+    assert.equal(chosen.toLowerCase(), vscode.Uri.file(parameterFile).fsPath.toLowerCase());
+  });
+
+  it('does not run when the parameter file is missing or has changes that are not saved', async () => {
+    const parameterFile = path.join(folder, 'other.sqlp');
+    const { document } = await openFile();
+    await services.parameters.set(document.uri.fsPath, parameterFile);
+    assert.equal(await createRunner().runActiveFile(), undefined);
+
+    writeFileSync(parameterFile, "'{year}': '2025'\n");
+    const editor = await vscode.window.showTextDocument(vscode.Uri.file(parameterFile), { preview: false });
+    await editor.edit((edit) => {
+      edit.insert(new vscode.Position(0, 0), '# changed\n');
+    });
+    await vscode.window.showTextDocument(document);
+    const asked: string[] = [];
+    const runner = createRunner((name) => {
+      asked.push(name);
+      return Promise.resolve(false);
+    });
+    assert.equal(await runner.runActiveFile(), undefined);
+    assert.deepEqual(asked, ['other.sqlp']);
+    assert.equal(luck.runs.length, 0);
+    await vscode.window.showTextDocument(editor.document);
+    await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
   });
 
   it('can run again after a program that does not start', async () => {
