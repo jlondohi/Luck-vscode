@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { createDataSourceStatus, selectDataSource } from './dataSourceCommands';
 import { selectExecutable } from './executableCommands';
+import { selectParameterFile } from './parameterCommands';
 import { FileRunner } from './runCommands';
 import type { CommandServices } from './services';
 
@@ -16,6 +17,7 @@ export function registerCommands(context: vscode.ExtensionContext, services: Com
     }),
     vscode.commands.registerCommand('luck.selectExecutable', () => selectExecutable(services)),
     vscode.commands.registerCommand('luck.selectDataSource', () => selectDataSource(services)),
+    vscode.commands.registerCommand('luck.selectParameterFile', () => selectParameterFile(services)),
     createDataSourceStatus(services)
   );
 }

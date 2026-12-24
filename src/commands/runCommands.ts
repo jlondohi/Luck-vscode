@@ -3,12 +3,14 @@ import * as vscode from 'vscode';
 import { buildRunArguments, isValidDataSource } from '../cli/cliArguments';
 import { decodeConsole } from '../cli/cliOutput';
 import type { CliExit, CliProcess } from '../cli/cliRunner';
+import { fileKey, isParameterFile } from '../cli/parameterFile';
 import { createRunFolder, pruneRunFolders, type RunFolder } from '../cli/runFolder';
 import { interpretRun, type RunOutcome } from '../summary/runOutcome';
 import { readSummary, type StatementResult } from '../summary/runSummary';
 import { selectDataSource } from './dataSourceCommands';
 import { ensureTrusted, requireExecutable } from './executableCommands';
 import type { CommandServices } from './services';
+import { requireSqlDocument } from './sqlDocument';
 
 /** Runs whose files are kept, counting the new one. */
 const keptRuns = 10;
@@ -22,15 +24,11 @@ export type SaveQuestion = (fileName: string) => Promise<boolean>;
 async function askToSave(fileName: string): Promise<boolean> {
   const save = vscode.l10n.t('Save and Run');
   const answer = await vscode.window.showWarningMessage(
-    vscode.l10n.t('{0} has changes that are not saved. LUCK runs the file on the disk.', fileName),
+    vscode.l10n.t('{0} has changes that are not saved. LUCK reads the file on the disk.', fileName),
     { modal: true },
     save
   );
   return answer === save;
-}
-
-function isSqlFile({ uri }: vscode.TextDocument): boolean {
-  return uri.scheme === 'file' && path.extname(uri.fsPath).toLowerCase() === '.sql';
 }
 
 function isUnsaved(document: vscode.TextDocument): boolean {
@@ -49,6 +47,14 @@ function lastLine(bytes: Uint8Array): string {
 
 function lineOf(statement: StatementResult | undefined): string {
   return statement?.line?.toString() ?? vscode.l10n.t('unknown');
+}
+
+/** What a run uses, once everything was checked. */
+interface RunRequest {
+  readonly document: vscode.TextDocument;
+  readonly executable: string;
+  readonly dataSource: string;
+  readonly parameterFile: string | undefined;
 }
 
 /** Everything that the message about the end of a run needs. */
@@ -148,9 +154,8 @@ export class FileRunner implements vscode.Disposable {
     if (!ensureTrusted()) {
       return undefined;
     }
-    const document = vscode.window.activeTextEditor?.document;
-    if (document === undefined || !isSqlFile(document)) {
-      void vscode.window.showErrorMessage(vscode.l10n.t('Open a .sql file saved on the disk to run it.'));
+    const document = requireSqlDocument();
+    if (document === undefined) {
       return undefined;
     }
     if (this.busy) {
@@ -195,11 +200,18 @@ export class FileRunner implements vscode.Disposable {
     if (dataSource === undefined || !(await this.ensureSaved(document))) {
       return undefined;
     }
+    const parameterFile = this.services.parameters.get(document.uri.fsPath);
+    if (parameterFile !== undefined && !(await this.ensureParameters(parameterFile))) {
+      return undefined;
+    }
     const fileName = path.basename(document.uri.fsPath);
     return vscode.window.withProgress(
       {
         location: vscode.ProgressLocation.Notification,
-        title: vscode.l10n.t('LUCK: running {0} on {1}', fileName, dataSource),
+        title:
+          parameterFile === undefined
+            ? vscode.l10n.t('LUCK: running {0} on {1}', fileName, dataSource)
+            : vscode.l10n.t('LUCK: running {0} on {1} with {2}', fileName, dataSource, path.basename(parameterFile)),
         cancellable: true
       },
       async (...[, token]) => {
@@ -207,7 +219,7 @@ export class FileRunner implements vscode.Disposable {
           this.cancel();
         });
         try {
-          return await this.execute(document, executable, dataSource, token);
+          return await this.execute({ document, executable, dataSource, parameterFile }, token);
         } finally {
           listener.dispose();
         }
@@ -230,10 +242,22 @@ export class FileRunner implements vscode.Disposable {
     return true;
   }
 
+  /** Checks the chosen parameter file, and that its changes in the editor are saved too. */
+  private async ensureParameters(file: string): Promise<boolean> {
+    if (!(await isParameterFile(file))) {
+      void vscode.window.showErrorMessage(
+        vscode.l10n.t('The parameter file {0} no longer exists. Select it again; nothing was executed.', path.basename(file))
+      );
+      return false;
+    }
+    const document = vscode.workspace.textDocuments.find(
+      ({ uri }) => uri.scheme === 'file' && fileKey(uri.fsPath) === fileKey(file)
+    );
+    return document === undefined || this.ensureSaved(document);
+  }
+
   private async execute(
-    document: vscode.TextDocument,
-    executable: string,
-    dataSource: string,
+    { document, executable, dataSource, parameterFile }: RunRequest,
     token: vscode.CancellationToken
   ): Promise<RunOutcome | undefined> {
     const { log, runner, results, diagnostics } = this.services;
@@ -250,7 +274,8 @@ export class FileRunner implements vscode.Disposable {
     try {
       files = await createRunFolder(this.storageFolder);
       const args = buildRunArguments({
-        sqlFile, dataSource, summaryFile: files.summaryFile, output: { folder: files.outputFolder, format: 'csv' }
+        sqlFile, dataSource, summaryFile: files.summaryFile, parameterFile,
+        output: { folder: files.outputFolder, format: 'csv' }
       });
       if (token.isCancellationRequested) {
         return undefined;

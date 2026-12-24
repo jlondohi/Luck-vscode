@@ -4,6 +4,7 @@
   "capabilities.untrustedWorkspaces.description": "Programs run only in trusted workspaces.",
   "capabilities.virtualWorkspaces.description": "LUCK needs files saved on the disk.",
   "command.runFile.title": "Run SQL File",
+  "command.selectParameterFile.title": "Select Parameter File",
   "command.openResults.title": "Open Results of the Last Run",
   "command.showLog.title": "Show Log",
   "command.selectExecutable.title": "Select Program",

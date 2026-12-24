@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { ProcessRunner } from './cli/cliRunner';
 import { GuardedRunner } from './cli/guardedRunner';
 import { registerCommands } from './commands/registerCommands';
-import { DataSourceSelection, readExtraVariables } from './configuration/extensionSettings';
+import { DataSourceSelection, ParameterSelection, readExtraVariables } from './configuration/extensionSettings';
 import { RunDiagnostics } from './diagnostics/runDiagnostics';
 import { RunResults } from './results/runResults';
 
@@ -13,5 +13,12 @@ export function activate(context: vscode.ExtensionContext): void {
   const runner = new GuardedRunner(new ProcessRunner(readExtraVariables), () => vscode.workspace.isTrusted);
   const diagnostics = new RunDiagnostics();
   context.subscriptions.push(log, dataSource, diagnostics);
-  registerCommands(context, { log, runner, dataSource, results: new RunResults(log), diagnostics });
+  registerCommands(context, {
+    log,
+    runner,
+    dataSource,
+    parameters: new ParameterSelection(context.workspaceState),
+    results: new RunResults(log),
+    diagnostics
+  });
 }

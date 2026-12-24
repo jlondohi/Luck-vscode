@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import type { CommandServices } from '../../src/commands/services';
-import { DataSourceSelection, type SelectionStore } from '../../src/configuration/extensionSettings';
+import { DataSourceSelection, ParameterSelection, type SelectionStore } from '../../src/configuration/extensionSettings';
 import { RunDiagnostics } from '../../src/diagnostics/runDiagnostics';
 import { RunResults } from '../../src/results/runResults';
 import type { CliRunner } from '../../src/cli/cliRunner';
@@ -13,8 +13,12 @@ class MemoryStore implements SelectionStore {
     return this.values.get(key);
   }
 
-  update(key: string, value: string): Thenable<void> {
-    this.values.set(key, value);
+  update(key: string, value: string | undefined): Thenable<void> {
+    if (value === undefined) {
+      this.values.delete(key);
+    } else {
+      this.values.set(key, value);
+    }
     return Promise.resolve();
   }
 }
@@ -32,6 +36,7 @@ export function createTestServices(runner: CliRunner): TestServices {
     log,
     runner,
     dataSource,
+    parameters: new ParameterSelection(new MemoryStore()),
     results: new RunResults(log),
     diagnostics,
     dispose: () => {

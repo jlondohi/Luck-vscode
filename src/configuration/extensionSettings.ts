@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { fileKey } from '../cli/parameterFile';
 import { userNames, userText } from './userValue';
 
 /** Section of the settings of the extension. */
@@ -25,7 +26,25 @@ export function readExtraVariables(): string[] {
 /** The part of the storage of a workspace that the selection uses. */
 export interface SelectionStore {
   get(key: string): unknown;
-  update(key: string, value: string): Thenable<void>;
+  /** `undefined` removes the value. */
+  update(key: string, value: string | undefined): Thenable<void>;
+}
+
+/**
+ * Parameter file that the user chose for each .sql file. Only its path is kept, in the private
+ * storage of VS Code: a project cannot choose one.
+ */
+export class ParameterSelection {
+  constructor(private readonly store: SelectionStore) {}
+
+  get(sqlFile: string): string | undefined {
+    const file = this.store.get(`parameterFile:${fileKey(sqlFile)}`);
+    return typeof file === 'string' ? file : undefined;
+  }
+
+  async set(sqlFile: string, file: string | undefined): Promise<void> {
+    await this.store.update(`parameterFile:${fileKey(sqlFile)}`, file);
+  }
 }
 
 /**

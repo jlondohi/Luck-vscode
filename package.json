@@ -45,6 +45,11 @@
         "icon": "$(play)"
       },
       {
+        "command": "luck.selectParameterFile",
+        "title": "%command.selectParameterFile.title%",
+        "category": "LUCK"
+      },
+      {
         "command": "luck.openResults",
         "title": "%command.openResults.title%",
         "category": "LUCK"

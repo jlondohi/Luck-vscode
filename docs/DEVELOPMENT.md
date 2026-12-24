@@ -63,6 +63,8 @@ The code is compiled with `tsc` and not bundled: the extension has no runtime de
   on the disk, so changes must be saved first.
 - Each run has a new folder in the private storage of the extension, with its summary and its rows in CSV. The last ten
   runs are kept, and older ones are deleted when another run starts.
+- A parameter file (`.sqlp`) is used only after the user chooses it for that `.sql` file. A file with the same name is
+  offered, never used by itself. Only its path is kept, in the private storage; the extension never reads its content.
 - Cancelling interrupts the program. On Windows it ends at once and writes no summary, so the result is unknown. On Linux
   LUCK stops when the driver answers, and after ten seconds the user can force the end.
 - The files that a summary names are opened only when they are CSV files inside the folder of their run, also after
