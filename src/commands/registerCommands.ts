@@ -10,6 +10,7 @@ export function registerCommands(context: vscode.ExtensionContext, services: Com
   context.subscriptions.push(
     fileRunner,
     vscode.commands.registerCommand('luck.runFile', () => fileRunner.runActiveFile()),
+    vscode.commands.registerCommand('luck.openResults', () => services.results.open()),
     vscode.commands.registerCommand('luck.showLog', () => {
       services.log.show();
     }),

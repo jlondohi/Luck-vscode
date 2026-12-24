@@ -45,6 +45,11 @@
         "icon": "$(play)"
       },
       {
+        "command": "luck.openResults",
+        "title": "%command.openResults.title%",
+        "category": "LUCK"
+      },
+      {
         "command": "luck.showLog",
         "title": "%command.showLog.title%",
         "category": "LUCK"

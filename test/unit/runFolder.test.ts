@@ -1,8 +1,8 @@
 import * as assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
-import { createRunFolder, pruneRunFolders } from '../../src/cli/runFolder';
+import { createRunFolder, isSavedOutput, pruneRunFolders } from '../../src/cli/runFolder';
 
 describe('run folders', () => {
   let storage: string;
@@ -40,6 +40,35 @@ describe('run folders', () => {
       readdirSync(path.join(storage, 'runs')).sort(),
       [`${now - 2000}-cccccc`, `${now - 1000}-dddddd`, 'something else'].sort()
     );
+  });
+
+  it('accepts only the files that the run saved', async () => {
+    const { folder, outputFolder } = await createRunFolder(storage);
+    const outside = path.join(folder, 'outside');
+    for (const parent of [outputFolder, outside]) {
+      mkdirSync(parent);
+      writeFileSync(path.join(parent, 'año-01.csv'), 'a\n1\n');
+    }
+    writeFileSync(path.join(outputFolder, 'tool.exe'), '');
+    mkdirSync(path.join(outputFolder, 'folder.csv'));
+    // A junction needs no privileges on Windows; Linux ignores the type.
+    symlinkSync(outside, path.join(outputFolder, 'link'), 'junction');
+
+    assert.equal(await isSavedOutput(outputFolder, path.join(outputFolder, 'año-01.csv')), true);
+    for (const refused of [
+      path.join(outside, 'año-01.csv'),
+      `${outputFolder}${path.sep}..${path.sep}outside${path.sep}año-01.csv`,
+      path.join(outputFolder, 'link', 'año-01.csv'),
+      path.join(outputFolder, 'tool.exe'),
+      path.join(outputFolder, 'tool.exe:x.csv'),
+      path.join(outputFolder, 'folder.csv'),
+      path.join(outputFolder, 'missing.csv'),
+      '//synthetic.invalid/share/a.csv',
+      'año-01.csv',
+      ''
+    ]) {
+      assert.equal(await isSavedOutput(outputFolder, refused), false, refused);
+    }
   });
 
   it('accepts a storage that does not exist yet', async () => {

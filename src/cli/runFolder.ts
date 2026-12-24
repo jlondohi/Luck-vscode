@@ -1,5 +1,6 @@
-import { access, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, readdir, realpath, rm, stat } from 'node:fs/promises';
 import * as path from 'node:path';
+import { isInside } from './executable';
 
 /** Where a run leaves its files. Each run has a new folder, so nothing is ever overwritten. */
 export interface RunFolder {
@@ -20,6 +21,25 @@ export async function createRunFolder(storageFolder: string): Promise<RunFolder>
   await mkdir(root, { recursive: true });
   const folder = await mkdtemp(path.join(root, `${Date.now()}-`));
   return { folder, summaryFile: path.join(folder, summaryName), outputFolder: path.join(folder, 'output') };
+}
+
+/**
+ * Tells whether a path of a summary is a file that LUCK saved in the output folder of its run.
+ * The text of the path is checked before the disk is touched: only reading the state of a
+ * network path would already send the credentials of the user to another computer.
+ */
+export async function isSavedOutput(outputFolder: string, output: string): Promise<boolean> {
+  const name = path.basename(output);
+  // On Windows, a colon in the name would choose another stream of the file.
+  if (!path.isAbsolute(output) || !isInside(outputFolder, output) || !/^[^:]+\.csv$/i.test(name)) {
+    return false;
+  }
+  try {
+    const file = await realpath(output);
+    return isInside(await realpath(outputFolder), file) && (await stat(file)).isFile();
+  } catch {
+    return false;
+  }
 }
 
 async function exists(file: string): Promise<boolean> {

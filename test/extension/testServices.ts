@@ -1,6 +1,8 @@
 import * as vscode from 'vscode';
 import type { CommandServices } from '../../src/commands/services';
 import { DataSourceSelection, type SelectionStore } from '../../src/configuration/extensionSettings';
+import { RunDiagnostics } from '../../src/diagnostics/runDiagnostics';
+import { RunResults } from '../../src/results/runResults';
 import type { CliRunner } from '../../src/cli/cliRunner';
 
 /** Storage in memory, in place of the one that VS Code gives to a workspace. */
@@ -25,13 +27,17 @@ export interface TestServices extends CommandServices {
 export function createTestServices(runner: CliRunner): TestServices {
   const log = vscode.window.createOutputChannel('LUCK tests', { log: true });
   const dataSource = new DataSourceSelection(new MemoryStore());
+  const diagnostics = new RunDiagnostics();
   return {
     log,
     runner,
     dataSource,
+    results: new RunResults(log),
+    diagnostics,
     dispose: () => {
       log.dispose();
       dataSource.dispose();
+      diagnostics.dispose();
     }
   };
 }
