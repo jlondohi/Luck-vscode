@@ -10,13 +10,14 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-002 | Command line adapter and summary parser | Contract with LUCK | VERIFIED (unit tests pass on Windows and Linux) |
 | VSC-003 | Selection of the executable and the data source | VSC-002 | VERIFIED (unit tests pass on Windows and Linux; the trusted and restricted suites pass on Windows and were not run on Linux) |
 | VSC-004 | Run the active SQL file | VSC-002, VSC-003 | VERIFIED (simulated command line, on Windows; not run on Linux) |
-| VSC-005 | Results and diagnostics | VSC-004 | PENDING |
+| VSC-005 | Results and diagnostics | VSC-004 | VERIFIED (simulated command line, on Windows; not run on Linux) |
 | VSC-006 | Integration tests, simulated and with the real command line | VSC-005 | PENDING |
 | VSC-007 | Local VSIX package | VSC-006 | PENDING |
 | VSC-008 | Decide the license, the publisher and the icon before any publication | | PENDING |
 | VSC-009 | Moderate advisories of `minimatch`, used by development tools only | New versions of `mocha` and `@vscode/vsce` | PENDING |
 | VSC-010 | The launcher of the extension tests disables Workspace Trust and downloads the latest VS Code | | VERIFIED (both suites pass on Windows; not run on Linux) |
 | VSC-011 | Choose the parameter file (`.sqlp`) of a run: a file with parameters is refused without it | VSC-004 | PENDING |
+| VSC-012 | Show the column warnings of the summary: today they are read and not shown | VSC-005 | PENDING |
 
 ## Completion criteria
 
@@ -29,3 +30,4 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 - **VSC-007:** the content of the package is reviewed and it activates in an isolated profile.
 - **VSC-010:** a fixed version is used, and the trusted and restricted suites both pass with the trust enabled.
 - **VSC-011:** the user chooses the file explicitly, and its content is never logged.
+- **VSC-012:** a run with warnings names the affected columns, without relying only on color or an icon.
