@@ -7,15 +7,15 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | ID | Task | Depends on | Status |
 |---|---|---|---|
 | VSC-001 | Foundation: structure, tools, tests and documentation | | VERIFIED |
-| VSC-002 | Command line adapter and summary parser | Contract with LUCK | IMPLEMENTED (unit tests pass on Linux; the last changes were not run on Windows) |
-| VSC-003 | Selection of the executable and the data source | VSC-002 | IMPLEMENTED (unit tests pass on Linux; the trusted and restricted suites were not run) |
+| VSC-002 | Command line adapter and summary parser | Contract with LUCK | VERIFIED (unit tests pass on Windows and Linux) |
+| VSC-003 | Selection of the executable and the data source | VSC-002 | VERIFIED (unit tests pass on Windows and Linux; the trusted and restricted suites pass on Windows and were not run on Linux) |
 | VSC-004 | Run the active SQL file | VSC-002, VSC-003 | PENDING |
 | VSC-005 | Results and diagnostics | VSC-004 | PENDING |
 | VSC-006 | Integration tests, simulated and with the real command line | VSC-005 | PENDING |
 | VSC-007 | Local VSIX package | VSC-006 | PENDING |
 | VSC-008 | Decide the license, the publisher and the icon before any publication | | PENDING |
 | VSC-009 | Moderate advisories of `minimatch`, used by development tools only | New versions of `mocha` and `@vscode/vsce` | PENDING |
-| VSC-010 | The launcher of the extension tests disables Workspace Trust and downloads the latest VS Code | | IN PROGRESS (rewritten, not run) |
+| VSC-010 | The launcher of the extension tests disables Workspace Trust and downloads the latest VS Code | | VERIFIED (both suites pass on Windows; not run on Linux) |
 
 ## Completion criteria
 
