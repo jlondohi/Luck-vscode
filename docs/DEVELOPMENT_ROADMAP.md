@@ -12,7 +12,7 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-004 | Run the active SQL file | VSC-002, VSC-003 | VERIFIED (simulated command line, on Windows and Linux) |
 | VSC-005 | Results and diagnostics | VSC-004 | VERIFIED (simulated command line, on Windows and Linux) |
 | VSC-006 | Integration tests, simulated and with the real command line | VSC-005 | IN PROGRESS (simulated: pass on Windows and Linux; real command line: pass on Windows, not run on Linux) |
-| VSC-007 | Local VSIX package | VSC-006 | PENDING |
+| VSC-007 | Local VSIX package | VSC-006 (done before its tests on Linux with the real command line) | VERIFIED (Windows and Linux) |
 | VSC-008 | Decide the license, the publisher and the icon before any publication | | PENDING |
 | VSC-009 | Moderate advisories of `minimatch`, used by development tools only | New versions of `mocha` and `@vscode/vsce` | PENDING |
 | VSC-010 | The launcher of the extension tests disables Workspace Trust and downloads the latest VS Code | | VERIFIED (both suites pass on Windows and Linux) |
