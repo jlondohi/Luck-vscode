@@ -108,6 +108,7 @@
     "lint": "eslint .",
     "test:unit": "mocha",
     "test:extension": "node scripts/runExtensionTests.mjs",
+    "test:real": "node scripts/runExtensionTests.mjs real",
     "test": "npm run lint && npm run compile && npm run test:unit && npm run test:extension",
     "vscode:prepublish": "npm run compile"
   },

@@ -18,6 +18,7 @@ Run every command from the root of the repository.
 | `npm run test:unit` | Tests that need only Node.js (compile first) |
 | `npm run test:extension` | Tests in the Extension Development Host (compile first) |
 | `npm test` | All of the above |
+| `npm run test:real` | Optional: tests with the real command line of LUCK (compile first) |
 
 The extension tests use VS Code 1.151.1, already extracted in `.vscode-test/` or named by `LUCK_TEST_CODE`. They never
 download it. They run two suites, each with a temporary profile and Workspace Trust enabled, never the profile of the
@@ -26,6 +27,14 @@ developer:
 - **Trusted:** the tests of `test/extension/`, in an empty window.
 - **Restricted:** the tests of `test/extension/restricted/`, in an untrusted folder whose `.vscode/settings.json` tries to
   choose the program.
+
+`npm run test:real` runs a third suite, never part of `npm test`, on a data source for development. Its statements use no
+tables, and LUCK gets a temporary user folder. It needs these environment variables, which are never saved:
+
+- `LUCK_TEST_CLI`: absolute path of the command line of LUCK.
+- `LUCK_TEST_DSN`: name of the data source. Never use one with real data.
+- `LUCK_TEST_SLOW_SQL` (optional): a statement of about ten seconds without tables, such as `select sleep(10000)` in
+  Impala. Without it, the test of the cancellation is skipped.
 
 VS Code keeps its own sandbox and receives only the environment variables listed in `scripts/runExtensionTests.mjs`.
 Each suite checks the version and the trust of its window, and fails when they are not the expected ones.
