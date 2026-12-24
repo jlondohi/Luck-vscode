@@ -1,0 +1,175 @@
+import * as assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import * as path from 'node:path';
+import * as vscode from 'vscode';
+import type { CliExit, CliInvocation, CliProcess, CliRunner } from '../../src/cli/cliRunner';
+import { FileRunner, toDetail, type SaveQuestion } from '../../src/commands/runCommands';
+import { statement, summaryText } from '../fixtures';
+import { createTestServices, type TestServices } from './testServices';
+
+const help = '--silent --summary --params-file --format --list-dsn';
+
+function valueOf(args: readonly string[], option: string): string {
+  return args[args.indexOf(option) + 1] ?? '';
+}
+
+/** A simulated LUCK: it answers the probe, and each run waits until the test ends it. */
+class SimulatedLuck implements CliRunner {
+  readonly runs: CliInvocation[] = [];
+  readonly calls: string[] = [];
+  onRun: (args: readonly string[], end: (code: number | null) => void) => void = (args, end) => {
+    writeFileSync(valueOf(args, '--summary'), summaryText(0, [statement()]));
+    end(0);
+  };
+
+  start(invocation: CliInvocation): CliProcess {
+    let resolve: (exit: CliExit) => void = () => undefined;
+    const finished = new Promise<CliExit>((settle) => {
+      resolve = settle;
+    });
+    const end = (code: number | null, stdout = ''): void => {
+      resolve({ code, signal: null, stdout: Buffer.from(stdout), stderr: Buffer.alloc(0), timedOut: false });
+    };
+    if (invocation.args[0] === '--help') {
+      end(0, help);
+    } else {
+      this.runs.push(invocation);
+      this.onRun(invocation.args, end);
+    }
+    const stop = (name: string) => () => {
+      this.calls.push(name);
+      end(null);
+    };
+    return { finished, interrupt: stop('interrupt'), terminate: stop('terminate') };
+  }
+}
+
+describe('run of the active file', () => {
+  const settings = () => vscode.workspace.getConfiguration('luck');
+  let folder: string;
+  let sqlFile: string;
+  let luck: SimulatedLuck;
+  let services: TestServices;
+
+  beforeEach(async () => {
+    folder = mkdtempSync(path.join(tmpdir(), 'luck run ñ-'));
+    sqlFile = path.join(folder, 'my report.SQL');
+    writeFileSync(sqlFile, 'select 1;\n');
+    const executable = path.join(folder, process.platform === 'win32' ? 'Luck-cli.exe' : 'Luck');
+    writeFileSync(executable, '');
+    // The profile of the tests is temporary: these are not the settings of the developer.
+    await settings().update('executablePath', executable, vscode.ConfigurationTarget.Global);
+    luck = new SimulatedLuck();
+    services = createTestServices(luck);
+    await services.dataSource.set('LUCK_DEMO');
+  });
+
+  afterEach(async () => {
+    await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
+    await settings().update('executablePath', undefined, vscode.ConfigurationTarget.Global);
+    services.dispose();
+    rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  });
+
+  async function openFile(): Promise<vscode.TextEditor> {
+    return vscode.window.showTextDocument(await vscode.workspace.openTextDocument(vscode.Uri.file(sqlFile)));
+  }
+
+  const neverAsk: SaveQuestion = () => Promise.reject(new Error('A saved file needs no question'));
+
+  function createRunner(confirmSave: SaveQuestion = neverAsk): FileRunner {
+    return new FileRunner(services, path.join(folder, 'storage'), confirmSave);
+  }
+
+  async function waitForRun(): Promise<void> {
+    while (luck.runs.length === 0) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+  }
+
+  it('runs a saved file, each time with its own files', async () => {
+    const { document } = await openFile();
+    const runner = createRunner();
+    assert.equal((await runner.runActiveFile())?.kind, 'completed');
+    assert.equal((await runner.runActiveFile())?.kind, 'completed');
+    const [first, second] = luck.runs;
+    assert.ok(first && second);
+    assert.equal(valueOf(first.args, '--path'), document.uri.fsPath);
+    assert.ok(first.args.includes('--dsn=LUCK_DEMO'));
+    for (const option of ['--summary', '--output']) {
+      assert.notEqual(valueOf(first.args, option), valueOf(second.args, option));
+      assert.ok(valueOf(first.args, option).startsWith(path.join(folder, 'storage')));
+    }
+  });
+
+  it('does not run changes that the user does not save', async () => {
+    const editor = await openFile();
+    await editor.edit((edit) => {
+      edit.insert(new vscode.Position(0, 0), '-- changed\n');
+    });
+    assert.equal(await createRunner(() => Promise.resolve(false)).runActiveFile(), undefined);
+    assert.equal(luck.runs.length, 0);
+    assert.equal(editor.document.isDirty, true);
+
+    assert.equal((await createRunner(() => Promise.resolve(true)).runActiveFile())?.kind, 'completed');
+    assert.match(readFileSync(sqlFile, 'utf8'), /^-- changed/);
+  });
+
+  it('refuses a document that is not a .sql file on the disk', async () => {
+    await vscode.window.showTextDocument(await vscode.workspace.openTextDocument({ language: 'sql', content: 'select 1' }));
+    assert.equal(await createRunner().runActiveFile(), undefined);
+    assert.equal(luck.runs.length, 0);
+  });
+
+  it('runs one file at a time and does not confirm a cancelled run', async () => {
+    luck.onRun = () => undefined;
+    await openFile();
+    const runner = createRunner();
+    const running = runner.runActiveFile();
+    await waitForRun();
+    assert.equal(await runner.runActiveFile(), undefined);
+    runner.cancel();
+    runner.cancel();
+    assert.equal((await running)?.kind, 'unknown');
+    assert.equal(luck.runs.length, 1);
+    assert.deepEqual(luck.calls, ['interrupt']);
+  });
+
+  it('ends the program when the extension stops', async () => {
+    luck.onRun = () => undefined;
+    await openFile();
+    const runner = createRunner();
+    const running = runner.runActiveFile();
+    await waitForRun();
+    runner.dispose();
+    await running;
+    assert.deepEqual(luck.calls, ['terminate']);
+  });
+
+  it('reports the statement that failed', async () => {
+    luck.onRun = (args, end) => {
+      writeFileSync(valueOf(args, '--summary'), summaryText(1, [statement({ status: 'failed', error: 'no such table' })]));
+      end(1);
+    };
+    await openFile();
+    assert.equal((await createRunner().runActiveFile())?.kind, 'statement-failed');
+  });
+
+  it('can run again after a program that does not start', async () => {
+    await openFile();
+    const runner = createRunner();
+    const { onRun } = luck;
+    luck.onRun = () => {
+      throw new Error('EACCES');
+    };
+    assert.equal(await runner.runActiveFile(), undefined);
+    luck.onRun = onRun;
+    assert.equal((await runner.runActiveFile())?.kind, 'completed');
+  });
+
+  it('does not let the text of a driver add links to a message', () => {
+    assert.equal(toDetail('a\n[b](command:c)'), 'a [b] (command:c)');
+    assert.equal(toDetail('x'.repeat(400)).length, 303);
+  });
+});

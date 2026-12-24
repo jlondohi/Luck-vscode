@@ -39,6 +39,12 @@
   "contributes": {
     "commands": [
       {
+        "command": "luck.runFile",
+        "title": "%command.runFile.title%",
+        "category": "LUCK",
+        "icon": "$(play)"
+      },
+      {
         "command": "luck.showLog",
         "title": "%command.showLog.title%",
         "category": "LUCK"
@@ -54,6 +60,14 @@
         "category": "LUCK"
       }
     ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "luck.runFile",
+          "when": "isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
+        }
+      ]
+    },
     "configuration": {
       "title": "LUCK",
       "properties": {

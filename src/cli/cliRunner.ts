@@ -26,6 +26,8 @@ export interface CliProcess {
   readonly finished: Promise<CliExit>;
   /** Asks the program to stop, as Ctrl+C does. On Windows it ends at once. */
   interrupt(): void;
+  /** Ends the program at once, without a summary: what it executed stays unknown. */
+  terminate(): void;
 }
 
 /** Boundary with the public command line of LUCK; the tests replace it. */
@@ -100,6 +102,9 @@ export class ProcessRunner implements CliRunner {
       finished,
       interrupt: () => {
         child.kill('SIGINT');
+      },
+      terminate: () => {
+        child.kill('SIGKILL');
       }
     };
   }

@@ -1,7 +1,10 @@
 import * as assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { selectDataSource } from '../../../src/commands/dataSourceCommands';
 import { requireExecutable, selectExecutable } from '../../../src/commands/executableCommands';
+import { FileRunner } from '../../../src/commands/runCommands';
 import { readExecutablePath, readExtraVariables } from '../../../src/configuration/extensionSettings';
 import { FakeRunner } from '../../fakeRunner';
 import { createTestServices } from '../testServices';
@@ -27,6 +30,9 @@ describe('restricted workspace', () => {
       assert.equal(await requireExecutable(services), undefined);
       assert.equal(await selectExecutable(services), undefined);
       assert.equal(await selectDataSource(services), undefined);
+      const file = path.join(__dirname, 'must-not-exist');
+      assert.equal(await new FileRunner(services, file).runActiveFile(), undefined);
+      assert.equal(existsSync(file), false);
       assert.equal(runner.invocations.length, 0);
     } finally {
       services.dispose();

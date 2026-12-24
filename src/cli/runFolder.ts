@@ -1,0 +1,50 @@
+import { access, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
+import * as path from 'node:path';
+
+/** Where a run leaves its files. Each run has a new folder, so nothing is ever overwritten. */
+export interface RunFolder {
+  readonly folder: string;
+  readonly summaryFile: string;
+  /** LUCK creates it when it saves the first rows. */
+  readonly outputFolder: string;
+}
+
+const summaryName = 'summary.json';
+/** The names that `createRunFolder` gives. Anything else in the storage is never deleted. */
+const runFolderName = /^(\d{13})-[A-Za-z0-9]{6}$/;
+const dayMs = 24 * 60 * 60 * 1000;
+
+/** Creates the folder of a run inside the private storage of the extension. */
+export async function createRunFolder(storageFolder: string): Promise<RunFolder> {
+  const root = path.join(storageFolder, 'runs');
+  await mkdir(root, { recursive: true });
+  const folder = await mkdtemp(path.join(root, `${Date.now()}-`));
+  return { folder, summaryFile: path.join(folder, summaryName), outputFolder: path.join(folder, 'output') };
+}
+
+async function exists(file: string): Promise<boolean> {
+  return access(file).then(() => true, () => false);
+}
+
+/**
+ * Deletes the oldest runs and keeps the last ones, because their rows are data of the user. A
+ * recent run without a summary is also kept: another window can still be running it.
+ */
+export async function pruneRunFolders(storageFolder: string, keep: number): Promise<void> {
+  const root = path.join(storageFolder, 'runs');
+  if (!(await exists(root))) {
+    return;
+  }
+  const names = (await readdir(root, { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory() && runFolderName.test(entry.name))
+    .map(({ name }) => name)
+    .sort()
+    .reverse();
+  for (const name of names.slice(keep)) {
+    const folder = path.join(root, name);
+    const age = Date.now() - Number(runFolderName.exec(name)?.[1]);
+    if (age > dayMs || (await exists(path.join(folder, summaryName)))) {
+      await rm(folder, { recursive: true, force: true });
+    }
+  }
+}

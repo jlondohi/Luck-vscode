@@ -57,6 +57,16 @@ The code is compiled with `tsc` and not bundled: the extension has no runtime de
 - The program receives only the environment variables listed in `src/cli/childEnvironment.ts`, and the ones that the user
   adds in `luck.environmentVariables`. VS Code and Node.js variables are always removed.
 
+## How a file runs
+
+- `FileRunner` runs the active `.sql` file, only when the user asks and one at a time in each window. LUCK reads the file
+  on the disk, so changes must be saved first.
+- Each run has a new folder in the private storage of the extension, with its summary and its rows in CSV. The last ten
+  runs are kept, and older ones are deleted when another run starts.
+- Cancelling interrupts the program. On Windows it ends at once and writes no summary, so the result is unknown. On Linux
+  LUCK stops when the driver answers, and after ten seconds the user can force the end.
+- The log has the outcome, the exit code and the number of statements, never names, queries or messages.
+
 ## Versions
 
 TypeScript stays below 6.1 because `typescript-eslint` 8 does not support later versions.

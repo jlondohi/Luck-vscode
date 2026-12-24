@@ -59,6 +59,14 @@ describe('ProcessRunner', () => {
     }
   });
 
+  it('ends at once a program that ignores the interruption', async () => {
+    const child = node('process.on("SIGINT", () => {}); setInterval(() => {}, 1000)');
+    setTimeout(() => {
+      child.terminate();
+    }, 300);
+    assert.equal((await child.finished).signal, 'SIGKILL');
+  });
+
   it('does not pass the other variables of the environment', async () => {
     process.env['LUCK_TEST_SECRET'] = 'synthetic';
     try {
