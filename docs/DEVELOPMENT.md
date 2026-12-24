@@ -69,6 +69,8 @@ The code is compiled with `tsc` and not bundled: the extension has no runtime de
   LUCK stops when the driver answers, and after ten seconds the user can force the end.
 - The files that a summary names are opened only when they are CSV files inside the folder of their run, also after
   following links. The path is checked before the disk is touched.
+- LUCK saves some columns of numbers as text to keep their exact values. The final message counts them, and the list of
+  results names each one with its reason.
 - The statement that failed is marked in the editor until the text changes, the document closes or the file runs again.
 - The log has the outcome, the exit code and the number of statements, never names, queries or messages.
 
