@@ -8,16 +8,16 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 |---|---|---|---|
 | VSC-001 | Foundation: structure, tools, tests and documentation | | VERIFIED |
 | VSC-002 | Command line adapter and summary parser | Contract with LUCK | VERIFIED (unit tests pass on Windows and Linux) |
-| VSC-003 | Selection of the executable and the data source | VSC-002 | VERIFIED (unit tests pass on Windows and Linux; the trusted and restricted suites pass on Windows and were not run on Linux) |
-| VSC-004 | Run the active SQL file | VSC-002, VSC-003 | VERIFIED (simulated command line, on Windows; not run on Linux) |
-| VSC-005 | Results and diagnostics | VSC-004 | VERIFIED (simulated command line, on Windows; not run on Linux) |
+| VSC-003 | Selection of the executable and the data source | VSC-002 | VERIFIED (unit tests pass on Windows and Linux, and so do the trusted and restricted suites) |
+| VSC-004 | Run the active SQL file | VSC-002, VSC-003 | VERIFIED (simulated command line, on Windows and Linux) |
+| VSC-005 | Results and diagnostics | VSC-004 | VERIFIED (simulated command line, on Windows and Linux) |
 | VSC-006 | Integration tests, simulated and with the real command line | VSC-005 | PENDING |
 | VSC-007 | Local VSIX package | VSC-006 | PENDING |
 | VSC-008 | Decide the license, the publisher and the icon before any publication | | PENDING |
 | VSC-009 | Moderate advisories of `minimatch`, used by development tools only | New versions of `mocha` and `@vscode/vsce` | PENDING |
-| VSC-010 | The launcher of the extension tests disables Workspace Trust and downloads the latest VS Code | | VERIFIED (both suites pass on Windows; not run on Linux) |
-| VSC-011 | Choose the parameter file (`.sqlp`) of a run: a file with parameters is refused without it | VSC-004 | VERIFIED (simulated command line, on Windows; not run on Linux) |
-| VSC-012 | Show the column warnings of the summary: columns of numbers saved as text | VSC-005 | VERIFIED (simulated command line, on Windows; not run on Linux) |
+| VSC-010 | The launcher of the extension tests disables Workspace Trust and downloads the latest VS Code | | VERIFIED (both suites pass on Windows and Linux) |
+| VSC-011 | Choose the parameter file (`.sqlp`) of a run: a file with parameters is refused without it | VSC-004 | VERIFIED (simulated command line, on Windows and Linux) |
+| VSC-012 | Show the column warnings of the summary: columns of numbers saved as text | VSC-005 | VERIFIED (simulated command line, on Windows and Linux) |
 
 ## Completion criteria
 
