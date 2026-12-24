@@ -1,5 +1,6 @@
 // Runs the two suites of extension tests in a VS Code that is already on the disk.
 // It never downloads one, and each suite has its own temporary profile with Workspace Trust enabled.
+// With the argument "real" it runs only the suite that starts the real command line of LUCK.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -42,7 +43,7 @@ const inheritedVariables = new Set(
 );
 
 /** Starts VS Code with a new profile and returns its exit code; null when it was ended by force. */
-async function runSuite(suite, folder) {
+async function runSuite(suite, folder, variables = () => ({})) {
   const profile = mkdtempSync(path.join(tmpdir(), `luck-vscode-${suite}-`));
   try {
     mkdirSync(path.join(profile, 'user', 'User'), { recursive: true });
@@ -66,7 +67,7 @@ async function runSuite(suite, folder) {
     );
     return await new Promise((resolve, reject) => {
       const child = spawn(executable, args, {
-        env: { ...environment, LUCK_TEST_SUITE: suite, LUCK_TEST_CODE_VERSION: codeVersion },
+        env: { ...environment, LUCK_TEST_SUITE: suite, LUCK_TEST_CODE_VERSION: codeVersion, ...variables(profile) },
         shell: false,
         stdio: 'inherit',
         timeout: suiteTimeoutMs,
@@ -87,8 +88,30 @@ assert.ok(
   'The settings of the restricted workspace are missing'
 );
 
-// One after the other: a failure of the first does not hide the result of the second.
-const trusted = await runSuite('trusted', undefined);
-const restricted = await runSuite('restricted', restrictedFolder);
-console.log(`Trusted suite: exit code ${trusted}. Restricted suite: exit code ${restricted}.`);
-process.exitCode = trusted === 0 && restricted === 0 ? 0 : 1;
+/** Runs the real command line on the data source that the developer names, never on another one. */
+async function runRealSuite() {
+  const { LUCK_TEST_CLI: program = '', LUCK_TEST_DSN: dataSource = '', LUCK_TEST_SLOW_SQL: slowSql = '' } = process.env;
+  assert.ok(path.isAbsolute(program) && existsSync(program), 'LUCK_TEST_CLI must be the path of the command line of LUCK');
+  assert.ok(dataSource !== '', 'LUCK_TEST_DSN must name a data source for development, never one with real data');
+  const real = await runSuite('real', undefined, (profile) => ({
+    LUCK_TEST_CLI: program,
+    LUCK_TEST_DSN: dataSource,
+    LUCK_TEST_SLOW_SQL: slowSql,
+    // LUCK keeps its settings here: the ones of the developer are not used or changed.
+    [process.platform === 'win32' ? 'LOCALAPPDATA' : 'XDG_DATA_HOME']: path.join(profile, 'user')
+  }));
+  console.log(`Real suite: exit code ${real}.${slowSql === '' ? ' The cancellation was skipped: set LUCK_TEST_SLOW_SQL.' : ''}`);
+  return real === 0;
+}
+
+async function runSimulatedSuites() {
+  // One after the other: a failure of the first does not hide the result of the second.
+  const trusted = await runSuite('trusted', undefined);
+  const restricted = await runSuite('restricted', restrictedFolder);
+  console.log(`Trusted suite: exit code ${trusted}. Restricted suite: exit code ${restricted}.`);
+  return trusted === 0 && restricted === 0;
+}
+
+const [mode] = process.argv.slice(2);
+assert.ok(mode === undefined || mode === 'real', 'The only argument accepted is "real"');
+process.exitCode = (await (mode === 'real' ? runRealSuite() : runSimulatedSuites())) ? 0 : 1;

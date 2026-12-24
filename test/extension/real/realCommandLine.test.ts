@@ -1,0 +1,132 @@
+import * as assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import * as path from 'node:path';
+import * as vscode from 'vscode';
+import { ProcessRunner, type CliInvocation, type CliProcess, type CliRunner } from '../../../src/cli/cliRunner';
+import { GuardedRunner } from '../../../src/cli/guardedRunner';
+import { listDataSources } from '../../../src/commands/dataSourceCommands';
+import { FileRunner } from '../../../src/commands/runCommands';
+import type { RunOutcome } from '../../../src/summary/runOutcome';
+import { createTestServices, type TestServices } from '../testServices';
+
+const executable = process.env['LUCK_TEST_CLI'] ?? '';
+const dataSource = process.env['LUCK_TEST_DSN'] ?? '';
+/** A slow statement without tables, in the language of the data source. */
+const slowSql = process.env['LUCK_TEST_SLOW_SQL'] ?? '';
+
+/** Counts the programs that started, and leaves the work to the real runner. */
+class CountingRunner implements CliRunner {
+  starts = 0;
+
+  constructor(private readonly inner: CliRunner) {}
+
+  start(invocation: CliInvocation): CliProcess {
+    this.starts += 1;
+    return this.inner.start(invocation);
+  }
+}
+
+async function wait(milliseconds: number): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+/** Every statement works without tables, so nothing in the database is read or changed. */
+describe('real command line of LUCK', () => {
+  const settings = () => vscode.workspace.getConfiguration('luck');
+  let folder: string;
+  let runner: CountingRunner;
+  let services: TestServices;
+  let fileRunner: FileRunner;
+
+  beforeEach(async () => {
+    folder = mkdtempSync(path.join(tmpdir(), 'luck real ñ-'));
+    await settings().update('executablePath', executable, vscode.ConfigurationTarget.Global);
+    runner = new CountingRunner(new GuardedRunner(new ProcessRunner(), () => vscode.workspace.isTrusted));
+    services = createTestServices(runner);
+    await services.dataSource.set(dataSource);
+    fileRunner = new FileRunner(services, path.join(folder, 'storage'), () => Promise.resolve(false));
+  });
+
+  afterEach(async () => {
+    fileRunner.dispose();
+    await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+    await settings().update('executablePath', undefined, vscode.ConfigurationTarget.Global);
+    services.dispose();
+    rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  });
+
+  async function openFile(name: string, sql: string): Promise<vscode.Uri> {
+    const uri = vscode.Uri.file(path.join(folder, name));
+    writeFileSync(uri.fsPath, sql);
+    await vscode.window.showTextDocument(uri);
+    return uri;
+  }
+
+  async function run(name: string, sql: string): Promise<RunOutcome | undefined> {
+    await openFile(name, sql);
+    return fileRunner.runActiveFile();
+  }
+
+  it('lists the data source, with the user folder of LUCK isolated', async () => {
+    const sources = await listDataSources(executable, services);
+    assert.ok(sources?.some(({ name }) => name === dataSource));
+    const data = process.env[process.platform === 'win32' ? 'LOCALAPPDATA' : 'XDG_DATA_HOME'] ?? '';
+    assert.ok(existsSync(path.join(data, 'Luck')));
+  });
+
+  it('runs a file and opens its rows, with Unicode and spaces', async () => {
+    const outcome = await run('consulta año.sql', "-- synthetic\nselect 'Bogotá, niño' as texto, 7 * 6 as calculo;\n");
+    assert.equal(outcome?.kind, 'completed');
+    assert.deepEqual(outcome.statements.map(({ line, rows }) => [line, rows]), [[2, 1]]);
+    await services.results.open();
+    const document = vscode.window.activeTextEditor?.document;
+    assert.equal(path.extname(document?.uri.fsPath ?? ''), '.csv');
+    // The separator depends on the system, so only the values are checked.
+    const row = document?.lineAt(1).text ?? '';
+    assert.ok(row.includes('Bogotá, niño') && row.endsWith('42'), row);
+  });
+
+  it('marks the line of the statement that failed and runs nothing after it', async () => {
+    const uri = await openFile('con error.sql', 'select 1 as a;\n\n-- fails\nselect missing_column;\n\nselect 2 as b;\n');
+    const outcome = await fileRunner.runActiveFile();
+    assert.equal(outcome?.kind, 'statement-failed');
+    assert.deepEqual(outcome.statements.map(({ status }) => status), ['executed', 'failed', 'not-run']);
+    const marks = vscode.languages.getDiagnostics(uri).filter(({ source }) => source === 'LUCK');
+    assert.deepEqual(marks.map(({ range }) => range.start.line), [3]);
+  });
+
+  it('needs the parameter file that the user chose', async () => {
+    const uri = await openFile('parametros.sql', 'select {year} as year_value;\n');
+    assert.equal((await fileRunner.runActiveFile())?.kind, 'refused');
+    const parameterFile = path.join(folder, 'parametros.sqlp');
+    writeFileSync(parameterFile, "'{year}': '2026'\n");
+    await services.parameters.set(uri.fsPath, parameterFile);
+    assert.equal((await fileRunner.runActiveFile())?.kind, 'completed');
+    await services.results.open();
+    assert.equal(vscode.window.activeTextEditor?.document.lineAt(1).text, '2026');
+  });
+
+  it('tells a data source that does not exist', async () => {
+    await services.dataSource.set('LUCK_NO_SUCH_SOURCE');
+    assert.equal((await run('demo.sql', 'select 1 as a;\n'))?.kind, 'not-connected');
+  });
+
+  it('cancels a run', async function () {
+    if (slowSql === '') {
+      this.skip();
+    }
+    // The first run checks the program, so that the next start is the one of the slow file.
+    assert.equal((await run('demo.sql', 'select 1 as a;\n'))?.kind, 'completed');
+    const before = runner.starts;
+    const running = run('lento.sql', `${slowSql};\n`);
+    while (runner.starts === before) {
+      await wait(20);
+    }
+    // Long enough for LUCK to connect and send the statement.
+    await wait(3000);
+    fileRunner.cancel();
+    // Only Linux has an interruption that lets LUCK confirm the end.
+    assert.equal((await running)?.kind, process.platform === 'win32' ? 'unknown' : 'cancelled');
+  });
+});
