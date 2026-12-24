@@ -18,6 +18,8 @@ Run every command from the root of the repository.
 | `npm run test:unit` | Tests that need only Node.js (compile first) |
 | `npm run test:extension` | Tests in the Extension Development Host (compile first) |
 | `npm test` | All of the above |
+| `npm run package` | Compiles and writes `luck-vscode.vsix`, which Git ignores. It publishes nothing |
+| `npm run test:package` | Installs the package in a temporary profile, checks its files and activates it |
 | `npm run test:real` | Optional: tests with the real command line of LUCK (compile first) |
 
 The extension tests use VS Code 1.151.1, already extracted in `.vscode-test/` or named by `LUCK_TEST_CODE`. They never
