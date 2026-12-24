@@ -108,6 +108,8 @@
     "lint": "eslint .",
     "test:unit": "mocha",
     "test:extension": "node scripts/runExtensionTests.mjs",
+    "package": "vsce package --no-dependencies --skip-license --out luck-vscode.vsix",
+    "test:package": "node scripts/runExtensionTests.mjs package",
     "test:real": "node scripts/runExtensionTests.mjs real",
     "test": "npm run lint && npm run compile && npm run test:unit && npm run test:extension",
     "vscode:prepublish": "npm run compile"

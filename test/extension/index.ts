@@ -9,14 +9,15 @@ import * as vscode from 'vscode';
  *
  * LUCK_TEST_SUITE chooses the tests: `restricted` needs a window with a folder that is not
  * trusted, and `trusted` a trusted window. `real` is also trusted, and starts the real command
- * line of LUCK; it runs only when it is asked for. A window with the wrong trust fails, so that a run
+ * line of LUCK, and `package` checks the installed package; both run only when they are asked for.
+ * A window with the wrong trust fails, so that a run
  * with the trust disabled never counts as a check of the restricted mode.
  */
 export async function run(): Promise<void> {
   const suite = process.env['LUCK_TEST_SUITE'];
   assert.ok(
-    suite === 'trusted' || suite === 'restricted' || suite === 'real',
-    'LUCK_TEST_SUITE must be trusted, restricted or real'
+    suite === 'trusted' || suite === 'restricted' || suite === 'real' || suite === 'package',
+    'LUCK_TEST_SUITE must be trusted, restricted, real or package'
   );
   assert.equal(vscode.version, process.env['LUCK_TEST_CODE_VERSION'], 'Unexpected version of VS Code');
   assert.equal(vscode.workspace.getConfiguration('security.workspace.trust').get('enabled'), true);
