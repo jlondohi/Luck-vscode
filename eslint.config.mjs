@@ -23,6 +23,12 @@ export default tseslint.config(
     }
   },
   {
+    // The scripts are not part of the TypeScript project, so only the rules without types apply.
+    files: ['scripts/**/*.mjs'],
+    extends: [...tseslint.configs.strict, ...tseslint.configs.stylistic],
+    rules: { eqeqeq: 'error' }
+  },
+  {
     // Everything outside the extension layer stays testable without VS Code.
     files: ['src/cli/**/*.ts', 'src/summary/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', 'vscode'] }
