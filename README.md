@@ -11,10 +11,27 @@ the first features are developed in `release/0.1.0`.
 The extension starts the command line of LUCK and shows what it reports. It has no database driver,
 SQL engine or connection of its own, and it does not depend on the internals of LUCK.
 
+## Use
+
+You need the command line of LUCK (`Luck-cli.exe` on Windows, `Luck` on Linux), in a version that has `--summary` and
+`--list-dsn`, and an ODBC data source. The workspace must be trusted.
+
+1. Run **LUCK: Select Program** and choose the command line. It cannot be inside the open workspace.
+2. Open a `.sql` file and run **LUCK: Select Data Source**. The choice is kept for the workspace, and the next runs use
+   it without asking again. The status bar shows it while a `.sql` file is open.
+3. If the file has parameters, run **LUCK: Select Parameter File** and choose its `.sqlp` file.
+4. Run **LUCK: Run SQL File**, or use the button of the editor. The whole file runs, and what was executed is not undone.
+5. **LUCK: Open Results of the Last Run** opens the rows, saved in CSV.
+
+On Windows, cancelling ends LUCK at once and the result is unknown: check the database.
+
 ## Privacy
 
 No telemetry. The extension sends nothing over the network, stores no credentials and does not write
 queries or parameters to its log.
+
+The rows of the last ten runs are saved without encryption in the private storage of the extension, on the computer
+where it runs. An older run is deleted when another one starts, so the last ones stay on the disk until then.
 
 ## Development
 
