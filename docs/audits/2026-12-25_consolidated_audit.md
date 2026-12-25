@@ -184,10 +184,9 @@ The rest of the audits of LUCK is about that program and was not evaluated.
 | Trusted (28) and restricted (3) suites, VS Code 1.151.1 | Passed | Passed |
 | The same suites, VS Code 1.120.0 | Passed | Passed |
 | Package suite (4) | Passed | Passed |
-| Real command line (6), build `f16b993`, no tables | Passed before the change of AUD-01. Not repeated with it: see below | Not run |
+| Real command line (6), build `f16b993`, no tables | Passed | Not run |
 
-With the change of AUD-01, four real tests ended with `not-connected` in two runs. The command line of LUCK alone, without the
-extension, got the same error from the development server ("Unexpected response received"), so the real suite is pending
-until that server answers. The change does not touch how a file runs.
+Some runs of the real suite ended with `not-connected` while the development server did not answer. The command line of
+LUCK alone got the same error. With the server active, the six tests passed with the final code.
 
 The new tests of AUD-02 (messages), AUD-03, AUD-04, AUD-05 and AUD-07 were also run on the code before the changes, and failed there.
