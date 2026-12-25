@@ -2,6 +2,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { isValidDataSource, listArguments } from '../cli/cliArguments';
 import { decodeConsole, parseDataSources, type DataSource } from '../cli/cliOutput';
+import { toLabel } from '../results/runResults';
 import { requireExecutable } from './executableCommands';
 import type { CommandServices } from './services';
 
@@ -56,7 +57,7 @@ export async function selectDataSource(services: CommandServices): Promise<strin
     .filter(({ name }) => isValidDataSource(name))
     .map(({ name, driver }) => ({
       name,
-      label: name,
+      label: toLabel(name),
       description: name === current ? `${driver} (${vscode.l10n.t('current')})` : driver
     }));
   let name: string | undefined;
@@ -87,8 +88,7 @@ export function createDataSourceStatus(services: CommandServices): vscode.Dispos
   item.tooltip = vscode.l10n.t('Data source that LUCK uses in this workspace');
   const update = (): void => {
     const name = services.dataSource.get();
-    // A "$(" in the name would be drawn as an icon.
-    item.text = `$(database) ${name?.replaceAll('$(', '$ (') ?? vscode.l10n.t('Select data source')}`;
+    item.text = `$(database) ${name === undefined ? vscode.l10n.t('Select data source') : toLabel(name)}`;
     item.accessibilityInformation = {
       label: name === undefined ? vscode.l10n.t('Select data source') : vscode.l10n.t('LUCK data source: {0}', name)
     };

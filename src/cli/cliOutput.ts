@@ -4,7 +4,9 @@ export interface DataSource {
   readonly driver: string;
 }
 
-const requiredOptions = ['--silent', '--summary', '--params-file', '--format', '--list-dsn'];
+const requiredOptions = [
+  '--silent', '--path', '--dsn', '--summary', '--params-file', '--output', '--format', '--list-dsn'
+];
 
 /**
  * Decodes the console output. LUCK writes it in the code page of the system on Windows, so

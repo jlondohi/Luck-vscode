@@ -16,9 +16,10 @@ describe('console output', () => {
   });
 
   it('recognizes the options of the contract', () => {
-    const help = '--silent --summary FILE --params-file F --format csv --list-dsn';
+    const help = '--silent --path P --dsn N --summary FILE --params-file F --output O --format csv --list-dsn';
     assert.equal(hasRequiredOptions(help), true);
     assert.equal(hasRequiredOptions(help.replace('--summary', '--summary-old')), false);
+    assert.equal(hasRequiredOptions(help.replace('--dsn N', '')), false);
     assert.equal(hasRequiredOptions(''), false);
   });
 });

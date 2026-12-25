@@ -3,8 +3,8 @@ import * as vscode from 'vscode';
 import { isSavedOutput, type RunFolder } from '../cli/runFolder';
 import type { StatementResult } from '../summary/runSummary';
 
-/** The names come from the database: "$(" would be drawn as an icon. */
-function toLabel(text: string): string {
+/** Makes a name fit for a list or the status bar, where "$(" would be drawn as an icon. */
+export function toLabel(text: string): string {
   return text.replaceAll('$(', '$ (');
 }
 

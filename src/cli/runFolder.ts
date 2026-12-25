@@ -48,9 +48,14 @@ async function exists(file: string): Promise<boolean> {
 
 /**
  * Deletes the oldest runs and keeps the last ones, because their rows are data of the user. A
- * recent run without a summary is also kept: another window can still be running it.
+ * recent run without a summary is also kept: another window can still be running it. A folder
+ * that cannot be deleted does not stop the others; the error is raised at the end.
  */
-export async function pruneRunFolders(storageFolder: string, keep: number): Promise<void> {
+export async function pruneRunFolders(
+  storageFolder: string,
+  keep: number,
+  remove: (folder: string) => Promise<void> = (folder) => rm(folder, { recursive: true, force: true })
+): Promise<void> {
   const root = path.join(storageFolder, 'runs');
   if (!(await exists(root))) {
     return;
@@ -60,11 +65,15 @@ export async function pruneRunFolders(storageFolder: string, keep: number): Prom
     .map(({ name }) => name)
     .sort()
     .reverse();
+  const errors: unknown[] = [];
   for (const name of names.slice(keep)) {
     const folder = path.join(root, name);
     const age = Date.now() - Number(runFolderName.exec(name)?.[1]);
     if (age > dayMs || (await exists(path.join(folder, summaryName)))) {
-      await rm(folder, { recursive: true, force: true });
+      await remove(folder).catch((error: unknown) => errors.push(error));
     }
+  }
+  if (errors.length > 0) {
+    throw new AggregateError(errors, 'Some old runs could not be deleted');
   }
 }

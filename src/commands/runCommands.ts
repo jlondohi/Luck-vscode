@@ -24,7 +24,7 @@ export type SaveQuestion = (fileName: string) => Promise<boolean>;
 async function askToSave(fileName: string): Promise<boolean> {
   const save = vscode.l10n.t('Save and Run');
   const answer = await vscode.window.showWarningMessage(
-    vscode.l10n.t('{0} has changes that are not saved. LUCK reads the file on the disk.', fileName),
+    vscode.l10n.t('{0} has changes that are not saved. LUCK reads the file on the disk.', toDetail(fileName)),
     { modal: true },
     save
   );
@@ -35,7 +35,7 @@ function isUnsaved(document: vscode.TextDocument): boolean {
   return document.isDirty;
 }
 
-/** Makes a text of LUCK or of a driver fit for a notification, where "[a](b)" would be a link. */
+/** Makes a text of LUCK, a driver or a file name fit for a notification, where "[a](b)" would be a link. */
 export function toDetail(text: string): string {
   const line = text.replace(/\s+/g, ' ').trim().replaceAll('](', '] (');
   return line.length > maxDetailLength ? `${line.slice(0, maxDetailLength)}...` : line;
@@ -166,6 +166,11 @@ export class FileRunner implements vscode.Disposable {
       return undefined;
     }
     if (this.busy) {
+      if (this.cancelled && this.active !== undefined) {
+        // The first offer can have been dismissed: without another one the run could not be ended.
+        void this.offerForcedEnd(this.active);
+        return undefined;
+      }
       void vscode.window.showWarningMessage(vscode.l10n.t('LUCK is already running a file in this window.'));
       return undefined;
     }
@@ -211,14 +216,18 @@ export class FileRunner implements vscode.Disposable {
     if (parameterFile !== undefined && !(await this.ensureParameters(parameterFile))) {
       return undefined;
     }
-    const fileName = path.basename(document.uri.fsPath);
+    const fileName = toDetail(path.basename(document.uri.fsPath));
+    const sourceName = toDetail(dataSource);
     return vscode.window.withProgress(
       {
         location: vscode.ProgressLocation.Notification,
         title:
           parameterFile === undefined
-            ? vscode.l10n.t('LUCK: running {0} on {1}', fileName, dataSource)
-            : vscode.l10n.t('LUCK: running {0} on {1} with {2}', fileName, dataSource, path.basename(parameterFile)),
+            ? vscode.l10n.t('LUCK: running {0} on {1}', fileName, sourceName)
+            : vscode.l10n.t(
+                'LUCK: running {0} on {1} with {2}',
+                fileName, sourceName, toDetail(path.basename(parameterFile))
+              ),
         cancellable: true
       },
       async (...[, token]) => {
@@ -253,7 +262,7 @@ export class FileRunner implements vscode.Disposable {
   private async ensureParameters(file: string): Promise<boolean> {
     if (!(await isParameterFile(file))) {
       void vscode.window.showErrorMessage(
-        vscode.l10n.t('The parameter file {0} no longer exists. Select it again; nothing was executed.', path.basename(file))
+        vscode.l10n.t('The parameter file {0} no longer exists. Select it again; nothing was executed.', toDetail(path.basename(file)))
       );
       return false;
     }
@@ -277,7 +286,7 @@ export class FileRunner implements vscode.Disposable {
     }
     let exit: CliExit;
     let files: RunFolder;
-    let version: number;
+    let version: number | undefined;
     try {
       files = await createRunFolder(this.storageFolder);
       const args = buildRunArguments({
@@ -289,7 +298,8 @@ export class FileRunner implements vscode.Disposable {
       }
       this.cancelled = false;
       diagnostics.clear(document.uri);
-      version = document.version;
+      // Changed again after it was saved: the lines of the editor are not the ones that run.
+      version = isUnsaved(document) ? undefined : document.version;
       // The folder of the run, and not the one of the project, whose files could affect the program.
       this.active = runner.start({ executable, args, cwd: files.folder });
       exit = await this.active.finished;
@@ -310,7 +320,7 @@ export class FileRunner implements vscode.Disposable {
     }
     const hasResults = results.set(files, outcome.statements);
     // Not awaited: the message can stay open long after the run.
-    void this.report({ outcome, exit, fileName: path.basename(sqlFile), dataSource, cancelled: this.cancelled }, hasResults);
+    void this.report({ outcome, exit, fileName: toDetail(path.basename(sqlFile)), dataSource, cancelled: this.cancelled }, hasResults);
     return outcome;
   }
 
