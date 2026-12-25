@@ -85,7 +85,7 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 |---|---|
 | Date | 2026-12-25 |
 | From, to | luck-core, luck-vscode |
-| State | READY: applied, not published |
+| State | CLOSED: applied, and checked by luck-core |
 | Local priority | High: before the first publication |
 | Blocks | Nothing |
 | Pending approvals | None: the developer confirmed the name and the identifier `JulianDLondono.luck-vscode` |
