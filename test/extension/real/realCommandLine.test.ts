@@ -7,7 +7,9 @@ import { ProcessRunner, type CliInvocation, type CliProcess, type CliRunner } fr
 import { GuardedRunner } from '../../../src/cli/guardedRunner';
 import { requireExecutable } from '../../../src/commands/executableCommands';
 import { listDataSources } from '../../../src/commands/dataSourceCommands';
+import { readParameters } from '../../../src/commands/parameterValues';
 import { FileRunner } from '../../../src/commands/runCommands';
+import { readCsv } from '../../../src/results/csvReader';
 import type { RunOutcome } from '../../../src/summary/runOutcome';
 import { createTestServices, type TestServices } from '../testServices';
 
@@ -121,6 +123,27 @@ describe('real command line of LUCK', () => {
     } finally {
       await settings().update('maxRows', undefined, vscode.ConfigurationTarget.Global);
     }
+  });
+
+  it('lists the parameters, runs with the written values and describes the file', async function () {
+    const program = await requireExecutable(services);
+    if (program?.canListParameters !== true) {
+      this.skip();
+    }
+    const uri = await openFile('valores.sql', "select {texto:str} as texto, {n:num=5} as n; -- {no}\n");
+    const storage = path.join(folder, 'storage');
+    const list = async () =>
+      (await readParameters(program, services, uri.fsPath, storage, () => undefined))?.map((item) => [item.key, item.value, item.missing]);
+    assert.deepEqual(await list(), [['{texto:str}', null, true], ['{n:num=5}', '5', false]]);
+    const text = "O'Brien; niño 😀";
+    services.edits.set(uri.fsPath, '{texto:str}', text);
+    assert.deepEqual(await list(), [['{texto:str}', text, false], ['{n:num=5}', '5', false]]);
+    const outcome = await fileRunner.runActiveFile();
+    assert.equal(outcome?.kind, 'completed');
+    assert.deepEqual(outcome.statements[0]?.columns, [{ name: 'texto', numeric: false }, { name: 'n', numeric: true }]);
+    const [saved] = await services.results.files();
+    assert.ok(saved?.statement.separator);
+    assert.deepEqual((await readCsv(saved.file, saved.statement.separator)).rows, [[text, '5']]);
   });
 
   it('tells a data source that does not exist', async () => {

@@ -1,6 +1,7 @@
 import type * as vscode from 'vscode';
 import type { CliRunner } from '../cli/cliRunner';
 import type { DataSourceSelection, ParameterSelection } from '../configuration/extensionSettings';
+import type { ParameterEdits } from '../configuration/parameterEdits';
 import type { RunDiagnostics } from '../diagnostics/runDiagnostics';
 import type { RunResults } from '../results/runResults';
 
@@ -10,6 +11,7 @@ export interface CommandServices {
   readonly runner: CliRunner;
   readonly dataSource: DataSourceSelection;
   readonly parameters: ParameterSelection;
+  readonly edits: ParameterEdits;
   readonly results: RunResults;
   readonly diagnostics: RunDiagnostics;
 }

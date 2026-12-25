@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import type { CommandServices } from '../../src/commands/services';
 import { DataSourceSelection, ParameterSelection, type SelectionStore } from '../../src/configuration/extensionSettings';
+import { ParameterEdits } from '../../src/configuration/parameterEdits';
 import { RunDiagnostics } from '../../src/diagnostics/runDiagnostics';
 import { RunResults } from '../../src/results/runResults';
 import type { CliRunner } from '../../src/cli/cliRunner';
@@ -33,11 +34,14 @@ export function createTestServices(runner: CliRunner): TestServices {
   const dataSource = new DataSourceSelection(new MemoryStore());
   const diagnostics = new RunDiagnostics();
   const results = new RunResults(log);
+  const parameters = new ParameterSelection(new MemoryStore());
+  const edits = new ParameterEdits();
   return {
     log,
     runner,
     dataSource,
-    parameters: new ParameterSelection(new MemoryStore()),
+    parameters,
+    edits,
     results,
     diagnostics,
     dispose: () => {
@@ -45,6 +49,8 @@ export function createTestServices(runner: CliRunner): TestServices {
       dataSource.dispose();
       diagnostics.dispose();
       results.dispose();
+      parameters.dispose();
+      edits.dispose();
     }
   };
 }

@@ -23,7 +23,7 @@ async function browse(folder: string): Promise<string | undefined> {
 }
 
 /** Asks for the parameter file of the active .sql file. It is never chosen without asking. */
-export async function selectParameterFile({ parameters, log }: CommandServices): Promise<void> {
+export async function selectParameterFile({ parameters, edits, log }: CommandServices): Promise<void> {
   if (!ensureTrusted()) {
     return;
   }
@@ -68,6 +68,8 @@ export async function selectParameterFile({ parameters, log }: CommandServices):
     void vscode.window.showErrorMessage(vscode.l10n.t('Select an existing .sqlp file.'));
     return;
   }
+  // The values of the file replace the ones written in the view.
+  edits.clear(sqlFile);
   await parameters.set(sqlFile, file);
   // Neither the name nor the content: they can hold private data.
   log.info('Parameter file: selected');

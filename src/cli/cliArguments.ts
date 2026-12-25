@@ -29,6 +29,16 @@ export interface RunOptions {
 export const probeArguments: readonly string[] = ['--help'];
 export const listArguments: readonly string[] = ['--list-dsn'];
 
+/** Builds the arguments that ask for the parameters of a file: nothing is connected or executed. */
+export function buildParameterArguments(sqlFile: string, parameterFile?: string): string[] {
+  for (const file of [sqlFile, parameterFile]) {
+    if (file !== undefined && !path.isAbsolute(file)) {
+      throw new RangeError('Every path must be absolute');
+    }
+  }
+  return ['--list-params', sqlFile, ...(parameterFile === undefined ? [] : ['--params-file', parameterFile])];
+}
+
 /**
  * Tells whether a name can be sent as a data source. The command line writes it in a
  * connection string, so the characters that would add attributes to it are refused.

@@ -1,6 +1,6 @@
 import { stat } from 'node:fs/promises';
 import * as vscode from 'vscode';
-import { checkLocation, probeExecutable, type ExecutableProblem } from '../cli/executable';
+import { checkLocation, probeExecutable, type ExecutableProblem, type ProgramFeatures } from '../cli/executable';
 import { readExecutablePath, saveExecutablePath } from '../configuration/extensionSettings';
 import type { CommandServices } from './services';
 
@@ -33,12 +33,8 @@ function describeProblem(problem: ExecutableProblem): string {
 }
 
 /** A program that was checked. */
-export interface LuckProgram {
+export interface LuckProgram extends ProgramFeatures {
   readonly executable: string;
-  /** Whether it can limit the rows that it saves. */
-  readonly canLimit: boolean;
-  /** Whether it can be asked to stop through its standard input. */
-  readonly canStop: boolean;
 }
 
 /** Programs that answered the probe in this session, by path, with the state of their file. */
@@ -58,7 +54,7 @@ async function checkProgram(executable: string, services: CommandServices): Prom
   if (known !== undefined && known.fileState === fileState) {
     return known.program;
   }
-  const { problem, canLimit, canStop } = await vscode.window.withProgress(
+  const { problem, features } = await vscode.window.withProgress(
     { location: vscode.ProgressLocation.Window, title: vscode.l10n.t('LUCK: checking the program') },
     () => probeExecutable(executable, services.runner)
   );
@@ -67,11 +63,20 @@ async function checkProgram(executable: string, services: CommandServices): Prom
   if (problem !== undefined) {
     return problem;
   }
-  const program = { executable, canLimit, canStop };
+  const program = { executable, ...features };
   if (fileState !== undefined) {
     probed.set(executable, { fileState, program });
   }
   return program;
+}
+
+/** Returns the program of the user when it is valid, without any message: for what nobody asked for. */
+export async function findExecutable(services: CommandServices): Promise<LuckProgram | undefined> {
+  if (!vscode.workspace.isTrusted) {
+    return undefined;
+  }
+  const program = await checkProgram(readExecutablePath(), services);
+  return typeof program === 'string' ? undefined : program;
 }
 
 /** Returns the program of the user once it is valid; otherwise offers to select one. */

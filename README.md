@@ -19,9 +19,12 @@ You need the command line of LUCK (`Luck-cli.exe` on Windows, `Luck` on Linux), 
 1. Run **LUCK: Select Program** and choose the command line. It cannot be inside the open workspace.
 2. Open a `.sql` file and run **LUCK: Select Data Source**. The choice is kept for the workspace, and the next runs use
    it without asking again. The status bar shows it while a `.sql` file is open.
-3. If the file has parameters, run **LUCK: Select Parameter File** and choose its `.sqlp` file.
+3. If the file has parameters, write their values in the **LUCK** panel, which tells the missing ones, or choose a `.sqlp`
+   file with **LUCK: Select Parameter File**. The written values are used in the runs of this window, and are saved in a
+   file only with **LUCK: Save Parameters As**. Older versions of LUCK cannot list the parameters.
 4. Run **LUCK: Run SQL File**, or use the button of the editor. The whole file runs, and what was executed is not undone.
-5. **LUCK: Open Results of the Last Run** opens the rows, saved in CSV.
+5. The rows appear in the **LUCK** panel, in a table for each statement, with up to 10,000 rows. **LUCK: Open Results of
+   the Last Run** opens the whole files, saved in CSV.
 
 Each statement saves at most 10,000 rows. Change it with the setting `luck.maxRows`; 0 saves every row. The final message
 and the list of results say when a result is partial. This limit is not the one of the LUCK window, does not make the
@@ -34,7 +37,8 @@ also with an unknown result: check the database.
 ## Privacy
 
 No telemetry. The extension sends nothing over the network, stores no credentials and does not write
-queries or parameters to its log.
+queries or parameters to its log. The values of the parameters that you write are kept in memory. Each run, and each
+check of LUCK, gets them in a temporary file, deleted when it ends.
 
 The rows of the last ten runs are saved without encryption in the private storage of the extension, on the computer
 where it runs. An older run is deleted when another one starts, so the last ones stay on the disk until then.

@@ -49,7 +49,26 @@
       {
         "command": "luck.selectParameterFile",
         "title": "%command.selectParameterFile.title%",
-        "category": "LUCK"
+        "category": "LUCK",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "luck.saveParameters",
+        "title": "%command.saveParameters.title%",
+        "category": "LUCK",
+        "icon": "$(save-as)"
+      },
+      {
+        "command": "luck.discardParameters",
+        "title": "%command.discardParameters.title%",
+        "category": "LUCK",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "luck.editParameter",
+        "title": "%command.editParameter.title%",
+        "category": "LUCK",
+        "icon": "$(edit)"
       },
       {
         "command": "luck.openResults",
@@ -84,14 +103,51 @@
     "views": {
       "luck": [
         {
+          "id": "luck.parameters",
+          "name": "%view.parameters.name%",
+          "icon": "$(symbol-parameter)",
+          "initialSize": 1
+        },
+        {
           "type": "webview",
           "id": "luck.results",
           "name": "%view.results.name%",
-          "icon": "$(table)"
+          "icon": "$(table)",
+          "initialSize": 3
         }
       ]
     },
     "menus": {
+      "commandPalette": [
+        {
+          "command": "luck.editParameter",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "luck.selectParameterFile",
+          "when": "view == luck.parameters",
+          "group": "navigation@1"
+        },
+        {
+          "command": "luck.saveParameters",
+          "when": "view == luck.parameters",
+          "group": "navigation@2"
+        },
+        {
+          "command": "luck.discardParameters",
+          "when": "view == luck.parameters",
+          "group": "navigation@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "luck.editParameter",
+          "when": "view == luck.parameters",
+          "group": "inline"
+        }
+      ],
       "editor/title/run": [
         {
           "command": "luck.runFile",
