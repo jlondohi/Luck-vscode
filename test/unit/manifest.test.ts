@@ -42,6 +42,18 @@ describe('extension manifest', () => {
     assert.equal(properties['luck.maxRows']?.scope, 'machine');
   });
 
+  it('runs a file with F10 only from its editor, and never while debugging', () => {
+    const { contributes } = readJson('package.json') as {
+      contributes: { keybindings: { command: string; key: string; when: string }[] };
+    };
+    const [binding, ...others] = contributes.keybindings;
+    assert.equal(others.length, 0);
+    assert.deepEqual([binding?.command, binding?.key], ['luck.runFile', 'f10']);
+    for (const condition of ['editorTextFocus', '!inDebugMode', 'isWorkspaceTrusted', 'resourceScheme == file', '.sql$/i']) {
+      assert.ok(binding?.when.includes(condition), condition);
+    }
+  });
+
   it('activates by itself only to show the data source of a SQL file', () => {
     assert.deepEqual(readJson('package.json')['activationEvents'], ['onLanguage:sql']);
   });
