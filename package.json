@@ -25,7 +25,9 @@
   "extensionKind": [
     "workspace"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onLanguage:sql"
+  ],
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
