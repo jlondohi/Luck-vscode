@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import type { CliExit, CliInvocation, CliProcess, CliRunner } from '../../src/cli/cliRunner';
 import { statement, summaryText } from '../fixtures';
 
-const help = '--silent --path --dsn --summary --params-file --output --format --limit --list-dsn';
+const help = '--silent --path --dsn --summary --params-file --output --format --limit --stop-on-stdin --list-dsn';
 
 /** The value of an option in the arguments of a run. */
 export function valueOf(args: readonly string[], option: string): string {

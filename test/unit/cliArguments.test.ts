@@ -32,6 +32,12 @@ describe('buildRunArguments', () => {
     }
   });
 
+  it('asks for the stop request only when it is supported', () => {
+    const options = { sqlFile, dataSource: 'A', summaryFile };
+    assert.equal(buildRunArguments({ ...options, stopOnInput: true }).at(-1), '--stop-on-stdin');
+    assert.ok(!buildRunArguments({ ...options, stopOnInput: false }).includes('--stop-on-stdin'));
+  });
+
   it('refuses relative paths and other files', () => {
     assert.throws(() => buildRunArguments({ sqlFile: 'a.sql', dataSource: 'A', summaryFile }), RangeError);
     assert.throws(() => buildRunArguments({ sqlFile: path.join(folder, 'a.txt'), dataSource: 'A', summaryFile }), RangeError);

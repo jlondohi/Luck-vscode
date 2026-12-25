@@ -135,14 +135,20 @@ describe('real command line of LUCK', () => {
     // The first run checks the program, so that the next start is the one of the slow file.
     assert.equal((await run('demo.sql', 'select 1 as a;\n'))?.kind, 'completed');
     const before = runner.starts;
-    const running = run('lento.sql', `${slowSql};\n`);
+    const running = run('lento.sql', `select 1 as a;\n${slowSql};\nselect 2 as b;\n`);
     while (runner.starts === before) {
       await wait(20);
     }
     // Long enough for LUCK to connect and send the statement.
     await wait(3000);
     fileRunner.cancel();
-    // Only Linux has an interruption that lets LUCK confirm the end.
-    assert.equal((await running)?.kind, process.platform === 'win32' ? 'unknown' : 'cancelled');
+    const outcome = await running;
+    // On Windows, only the option lets LUCK confirm the end.
+    if (process.platform === 'win32' && (await requireExecutable(services))?.canStop !== true) {
+      assert.equal(outcome?.kind, 'unknown');
+      return;
+    }
+    assert.equal(outcome?.kind, 'cancelled');
+    assert.deepEqual(outcome.statements.map(({ status }) => status), ['executed', 'stopped', 'not-run']);
   });
 });

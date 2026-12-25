@@ -77,7 +77,9 @@ describe('interpretRun', () => {
     assert.equal(interpretRun(2, read(2, [])).kind, 'refused');
     assert.equal(interpretRun(3, read(3, [])).kind, 'not-connected');
     assert.equal(interpretRun(4, read(4, [statement({ status: 'assertion-failed' })])).kind, 'assertion-failed');
-    assert.equal(interpretRun(130, read(130, [statement({ status: 'stopped' })])).kind, 'cancelled');
+    assert.equal(interpretRun(130, read(130, [statement({ status: 'stopped', error: 'cancelled' })])).kind, 'cancelled');
+    // Stopped between two statements: none has the status `stopped`.
+    assert.equal(interpretRun(130, read(130, [executed, statement({ status: 'not-run' })])).kind, 'cancelled');
   });
 
   it('accepts a missing summary only when the arguments were refused', () => {

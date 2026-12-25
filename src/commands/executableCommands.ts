@@ -37,6 +37,8 @@ export interface LuckProgram {
   readonly executable: string;
   /** Whether it can limit the rows that it saves. */
   readonly canLimit: boolean;
+  /** Whether it can be asked to stop through its standard input. */
+  readonly canStop: boolean;
 }
 
 /** Programs that answered the probe in this session, by path, with the state of their file. */
@@ -56,7 +58,7 @@ async function checkProgram(executable: string, services: CommandServices): Prom
   if (known !== undefined && known.fileState === fileState) {
     return known.program;
   }
-  const { problem, canLimit } = await vscode.window.withProgress(
+  const { problem, canLimit, canStop } = await vscode.window.withProgress(
     { location: vscode.ProgressLocation.Window, title: vscode.l10n.t('LUCK: checking the program') },
     () => probeExecutable(executable, services.runner)
   );
@@ -65,7 +67,7 @@ async function checkProgram(executable: string, services: CommandServices): Prom
   if (problem !== undefined) {
     return problem;
   }
-  const program = { executable, canLimit };
+  const program = { executable, canLimit, canStop };
   if (fileState !== undefined) {
     probed.set(executable, { fileState, program });
   }

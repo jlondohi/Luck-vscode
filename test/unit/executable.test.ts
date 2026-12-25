@@ -61,13 +61,13 @@ describe('probeExecutable', () => {
 
   it('asks only for the help', async () => {
     const runner = new FakeRunner({ stdout: help });
-    assert.deepEqual(await probeExecutable(executable, runner), { problem: undefined, canLimit: false });
+    assert.deepEqual(await probeExecutable(executable, runner), { problem: undefined, canLimit: false, canStop: false });
     assert.deepEqual(runner.invocations.map(({ args }) => args), [['--help']]);
   });
 
-  it('finds out whether the program can limit the rows', async () => {
-    const newer = new FakeRunner({ stdout: `${help} --limit N` });
-    assert.deepEqual(await probeExecutable(executable, newer), { problem: undefined, canLimit: true });
+  it('finds out which optional features the program has', async () => {
+    const newer = new FakeRunner({ stdout: `${help} --limit N --stop-on-stdin` });
+    assert.deepEqual(await probeExecutable(executable, newer), { problem: undefined, canLimit: true, canStop: true });
   });
 
   it('refuses other programs and older versions', async () => {

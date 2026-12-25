@@ -70,7 +70,8 @@ describe('activation', () => {
   it('registers what the manifest declares', async () => {
     const extension = vscode.extensions.getExtension('local-development.luck-vscode');
     assert.ok(extension);
-    await vscode.commands.executeCommand('luck.showLog');
+    // Active since the first test. No command is used here: the panel of the log would take the focus.
+    assert.equal(extension.isActive, true);
     const manifest = extension.packageJSON as { contributes: { commands: { command: string }[] } };
     const registered = await vscode.commands.getCommands(true);
     for (const { command } of manifest.contributes.commands) {

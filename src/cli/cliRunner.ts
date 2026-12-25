@@ -9,6 +9,8 @@ export interface CliInvocation {
   readonly cwd: string;
   /** Forces the end of the program after this time. Only for calls that change nothing. */
   readonly timeoutMs?: number;
+  /** The arguments ask the program to read a stop request from its standard input. */
+  readonly stopOnInput?: boolean;
 }
 
 /** How a program ended. */
@@ -24,7 +26,10 @@ export interface CliExit {
 export interface CliProcess {
   /** Rejects only when the program could not be started. */
   readonly finished: Promise<CliExit>;
-  /** Asks the program to stop, as Ctrl+C does. On Windows it ends at once. */
+  /**
+   * Asks the program to stop, as Ctrl+C does. Without `stopOnInput`, on Windows it ends at once and
+   * without a summary.
+   */
   interrupt(): void;
   /** Ends the program at once, without a summary: what it executed stays unknown. */
   terminate(): void;
@@ -67,14 +72,17 @@ export class ProcessRunner implements CliRunner {
       env: childEnvironment(process.env, process.platform, this.extraVariables()),
       shell: false,
       windowsHide: true,
-      stdio: ['ignore', 'pipe', 'pipe']
+      stdio: [invocation.stopOnInput === true ? 'pipe' : 'ignore', 'pipe', 'pipe']
+    });
+    child.stdin?.on('error', () => {
+      // The program ended before it read the request: `finished` tells how.
     });
     const stdout = new TailBuffer();
     const stderr = new TailBuffer();
-    child.stdout.on('data', (chunk: Buffer) => {
+    child.stdout?.on('data', (chunk: Buffer) => {
       stdout.add(chunk);
     });
-    child.stderr.on('data', (chunk: Buffer) => {
+    child.stderr?.on('data', (chunk: Buffer) => {
       stderr.add(chunk);
     });
     let timedOut = false;
@@ -101,7 +109,11 @@ export class ProcessRunner implements CliRunner {
     return {
       finished,
       interrupt: () => {
-        child.kill('SIGINT');
+        if (child.stdin === null) {
+          child.kill('SIGINT');
+        } else if (child.stdin.writable) {
+          child.stdin.write('stop\n');
+        }
       },
       terminate: () => {
         child.kill('SIGKILL');

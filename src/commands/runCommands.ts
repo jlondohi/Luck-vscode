@@ -120,14 +120,18 @@ function showOutcome(
         ),
         ...buttons
       );
-    case 'cancelled':
-      return vscode.window.showWarningMessage(
+    case 'cancelled': {
+      const message = [
         vscode.l10n.t(
           'The run of {0} was cancelled. Statements executed before, which are not undone: {1}.',
           fileName, executed
-        ),
-        ...buttons
-      );
+        )
+      ];
+      if (statements.some(({ status }) => status === 'stopped')) {
+        message.push(vscode.l10n.t('The statement that was stopped may have changed data.'));
+      }
+      return vscode.window.showWarningMessage(message.join(' '), ...buttons);
+    }
     case 'unknown':
       return vscode.window.showWarningMessage(
         cancelled
@@ -192,6 +196,11 @@ export class FileRunner implements vscode.Disposable {
     }
     this.cancelled = true;
     process.interrupt();
+    // The progress closes with its button, and the database can take long to answer.
+    vscode.window.setStatusBarMessage(
+      vscode.l10n.t('LUCK: waiting for the run to stop'),
+      process.finished.catch(() => undefined)
+    );
     this.forcedEndTimer = setTimeout(() => {
       void this.offerForcedEnd(process);
     }, forcedEndDelayMs);
@@ -292,7 +301,7 @@ export class FileRunner implements vscode.Disposable {
     try {
       files = await createRunFolder(this.storageFolder);
       const args = buildRunArguments({
-        sqlFile, dataSource, summaryFile: files.summaryFile, parameterFile,
+        sqlFile, dataSource, summaryFile: files.summaryFile, parameterFile, stopOnInput: program.canStop,
         output: { folder: files.outputFolder, format: 'csv', limit: this.limitFor(program) }
       });
       if (token.isCancellationRequested) {
@@ -303,7 +312,7 @@ export class FileRunner implements vscode.Disposable {
       // Changed again after it was saved: the lines of the editor are not the ones that run.
       version = isUnsaved(document) ? undefined : document.version;
       // The folder of the run, and not the one of the project, whose files could affect the program.
-      this.active = runner.start({ executable: program.executable, args, cwd: files.folder });
+      this.active = runner.start({ executable: program.executable, args, cwd: files.folder, stopOnInput: program.canStop });
       exit = await this.active.finished;
     } catch {
       // The error is not logged: its text can hold the arguments.
