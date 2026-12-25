@@ -5,6 +5,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { ProcessRunner, type CliInvocation, type CliProcess, type CliRunner } from '../../../src/cli/cliRunner';
 import { GuardedRunner } from '../../../src/cli/guardedRunner';
+import { requireExecutable } from '../../../src/commands/executableCommands';
 import { listDataSources } from '../../../src/commands/dataSourceCommands';
 import { FileRunner } from '../../../src/commands/runCommands';
 import type { RunOutcome } from '../../../src/summary/runOutcome';
@@ -105,6 +106,21 @@ describe('real command line of LUCK', () => {
     assert.equal((await fileRunner.runActiveFile())?.kind, 'completed');
     await services.results.open();
     assert.equal(vscode.window.activeTextEditor?.document.lineAt(1).text, '2026');
+  });
+
+  it('limits the rows and tells which results are partial', async function () {
+    if ((await requireExecutable(services))?.canLimit !== true) {
+      this.skip();
+    }
+    const rows = (count: number) => [1, 2, 3, 4].slice(0, count).map((n) => `select ${n} as n`).join(' union all ');
+    await settings().update('maxRows', 3, vscode.ConfigurationTarget.Global);
+    try {
+      const outcome = await run('limite.sql', [2, 3, 4].map((count) => `${rows(count)};\n`).join(''));
+      assert.equal(outcome?.kind, 'completed');
+      assert.deepEqual(outcome.statements.map((item) => [item.rows, item.truncated]), [[2, false], [3, false], [3, true]]);
+    } finally {
+      await settings().update('maxRows', undefined, vscode.ConfigurationTarget.Global);
+    }
   });
 
   it('tells a data source that does not exist', async () => {

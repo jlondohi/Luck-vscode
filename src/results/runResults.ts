@@ -21,6 +21,15 @@ function describeReason(reason: string): string {
   }
 }
 
+function describeRows(rows: number | null, truncated: boolean): string {
+  if (rows === null) {
+    return '';
+  }
+  return truncated
+    ? vscode.l10n.t('Rows: {0} (partial result: there are more)', rows)
+    : vscode.l10n.t('Rows: {0}', rows);
+}
+
 /** A file of the run, or one of its columns with a warning; both open the file. */
 export interface ResultItem extends vscode.QuickPickItem {
   readonly file: string;
@@ -70,12 +79,12 @@ export class RunResults {
   /** The files that can be opened, each one followed by its columns with warnings. */
   async list(): Promise<ResultItem[]> {
     const items: ResultItem[] = [];
-    for (const { number, line, rows, output, warnings } of this.statements) {
+    for (const { number, line, rows, truncated, output, warnings } of this.statements) {
       if (this.outputFolder !== undefined && output !== null && (await isSavedOutput(this.outputFolder, output))) {
         items.push({
           file: output,
           label: vscode.l10n.t('Statement {0} (line {1})', number, line ?? vscode.l10n.t('unknown')),
-          description: rows === null ? '' : vscode.l10n.t('Rows: {0}', rows),
+          description: describeRows(rows, truncated),
           detail: toLabel(path.basename(output))
         });
         for (const { column, textNumber } of warnings) {

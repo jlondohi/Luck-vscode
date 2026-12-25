@@ -101,6 +101,43 @@ describe('run of the active file', () => {
     assert.deepEqual(luck.calls, ['interrupt']);
   });
 
+  it('limits the rows with the setting of the user, and tells a partial result', async () => {
+    await openFile();
+    finishWith(0, [{ output: 'rows-01.csv', rows: 3, truncated: true }, { number: 2, output: 'rows-02.csv', rows: 1 }]);
+    const messages = answerWith(undefined);
+    const runner = createRunner();
+    try {
+      await withWindow({ showInformationMessage: messages.dialog }, async () => {
+        for (const value of [undefined, 3, 0]) {
+          await settings().update('maxRows', value, vscode.ConfigurationTarget.Global);
+          await runner.runActiveFile();
+        }
+      });
+    } finally {
+      await settings().update('maxRows', undefined, vscode.ConfigurationTarget.Global);
+    }
+    const limits = luck.runs.map(({ args }) => (args.includes('--limit') ? valueOf(args, '--limit') : undefined));
+    assert.deepEqual(limits, ['10000', '3', undefined]);
+    assert.match(String(messages.calls[0]?.[0]), /Partial results.*: 1\./);
+    const [partial, whole] = await services.results.list();
+    assert.match(partial?.description ?? '', /3 \(partial/);
+    assert.equal(whole?.description, 'Rows: 1');
+  });
+
+  it('runs without a limit on an older program, and says it once', async () => {
+    luck.help = luck.help.replace('--limit ', '');
+    await openFile();
+    const warnings = answerWith(undefined);
+    const runner = createRunner();
+    await withWindow({ showWarningMessage: warnings.dialog }, async () => {
+      assert.equal((await runner.runActiveFile())?.kind, 'completed');
+      assert.equal((await runner.runActiveFile())?.kind, 'completed');
+    });
+    assert.ok(luck.runs.every(({ args }) => !args.includes('--limit')));
+    assert.equal(warnings.calls.length, 1);
+    assert.match(String(warnings.calls[0]?.[0]), /cannot limit the rows/);
+  });
+
   it('offers the forced end again when the run is asked while it does not stop', async () => {
     luck.onRun = () => undefined;
     luck.ignoresInterrupt = true;

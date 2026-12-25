@@ -32,7 +32,16 @@ export function parseDataSources(text: string): DataSource[] {
   return sources;
 }
 
-/** Tells whether the help of a program names every option that the extension uses. */
+function hasOption(helpText: string, option: string): boolean {
+  return new RegExp(`${option}(?![\\w-])`).test(helpText);
+}
+
+/** Tells whether the help of a program names every option that the extension needs. */
 export function hasRequiredOptions(helpText: string): boolean {
-  return requiredOptions.every((option) => new RegExp(`${option}(?![\\w-])`).test(helpText));
+  return requiredOptions.every((option) => hasOption(helpText, option));
+}
+
+/** Tells whether a program can limit the rows that it saves: older versions cannot. */
+export function hasLimitOption(helpText: string): boolean {
+  return hasOption(helpText, '--limit');
 }

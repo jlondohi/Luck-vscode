@@ -39,6 +39,7 @@ describe('extension manifest', () => {
     const { properties } = contributes.configuration;
     assert.equal(properties['luck.executablePath']?.scope, 'machine');
     assert.equal(properties['luck.environmentVariables']?.scope, 'machine');
+    assert.equal(properties['luck.maxRows']?.scope, 'machine');
   });
 
   it('activates by itself only to show the data source of a SQL file', () => {

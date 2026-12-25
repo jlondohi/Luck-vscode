@@ -116,7 +116,7 @@ describe('dialogs', () => {
         showOpenDialog: answerWith([vscode.Uri.file(executable)]).dialog
       },
       async () => {
-        assert.equal(await requireExecutable(services), executable);
+        assert.deepEqual(await requireExecutable(services), { executable, canLimit: true });
       }
     );
     assert.equal(readExecutablePath(), executable);

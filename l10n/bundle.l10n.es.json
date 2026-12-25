@@ -43,6 +43,7 @@
   "Results of the last run": "Resultados de la última ejecución",
   "Statement {0} (line {1})": "Sentencia {0} (línea {1})",
   "Rows: {0}": "Filas: {0}",
+  "Rows: {0} (partial result: there are more)": "Filas: {0} (resultado parcial: hay más)",
   "The statement failed.": "Falló la sentencia.",
   "The assertion of the statement was not met.": "No se cumplió la aserción de la sentencia.",
   "Open Results": "Abrir resultados",
@@ -62,5 +63,7 @@
   "saved as text: numbers that could not be converted": "guardada como texto: números que no se pudieron convertir",
   "saved as text": "guardada como texto",
   "Column {0}": "Columna {0}",
-  "LUCK ran {0}. Statements executed: {1}. Columns of numbers saved as text, listed in the results: {2}.": "LUCK ejecutó {0}. Sentencias ejecutadas: {1}. Columnas numéricas guardadas como texto, detalladas en los resultados: {2}."
+  "Partial results, because of the limit of rows: {0}.": "Resultados parciales, por el límite de filas: {0}.",
+  "Columns of numbers saved as text, listed in the results: {0}.": "Columnas numéricas guardadas como texto, detalladas en los resultados: {0}.",
+  "This version of LUCK cannot limit the rows, so every row is saved. Update LUCK to use the limit.": "Esta versión de LUCK no puede limitar las filas, así que se guardan todas. Actualiza LUCK para usar el límite."
 }

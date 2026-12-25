@@ -3,7 +3,7 @@ import type { StatementResult } from '../src/summary/runSummary';
 /** A statement of a summary, with synthetic values. */
 export function statement(values: Partial<StatementResult> = {}): StatementResult {
   return {
-    number: 1, line: 1, status: 'executed', seconds: 0.01, rows: null, error: null, output: null, warnings: [],
+    number: 1, line: 1, status: 'executed', seconds: 0.01, rows: null, truncated: false, error: null, output: null, warnings: [],
     ...values
   };
 }

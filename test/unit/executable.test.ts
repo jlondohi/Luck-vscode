@@ -61,13 +61,19 @@ describe('probeExecutable', () => {
 
   it('asks only for the help', async () => {
     const runner = new FakeRunner({ stdout: help });
-    assert.equal(await probeExecutable(executable, runner), undefined);
+    assert.deepEqual(await probeExecutable(executable, runner), { problem: undefined, canLimit: false });
     assert.deepEqual(runner.invocations.map(({ args }) => args), [['--help']]);
   });
 
+  it('finds out whether the program can limit the rows', async () => {
+    const newer = new FakeRunner({ stdout: `${help} --limit N` });
+    assert.deepEqual(await probeExecutable(executable, newer), { problem: undefined, canLimit: true });
+  });
+
   it('refuses other programs and older versions', async () => {
-    assert.equal(await probeExecutable(executable, new FakeRunner({ stdout: '--silent' })), 'not-supported');
-    assert.equal(await probeExecutable(executable, new FakeRunner({ code: 1, stdout: help })), 'not-supported');
-    assert.equal(await probeExecutable(executable, new FakeRunner(new Error('EACCES'))), 'not-started');
+    const problemOf = async (runner: FakeRunner) => (await probeExecutable(executable, runner)).problem;
+    assert.equal(await problemOf(new FakeRunner({ stdout: '--silent' })), 'not-supported');
+    assert.equal(await problemOf(new FakeRunner({ code: 1, stdout: help })), 'not-supported');
+    assert.equal(await problemOf(new FakeRunner(new Error('EACCES'))), 'not-started');
   });
 });

@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import type { CliExit, CliInvocation, CliProcess, CliRunner } from '../../src/cli/cliRunner';
 import { statement, summaryText } from '../fixtures';
 
-const help = '--silent --path --dsn --summary --params-file --output --format --list-dsn';
+const help = '--silent --path --dsn --summary --params-file --output --format --limit --list-dsn';
 
 /** The value of an option in the arguments of a run. */
 export function valueOf(args: readonly string[], option: string): string {
@@ -15,6 +15,7 @@ export class SimulatedLuck implements CliRunner {
   readonly calls: string[] = [];
   /** A driver that does not answer: only the forced end works. */
   ignoresInterrupt = false;
+  help = help;
   onRun: (args: readonly string[], end: (code: number | null) => void) => void = (args, end) => {
     writeFileSync(valueOf(args, '--summary'), summaryText(0, [statement()]));
     end(0);
@@ -29,7 +30,7 @@ export class SimulatedLuck implements CliRunner {
       resolve({ code, signal: null, stdout: Buffer.from(stdout), stderr: Buffer.alloc(0), timedOut: false });
     };
     if (invocation.args[0] === '--help') {
-      end(0, help);
+      end(0, this.help);
     } else if (invocation.args[0] === '--list-dsn') {
       end(0, 'LUCK_DEMO\tSimulated\nLUCK_OTHER\tSimulated\n');
     } else {

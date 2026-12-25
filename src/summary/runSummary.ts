@@ -22,6 +22,8 @@ export interface StatementResult {
   readonly status: StatementStatus;
   readonly seconds: number | null;
   readonly rows: number | null;
+  /** Rows were left out of the saved file. Versions of LUCK without a limit never tell it. */
+  readonly truncated: boolean;
   readonly error: string | null;
   readonly output: string | null;
   readonly warnings: readonly ColumnWarning[];
@@ -61,6 +63,13 @@ function asText(value: unknown): string {
   return value;
 }
 
+function asBoolean(value: unknown): boolean {
+  if (typeof value !== 'boolean') {
+    throw new SummaryError('boolean expected');
+  }
+  return value;
+}
+
 function asNumber(value: unknown, minimum: number): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum) {
     throw new SummaryError('number expected');
@@ -92,6 +101,7 @@ function readStatement(value: unknown): StatementResult {
     status,
     seconds: orNull(data['seconds'], (seconds) => asNumber(seconds, 0)),
     rows: orNull(data['rows'], (rows) => asInteger(rows, 0)),
+    truncated: data['truncated'] === undefined ? false : asBoolean(data['truncated']),
     error: orNull(data['error'], asText),
     output: orNull(data['output'], asText),
     warnings: asArray(data['warnings']).map((item) => {

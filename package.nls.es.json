@@ -10,5 +10,6 @@
   "command.selectExecutable.title": "Seleccionar programa",
   "command.selectDataSource.title": "Seleccionar fuente de datos",
   "configuration.executablePath.description": "Ruta absoluta del programa de línea de comandos de LUCK: Luck-cli.exe en Windows, Luck en Linux. Solo se puede definir en la configuración de usuario, y el programa no puede estar dentro del área de trabajo abierta.",
-  "configuration.environmentVariables.description": "Nombres de otras variables de entorno que LUCK puede recibir, para los controladores ODBC que las necesiten. Escribe solo los nombres, nunca los valores."
+  "configuration.environmentVariables.description": "Nombres de otras variables de entorno que LUCK puede recibir, para los controladores ODBC que las necesiten. Escribe solo los nombres, nunca los valores.",
+  "configuration.maxRows.description": "Máximo de filas que guarda cada sentencia. Con 0 se guardan todas, lo que puede llenar el disco si el resultado es muy grande. No cambia el límite de la ventana de LUCK, y necesita una versión de LUCK con la opción --limit."
 }
