@@ -1,4 +1,5 @@
 import { open } from 'node:fs/promises';
+import { asArray, asBoolean, asInteger, asNumber, asObject, asText, orNull, ShapeError } from './jsonReader';
 
 /** Layout of the summary file that this version of the extension reads. */
 export const supportedSchemaVersion = 1;
@@ -15,6 +16,12 @@ export interface ColumnWarning {
   readonly textNumber: string;
 }
 
+/** A column of a saved file, as LUCK describes it. */
+export interface SavedColumn {
+  readonly name: string;
+  readonly numeric: boolean;
+}
+
 /** Result of a statement. `line` counts from 1; `output` is a path that was not checked. */
 export interface StatementResult {
   readonly number: number;
@@ -26,6 +33,9 @@ export interface StatementResult {
   readonly truncated: boolean;
   readonly error: string | null;
   readonly output: string | null;
+  /** The separator of a CSV and its columns; null also in versions of LUCK that do not tell them. */
+  readonly separator: string | null;
+  readonly columns: readonly SavedColumn[] | null;
   readonly warnings: readonly ColumnWarning[];
 }
 
@@ -40,60 +50,11 @@ export type SummaryReading =
 
 const maxSummaryBytes = 32 * 1024 * 1024;
 
-class SummaryError extends Error {}
-
-function asObject(value: unknown): Record<string, unknown> {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    throw new SummaryError('object expected');
-  }
-  return value as Record<string, unknown>;
-}
-
-function asArray(value: unknown): unknown[] {
-  if (!Array.isArray(value)) {
-    throw new SummaryError('array expected');
-  }
-  return value;
-}
-
-function asText(value: unknown): string {
-  if (typeof value !== 'string') {
-    throw new SummaryError('text expected');
-  }
-  return value;
-}
-
-function asBoolean(value: unknown): boolean {
-  if (typeof value !== 'boolean') {
-    throw new SummaryError('boolean expected');
-  }
-  return value;
-}
-
-function asNumber(value: unknown, minimum: number): number {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum) {
-    throw new SummaryError('number expected');
-  }
-  return value;
-}
-
-function asInteger(value: unknown, minimum: number): number {
-  const number = asNumber(value, minimum);
-  if (!Number.isSafeInteger(number)) {
-    throw new SummaryError('integer expected');
-  }
-  return number;
-}
-
-function orNull<T>(value: unknown, read: (value: unknown) => T): T | null {
-  return value === null ? null : read(value);
-}
-
 function readStatement(value: unknown): StatementResult {
   const data = asObject(value);
   const status = statementStatuses.find((known) => known === data['status']);
   if (status === undefined) {
-    throw new SummaryError('unknown status');
+    throw new ShapeError('unknown status');
   }
   return {
     number: asInteger(data['number'], 1),
@@ -104,6 +65,13 @@ function readStatement(value: unknown): StatementResult {
     truncated: data['truncated'] === undefined ? false : asBoolean(data['truncated']),
     error: orNull(data['error'], asText),
     output: orNull(data['output'], asText),
+    separator: orNull(data['separator'] ?? null, asText),
+    columns: orNull(data['columns'] ?? null, (columns) =>
+      asArray(columns).map((item) => {
+        const column = asObject(item);
+        return { name: asText(column['name']), numeric: asBoolean(column['numeric']) };
+      })
+    ),
     warnings: asArray(data['warnings']).map((item) => {
       const warning = asObject(item);
       return { column: asText(warning['column']), textNumber: asText(warning['textNumber']) };
@@ -126,7 +94,7 @@ export function parseSummary(text: string): SummaryReading {
       }
     };
   } catch (error) {
-    if (error instanceof SummaryError || error instanceof SyntaxError) {
+    if (error instanceof ShapeError || error instanceof SyntaxError) {
       return { state: 'corrupt' };
     }
     throw error;

@@ -8,7 +8,8 @@ export function toLabel(text: string): string {
   return text.replaceAll('$(', '$ (');
 }
 
-function describeReason(reason: string): string {
+/** Why LUCK saved a column of numbers as text. */
+export function describeReason(reason: string): string {
   switch (reason) {
     case 'too-many-digits':
       return vscode.l10n.t('saved as text: numbers with too many digits');
@@ -35,8 +36,20 @@ export interface ResultItem extends vscode.QuickPickItem {
   readonly file: string;
 }
 
+/** A file of the run whose path was checked. */
+export interface SavedResult {
+  readonly file: string;
+  readonly statement: StatementResult;
+  readonly title: string;
+  /** The number of rows as text, or empty when it is not known. */
+  readonly rows: string;
+}
+
 /** The rows that the last run of this window saved. */
-export class RunResults {
+export class RunResults implements vscode.Disposable {
+  private readonly changed = new vscode.EventEmitter<void>();
+  /** A run ended, with files or without them. */
+  readonly onDidChange = this.changed.event;
   private outputFolder: string | undefined;
   private statements: readonly StatementResult[] = [];
 
@@ -46,6 +59,7 @@ export class RunResults {
   set({ outputFolder }: RunFolder, statements: readonly StatementResult[]): boolean {
     this.outputFolder = outputFolder;
     this.statements = statements.filter(({ output }) => output !== null);
+    this.changed.fire();
     return this.statements.length > 0;
   }
 
@@ -72,30 +86,45 @@ export class RunResults {
         ? items[0]
         : await vscode.window.showQuickPick(items, { title: vscode.l10n.t('Results of the last run') });
     if (picked !== undefined) {
-      await vscode.commands.executeCommand('vscode.open', vscode.Uri.file(picked.file));
+      await this.openFile(picked.file);
     }
+  }
+
+  async openFile(file: string): Promise<void> {
+    await vscode.commands.executeCommand('vscode.open', vscode.Uri.file(file));
+  }
+
+  /** The files that can be read, after checking their paths. */
+  async files(): Promise<SavedResult[]> {
+    const { outputFolder, statements } = this;
+    const files: SavedResult[] = [];
+    for (const statement of statements) {
+      const { number, line, rows, truncated, output } = statement;
+      if (outputFolder !== undefined && output !== null && (await isSavedOutput(outputFolder, output))) {
+        const title = vscode.l10n.t('Statement {0} (line {1})', number, line ?? vscode.l10n.t('unknown'));
+        files.push({ file: output, statement, title, rows: describeRows(rows, truncated) });
+      }
+    }
+    return files;
   }
 
   /** The files that can be opened, each one followed by its columns with warnings. */
   async list(): Promise<ResultItem[]> {
     const items: ResultItem[] = [];
-    for (const { number, line, rows, truncated, output, warnings } of this.statements) {
-      if (this.outputFolder !== undefined && output !== null && (await isSavedOutput(this.outputFolder, output))) {
+    for (const { file, statement, title, rows } of await this.files()) {
+      items.push({ file, label: title, description: rows, detail: toLabel(path.basename(file)) });
+      for (const { column, textNumber } of statement.warnings) {
         items.push({
-          file: output,
-          label: vscode.l10n.t('Statement {0} (line {1})', number, line ?? vscode.l10n.t('unknown')),
-          description: describeRows(rows, truncated),
-          detail: toLabel(path.basename(output))
+          file,
+          label: vscode.l10n.t('Column {0}', toLabel(column)),
+          description: describeReason(textNumber)
         });
-        for (const { column, textNumber } of warnings) {
-          items.push({
-            file: output,
-            label: vscode.l10n.t('Column {0}', toLabel(column)),
-            description: describeReason(textNumber)
-          });
-        }
       }
     }
     return items;
+  }
+
+  dispose(): void {
+    this.changed.dispose();
   }
 }

@@ -32,17 +32,19 @@ export function createTestServices(runner: CliRunner): TestServices {
   const log = vscode.window.createOutputChannel('LUCK tests', { log: true });
   const dataSource = new DataSourceSelection(new MemoryStore());
   const diagnostics = new RunDiagnostics();
+  const results = new RunResults(log);
   return {
     log,
     runner,
     dataSource,
     parameters: new ParameterSelection(new MemoryStore()),
-    results: new RunResults(log),
+    results,
     diagnostics,
     dispose: () => {
       log.dispose();
       dataSource.dispose();
       diagnostics.dispose();
+      results.dispose();
     }
   };
 }

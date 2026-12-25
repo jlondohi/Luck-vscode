@@ -72,6 +72,25 @@
         "category": "LUCK"
       }
     ],
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "luck",
+          "title": "LUCK",
+          "icon": "$(database)"
+        }
+      ]
+    },
+    "views": {
+      "luck": [
+        {
+          "type": "webview",
+          "id": "luck.results",
+          "name": "%view.results.name%",
+          "icon": "$(table)"
+        }
+      ]
+    },
     "menus": {
       "editor/title/run": [
         {

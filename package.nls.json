@@ -9,6 +9,7 @@
   "command.showLog.title": "Show Log",
   "command.selectExecutable.title": "Select Program",
   "command.selectDataSource.title": "Select Data Source",
+  "view.results.name": "Results",
   "configuration.executablePath.description": "Absolute path of the command line program of LUCK: Luck-cli.exe on Windows, Luck on Linux. Only the user settings can set it, and the program cannot be inside the open workspace.",
   "configuration.environmentVariables.description": "Names of more environment variables that LUCK can receive, for ODBC drivers that need them. Write only the names, never the values.",
   "configuration.maxRows.description": "The most rows that each statement saves. 0 saves every row, which can fill the disk with a very large result. It does not change the limit of the LUCK window, and it needs a version of LUCK with the option --limit."
