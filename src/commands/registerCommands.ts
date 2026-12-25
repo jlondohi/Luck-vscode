@@ -2,14 +2,17 @@ import * as vscode from 'vscode';
 import { createDataSourceStatus, selectDataSource } from './dataSourceCommands';
 import { selectExecutable } from './executableCommands';
 import { selectParameterFile } from './parameterCommands';
+import { ParametersView } from './parametersView';
 import { FileRunner } from './runCommands';
 import type { CommandServices } from './services';
 
 /** Registers every command of the extension; VS Code disposes of them with the context. */
 export function registerCommands(context: vscode.ExtensionContext, services: CommandServices): void {
-  const fileRunner = new FileRunner(services, (context.storageUri ?? context.globalStorageUri).fsPath);
+  const storageFolder = (context.storageUri ?? context.globalStorageUri).fsPath;
+  const fileRunner = new FileRunner(services, storageFolder);
   context.subscriptions.push(
     fileRunner,
+    new ParametersView(services, storageFolder),
     vscode.commands.registerCommand('luck.runFile', () => fileRunner.runActiveFile()),
     vscode.commands.registerCommand('luck.openResults', () => services.results.open()),
     vscode.commands.registerCommand('luck.showLog', () => {

@@ -46,6 +46,11 @@ export function hasLimitOption(helpText: string): boolean {
   return hasOption(helpText, '--limit');
 }
 
+/** Tells whether a program can list the parameters of a file, and read their values from JSON. */
+export function hasParameterOption(helpText: string): boolean {
+  return hasOption(helpText, '--list-params');
+}
+
 /** Tells whether a program can be asked to stop through its standard input. */
 export function hasStopOption(helpText: string): boolean {
   return hasOption(helpText, '--stop-on-stdin');

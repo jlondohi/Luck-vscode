@@ -79,9 +79,9 @@ The code is compiled with `tsc` and not bundled: the extension has no runtime de
 
 ## How a program starts
 
-- Opening a SQL file activates the extension, so that the status bar shows the data source before a run. It starts no
-  program. The event depends on the language `sql`: if another extension gives `.sql` files its own language, the status
-  bar appears after the first command.
+- Opening a SQL file activates the extension, so that the status bar shows the data source before a run. Only the view of
+  the parameters can start LUCK by itself, and only while it is visible. The event depends on the language `sql`: if
+  another extension gives `.sql` files its own language, the status bar appears after the first command.
 - `GuardedRunner` checks the trust of the workspace before every start, besides the check of each command.
 - The path of the program comes only from the settings of the user. Its name must be the one of the command line of LUCK
   and it cannot be inside the workspace; both are checked before it is started for the first time.
@@ -95,7 +95,10 @@ The code is compiled with `tsc` and not bundled: the extension has no runtime de
 - Each run has a new folder in the private storage of the extension, with its summary and its rows in CSV. The last ten
   runs are kept, and older ones are deleted when another run starts.
 - A parameter file (`.sqlp`) is used only after the user chooses it for that `.sql` file. A file with the same name is
-  offered, never used by itself. Only its path is kept, in the private storage; the extension never reads its content.
+  offered, never used by itself. Only its path is kept, in the private storage; LUCK reads its content.
+- `ParametersView` asks LUCK for the parameters (`--list-params`) when the active `.sql` file changes or is saved, and only
+  while it is visible. The written values are kept in memory (`ParameterEdits`). They replace the ones of the chosen file
+  in a temporary file in JSON, never in the arguments, which other programs can see. The file is deleted after its use.
 - Cancelling asks LUCK to stop, through its standard input when it has the option `--stop-on-stdin`. Older versions get
   SIGINT: on Windows they end at once and write no summary, so the result is unknown. LUCK stops when the driver answers,
   and after ten seconds the user can force the end. Running the file again while it
@@ -106,6 +109,10 @@ The code is compiled with `tsc` and not bundled: the extension has no runtime de
   tells whether it has the option; without it, the file runs without a limit and the user is told once.
 - LUCK saves some columns of numbers as text to keep their exact values. The final message counts them, and the list of
   results names each one with its reason.
+- `ResultsView` shows the rows in a webview, because VS Code has no native table. The page has no scripts and loads
+  nothing: the extension writes the HTML with every text escaped, and its links can only run two commands. It reads
+  only files that passed the same check of the path, up to 10,000 rows and 32 MB. LUCK tells the separator and the
+  numeric columns; for older versions, the separator is found by reading the first records.
 - The statement that failed is marked in the editor until the text changes, the document closes or the file runs again.
 - The log has the outcome, the exit code and the number of statements, never names, queries or messages.
 

@@ -1,3 +1,4 @@
+import { rm } from 'node:fs/promises';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { buildRunArguments, isValidDataSource } from '../cli/cliArguments';
@@ -10,6 +11,7 @@ import { interpretRun, type RunOutcome } from '../summary/runOutcome';
 import { readSummary, type StatementResult } from '../summary/runSummary';
 import { selectDataSource } from './dataSourceCommands';
 import { ensureTrusted, requireExecutable, type LuckProgram } from './executableCommands';
+import { readValues, writeValues } from './parameterValues';
 import type { CommandServices } from './services';
 import { requireSqlDocument } from './sqlDocument';
 
@@ -287,7 +289,7 @@ export class FileRunner implements vscode.Disposable {
     { document, program, dataSource, parameterFile }: RunRequest,
     token: vscode.CancellationToken
   ): Promise<RunOutcome | undefined> {
-    const { log, runner, results, diagnostics } = this.services;
+    const { log, runner, results, diagnostics, edits } = this.services;
     const sqlFile = document.uri.fsPath;
     try {
       await pruneRunFolders(this.storageFolder, keptRuns - 1);
@@ -298,10 +300,21 @@ export class FileRunner implements vscode.Disposable {
     let exit: CliExit;
     let files: RunFolder;
     let version: number | undefined;
+    let valuesFile: string | undefined;
     try {
       files = await createRunFolder(this.storageFolder);
+      let usedFile = parameterFile;
+      if (program.canListParameters && edits.get(sqlFile).size > 0) {
+        const values = await readValues(program, this.services, sqlFile);
+        if (values === undefined) {
+          throw new Error('The values of the parameters are not known');
+        }
+        valuesFile = path.join(files.folder, 'values.sqlp');
+        await writeValues(valuesFile, values);
+        usedFile = valuesFile;
+      }
       const args = buildRunArguments({
-        sqlFile, dataSource, summaryFile: files.summaryFile, parameterFile, stopOnInput: program.canStop,
+        sqlFile, dataSource, summaryFile: files.summaryFile, parameterFile: usedFile, stopOnInput: program.canStop,
         output: { folder: files.outputFolder, format: 'csv', limit: this.limitFor(program) }
       });
       if (token.isCancellationRequested) {
@@ -322,6 +335,11 @@ export class FileRunner implements vscode.Disposable {
     } finally {
       this.active = undefined;
       clearTimeout(this.forcedEndTimer);
+      if (valuesFile !== undefined) {
+        await rm(valuesFile, { force: true }).catch(() => {
+          log.warn('Run: the temporary values could not be deleted');
+        });
+      }
     }
     const outcome = interpretRun(exit.code, await readSummary(files.summaryFile));
     // Neither the file, the data source nor the messages of LUCK: they can hold private data.

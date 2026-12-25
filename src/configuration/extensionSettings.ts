@@ -46,7 +46,10 @@ export interface SelectionStore {
  * Parameter file that the user chose for each .sql file. Only its path is kept, in the private
  * storage of VS Code: a project cannot choose one.
  */
-export class ParameterSelection {
+export class ParameterSelection implements vscode.Disposable {
+  private readonly changed = new vscode.EventEmitter<void>();
+  readonly onDidChange = this.changed.event;
+
   constructor(private readonly store: SelectionStore) {}
 
   get(sqlFile: string): string | undefined {
@@ -56,6 +59,11 @@ export class ParameterSelection {
 
   async set(sqlFile: string, file: string | undefined): Promise<void> {
     await this.store.update(`parameterFile:${fileKey(sqlFile)}`, file);
+    this.changed.fire();
+  }
+
+  dispose(): void {
+    this.changed.dispose();
   }
 }
 

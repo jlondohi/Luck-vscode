@@ -1,7 +1,7 @@
 import { realpath, stat } from 'node:fs/promises';
 import * as path from 'node:path';
 import { probeArguments } from './cliArguments';
-import { decodeConsole, hasLimitOption, hasRequiredOptions, hasStopOption } from './cliOutput';
+import { decodeConsole, hasLimitOption, hasParameterOption, hasRequiredOptions, hasStopOption } from './cliOutput';
 import type { CliRunner } from './cliRunner';
 
 /** Problems found without starting the program. */
@@ -10,14 +10,23 @@ export type LocationProblem = 'not-set' | 'not-absolute' | 'not-luck' | 'not-fou
 export type ProbeProblem = 'not-started' | 'not-supported';
 export type ExecutableProblem = LocationProblem | ProbeProblem;
 
-/** What the help of a program tells about it. */
-export interface ProgramProbe {
-  readonly problem: ProbeProblem | undefined;
+/** Options that only the newer versions of LUCK have. */
+export interface ProgramFeatures {
   /** Whether it can limit the rows that it saves. */
   readonly canLimit: boolean;
   /** Whether it can be asked to stop through its standard input. */
   readonly canStop: boolean;
+  /** Whether it can list the parameters of a file. */
+  readonly canListParameters: boolean;
 }
+
+/** What the help of a program tells about it. */
+export interface ProgramProbe {
+  readonly problem: ProbeProblem | undefined;
+  readonly features: ProgramFeatures;
+}
+
+const noFeatures: ProgramFeatures = { canLimit: false, canStop: false, canListParameters: false };
 
 const probeTimeoutMs = 60_000;
 
@@ -79,8 +88,11 @@ export async function probeExecutable(executable: string, runner: CliRunner): Pr
     }).finished;
     const help = decodeConsole(exit.stdout);
     const problem = exit.code === 0 && hasRequiredOptions(help) ? undefined : 'not-supported';
-    return { problem, canLimit: hasLimitOption(help), canStop: hasStopOption(help) };
+    const features = {
+      canLimit: hasLimitOption(help), canStop: hasStopOption(help), canListParameters: hasParameterOption(help)
+    };
+    return { problem, features };
   } catch {
-    return { problem: 'not-started', canLimit: false, canStop: false };
+    return { problem: 'not-started', features: noFeatures };
   }
 }

@@ -125,7 +125,7 @@ describe('run of the active file', () => {
   });
 
   it('runs without a limit on an older program, and says it once', async () => {
-    luck.help = luck.help.replace('--limit --stop-on-stdin ', '');
+    luck.help = luck.help.replace('--limit --stop-on-stdin --list-params ', '');
     await openFile();
     const warnings = answerWith(undefined);
     const runner = createRunner();

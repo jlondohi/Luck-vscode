@@ -43,6 +43,42 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
   passed on both.
 - **Next action:** none. Users get the option with version 1.3.0 of LUCK.
 
+## VSCODE-20261225-003: list the parameters of a SQL file
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-25 |
+| From, to | luck-vscode, luck-core |
+| State | CLOSED: validated with build `bac0bcf`, contract 1.3.0, and available in `release/1.3.0_c` of LUCK at `aa3fd10` |
+| Local priority | Medium |
+| Blocks | Nothing |
+| Pending approvals | None |
+
+- **Description:** the parameters of a file with their type, default, value and problem, as JSON, without connecting.
+- **Acceptance criteria:** the same parameters and problems as a run; values never logged; an empty list is not an error.
+- **Agreement, in contract 1.3.0:** `--list-params FILE.sql`, alone or with `--params-file`. Any text between
+  braces in one line counts as a parameter, as in a run, also inside quotes and optimizer hints.
+- **Limits:** the output has the values, so it is private. A backslash that the database may refuse is not reported.
+- **JSON as a parameter file:** not reliable in versions before `--list-params` for some characters; exact since then.
+- **Next action:** none. Users get it with version 1.3.0 of LUCK.
+
+## VSCODE-20261225-004: describe each saved file in the summary
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-25 |
+| From, to | luck-vscode, luck-core |
+| State | CLOSED: validated with build `bac0bcf`, contract 1.3.0, and available in `release/1.3.0_c` of LUCK at `aa3fd10` |
+| Local priority | Medium |
+| Blocks | Nothing: the separator can be guessed from the header |
+| Pending approvals | None |
+
+- **Description:** the separator and the columns of each saved file.
+- **Acceptance criteria:** correct with both separators, unusual or repeated names, and results without rows.
+- **Agreement, in contract 1.3.0:** `separator` and `columns` with `name` and `numeric`. Repeated names are
+  numbered; numbers kept as text and columns without values are not numeric.
+- **Next action:** none. Users get it with version 1.3.0 of LUCK.
+
 ## Notices from luck-core
 
 | Date | Notice | Effect on the extension |
@@ -53,6 +89,7 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 | 2026-12-25 | Local Windows and Linux packages are being built, with the fix of the backslash. They are not a release | The Linux one could allow the real suite on Linux |
 | 2026-12-25 | With code 2 or 3, no statement of the file was executed. LUCK may send one query of its own before, without tables | None |
 | 2026-12-25 | Version 1.3.0 waits until the developer finds the extension usable | New needs should be requested before it |
+| 2026-12-25 | LUCK will ask for the missing parameters when a person runs it in a console | None: the extension never gives it a console |
 
 The contract is kept in the repository of LUCK since version 1.1.0: `docs/coordination/COMMAND_LINE_CONTRACT.md`. The
 earlier shared folder was removed on purpose by the developer.
@@ -66,3 +103,4 @@ earlier shared folder was removed on purpose by the developer.
 | `b3ac08c`, local and not published | Ubuntu 26.04 (WSL) | Real suite passed, 6 of 6, with the cancellation confirmed by LUCK |
 | `22f4c4d`, local and not published | Windows and Ubuntu 26.04 (WSL) | Real suite passed, 7 of 7, with the limit of rows |
 | `919dbed`, local and not published | Windows and Ubuntu 26.04 (WSL) | Real suite passed, 7 of 7, with a confirmed cancellation on both |
+| `bac0bcf`, local and not published | Windows and Ubuntu 26.04 (WSL) | Real suite passed, 8 of 8, with the list of parameters and the columns |
