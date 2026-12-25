@@ -12,12 +12,14 @@ const allowedFiles = [
   /^package\.json$/,
   /^package\.nls(\.es)?\.json$/,
   /^readme\.md$/i,
+  /^license(\.txt)?$/i,
+  /^images\/icon\.png$/,
   /^l10n\/bundle\.l10n\.es\.json$/,
   /^out\/src\/([a-z]+\/)?[A-Za-z]+\.js$/
 ];
 
 describe('installed package', () => {
-  const extension = vscode.extensions.getExtension('local-development.luck-vscode');
+  const extension = vscode.extensions.getExtension('JulianDLondono.luck-vscode');
   const folder = extension?.extensionPath ?? '';
   const files = (folder === '' ? [] : readdirSync(folder, { recursive: true, withFileTypes: true }))
     .filter((entry) => entry.isFile())
@@ -34,7 +36,8 @@ describe('installed package', () => {
       .filter((file) => file.endsWith('.ts'))
       .map((file) => `out/src/${file.replaceAll(path.sep, '/').replace(/\.ts$/, '.js')}`);
     assert.deepEqual(files.filter((file) => file.startsWith('out/')).sort(), sources.sort());
-    for (const needed of ['package.json', 'package.nls.json', 'package.nls.es.json', 'l10n/bundle.l10n.es.json']) {
+    assert.ok(files.some((file) => /^license/i.test(file)), 'license');
+    for (const needed of ['images/icon.png', 'package.json', 'package.nls.json', 'package.nls.es.json', 'l10n/bundle.l10n.es.json']) {
       assert.ok(files.includes(needed), needed);
     }
   });

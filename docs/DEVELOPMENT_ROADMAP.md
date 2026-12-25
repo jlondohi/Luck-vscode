@@ -13,7 +13,7 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-005 | Results and diagnostics | VSC-004 | VERIFIED (simulated command line, on Windows and Linux) |
 | VSC-006 | Integration tests, simulated and with the real command line | VSC-005 | VERIFIED (simulated and real command line, on Windows and Linux; on Linux with a local build of LUCK and the driver in a temporary folder) |
 | VSC-007 | Local VSIX package | VSC-006 (done before its tests on Linux with the real command line) | VERIFIED (Windows and Linux) |
-| VSC-008 | Decide the license, the publisher and the icon before any publication | | PENDING |
+| VSC-008 | Decide the license, the publisher and the icon before any publication | The developer registers the publisher in the Marketplace | IN PROGRESS (decided: "Luck - SQL Runner", GPL v3, `JulianDLondono.luck-vscode`, the logo of LUCK) |
 | VSC-009 | Moderate advisories of `minimatch`, used by development tools only | New versions of `mocha` and `@vscode/vsce` (none on 2026-12-25) | PENDING |
 | VSC-010 | The launcher of the extension tests disables Workspace Trust and downloads the latest VS Code | | VERIFIED (both suites pass on Windows and Linux) |
 | VSC-011 | Choose the parameter file (`.sqlp`) of a run: a file with parameters is refused without it | VSC-004 | VERIFIED (simulated command line, on Windows and Linux) |

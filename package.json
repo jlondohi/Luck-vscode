@@ -3,9 +3,11 @@
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
   "version": "0.0.1",
-  "publisher": "local-development",
+  "preview": true,
+  "publisher": "JulianDLondono",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-only",
+  "icon": "images/icon.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/jlondohi/Luck-vscode.git"
@@ -200,7 +202,7 @@
     "lint": "eslint .",
     "test:unit": "mocha",
     "test:extension": "node scripts/runExtensionTests.mjs",
-    "package": "vsce package --no-dependencies --skip-license --out luck-vscode.vsix",
+    "package": "vsce package --no-dependencies --out luck-vscode.vsix",
     "test:package": "node scripts/runExtensionTests.mjs package",
     "test:real": "node scripts/runExtensionTests.mjs real",
     "test": "npm run lint && npm run compile && npm run test:unit && npm run test:extension",
