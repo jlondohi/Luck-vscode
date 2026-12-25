@@ -28,6 +28,14 @@ describe('parseSummary', () => {
     assert.equal(read(text.replace('"truncated":true', '"truncated":"yes"')), 'corrupt');
   });
 
+  it('reads the description of a saved file, and a summary without it', () => {
+    const described = statement({ separator: ';', columns: [{ name: 'id', numeric: true }] });
+    const text = summaryText(0, [described]);
+    assert.deepEqual(parseSummary(text), { state: 'valid', summary: { exitCode: 0, statements: [described] } });
+    const older = parseSummary(text.replace(/"separator":.*?\],/, ''));
+    assert.deepEqual(older, { state: 'valid', summary: { exitCode: 0, statements: [statement()] } });
+  });
+
   it('refuses another schema', () => {
     assert.equal(parseSummary(summaryText(0, [], { schemaVersion: 2 })).state, 'unsupported');
   });
