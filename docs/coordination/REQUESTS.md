@@ -1,0 +1,66 @@
+# Requests between luck-vscode and luck-core
+
+Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the states.
+
+## VSCODE-20261225-001: limit the rows saved by each statement
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-25 |
+| From, to | luck-vscode, luck-core |
+| State | CLOSED: validated with build `22f4c4d`, and available in `release/1.3.0_c` of LUCK at `81f0b24` |
+| Local priority | Medium |
+| Blocks | Nothing |
+| Pending approvals | None: the developer approved it in the session of LUCK |
+
+- **Description:** an option of the command line for the most rows saved by each statement, and a field of the summary that
+  tells when rows were left out.
+- **Acceptance criteria:** correct counts with one row less, the same and one more than the limit; no change without the
+  option; invalid values refused with code 2; assertions still check every row; a new version of the contract.
+- **Agreement, in contract 1.1.0:** `--limit N`, from 1, only with `--silent` and `--output`; `truncated` in
+  every statement; `rows` stays the number of rows saved; assertions use the total; `schemaVersion` stays 1.
+- **Limits:** the query costs the same on the server, and an assertion still reads every row.
+- **Result:** the setting `luck.maxRows` (10,000 by default, 0 for no limit). Real suite passed on Windows and Linux.
+- **Next action:** none. Users get the option with version 1.3.0 of LUCK, without a date yet; until then, older versions save every row.
+
+## VSCODE-20261225-002: cancel a run on Windows with a confirmed result
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-25 |
+| From, to | luck-vscode, luck-core |
+| State | AWAITING_APPROVAL: received and feasible, not implemented |
+| Local priority | Medium |
+| Blocks | Nothing: today the extension ends the program and says that the result is unknown |
+| Pending approvals | The developer, in the session of LUCK |
+
+- **Description:** a public way to ask LUCK to stop on Windows, as SIGINT does on Linux.
+- **Acceptance criteria:** the cancel reaches the driver, code 130, a summary with the statement `stopped`; defined results
+  for early, late and repeated requests; no change without the option.
+- **Proposal of LUCK, accepted here, not final:** `--stop-on-stdin`; the line `stop` cancels; the end of the input does nothing.
+- **Limit:** with `sleep`, the Impala driver confirms the cancel only when the query ends. The forced end is still needed.
+- **Result:** none yet.
+- **Next action:** wait for the approval and a build; then use the option when `--help` has it, and keep the forced end.
+
+## Notices from luck-core
+
+| Date | Notice | Effect on the extension |
+|---|---|---|
+| 2026-12-25 | Protocol V1.0 recognized. No requests for this session | None |
+| 2026-12-25 | Code 2 with no statements can also come after connecting | None: it is still shown as "executed nothing" |
+| 2026-12-25 | Known defect in builds without commit `2e9b9b0`: on Impala, a typed text parameter with a backslash can change when the driver translates queries | Known limitation for `.sqlp` files. The fix is not published by LUCK yet |
+| 2026-12-25 | Local Windows and Linux packages are being built, with the fix of the backslash. They are not a release | The Linux one could allow the real suite on Linux |
+| 2026-12-25 | With code 2 or 3, no statement of the file was executed. LUCK may send one query of its own before, without tables | None |
+| 2026-12-25 | Version 1.3.0 waits until the developer finds the extension usable | New needs should be requested before it |
+
+The contract is kept in the repository of LUCK since version 1.1.0: `docs/coordination/COMMAND_LINE_CONTRACT.md`. The
+earlier shared folder was removed on purpose by the developer.
+
+## Builds of LUCK tested with the extension
+
+| Commit | Platform | Result |
+|---|---|---|
+| `f16b993` | Windows | Real suite passed, 6 of 6 |
+| `b3ac08c`, local and not published | Windows | Real suite passed, 6 of 6 |
+| `b3ac08c`, local and not published | Ubuntu 26.04 (WSL) | Real suite passed, 6 of 6, with the cancellation confirmed by LUCK |
+| `22f4c4d`, local and not published | Windows and Ubuntu 26.04 (WSL) | Real suite passed, 7 of 7, with the limit of rows |

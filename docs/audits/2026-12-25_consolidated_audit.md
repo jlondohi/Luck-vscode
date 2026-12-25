@@ -20,9 +20,9 @@ Effort: S (under an hour), M (up to a day), L (more). Priority: P1 high, P2 medi
 | AUD-09 | Documentation | Medium | P1 | S | FIXED |
 | AUD-10 | Compatibility | Low | P2 | S | FIXED |
 | AUD-11 | Dependencies | Low | P3 | S | FIXED |
-| AUD-12 | Performance | Medium | P2 | M | OPEN, needs LUCK |
+| AUD-12 | Performance | Medium | P2 | M | FIXED, with builds of LUCK that have `--limit` |
 | AUD-13 | Tests | Low | P2 | M | FIXED |
-| AUD-14 | Tests, real command line | Low | P2 | M | OPEN |
+| AUD-14 | Tests, real command line | Low | P2 | M | FIXED |
 | AUD-15 | Dependencies | Low | P3 | S | OPEN, waits for new versions |
 | AUD-16 | Production | Medium | P2 | M | OPEN, needs a decision |
 | AUD-17 | Code quality | Low | P3 | S | FIXED |
@@ -116,7 +116,7 @@ Effort: S (under an hour), M (up to a day), L (more). Priority: P1 high, P2 medi
 - **Evidence:** every run uses `--output`, and contract 1.0.1 has no option to limit the rows.
 - **Impact:** a query on a large table can fill the disk.
 - **Solution:** agree on an option with LUCK. The extension must not change the SQL.
-- **Accepted when:** the contract has the option and a run over the limit says so.
+- **Accepted when:** the contract has the option and a run over the limit says so. Contract 1.1.0 has it, and `luck.maxRows` uses it.
 
 ### AUD-13: dialogs without automatic tests
 
@@ -131,7 +131,7 @@ Effort: S (under an hour), M (up to a day), L (more). Priority: P1 high, P2 medi
 - **Evidence:** there is no driver, driver manager or Linux build of LUCK.
 - **Impact:** a confirmed cancellation (code 130) has only been simulated.
 - **Solution:** install them, which needs elevated privileges, and run `npm run test:real`.
-- **Accepted when:** the real suite passes on Linux.
+- **Accepted when:** the real suite passes on Linux. It passed with build `b3ac08c` and the driver in a temporary folder.
 
 ### AUD-15: moderate advisories in development tools
 
@@ -180,13 +180,13 @@ The rest of the audits of LUCK is about that program and was not evaluated.
 
 | Check | Windows | Ubuntu 26.04 (WSL) |
 |---|---|---|
-| Lint, compile, 64 unit tests | Passed | Passed |
-| Trusted (28) and restricted (3) suites, VS Code 1.151.1 | Passed | Passed |
-| The same suites, VS Code 1.120.0 | Passed | Passed |
+| Lint, compile, 68 unit tests | Passed | Passed |
+| Trusted (30) and restricted (3) suites, VS Code 1.151.1 | Passed | Passed |
+| The same suites, VS Code 1.120.0 | Passed | Passed before the limit of rows (28 and 3) |
 | Package suite (4) | Passed | Passed |
-| Real command line (6), build `f16b993`, no tables | Passed | Not run |
+| Real command line (7), no tables, build `22f4c4d` | Passed | Passed |
 
 Some runs of the real suite ended with `not-connected` while the development server did not answer. The command line of
-LUCK alone got the same error. With the server active, the six tests passed with the final code.
+LUCK alone got the same error. With the server active, every test passed with the final code.
 
 The new tests of AUD-02 (messages), AUD-03, AUD-04, AUD-05 and AUD-07 were also run on the code before the changes, and failed there.
