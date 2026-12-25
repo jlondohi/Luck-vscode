@@ -30,6 +30,7 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-022 | The run command uses the active editor, which is the log while the log has the focus: it must use the file of its button | | VERIFIED (simulated command line, on Windows and Linux) |
 | VSC-023 | Show the results as a table inside the window | Webview approved on 2026-12-25; request VSCODE-20261225-004 | IMPLEMENTED (checked by hand by the developer on Windows; not with a screen reader) |
 | VSC-024 | Show the parameters of the active file, asking LUCK for them, and edit their values | Design approved on 2026-12-25; request VSCODE-20261225-003 | VERIFIED (Windows and Linux; checked by hand by the developer on Windows) |
+| VSC-025 | Run the file with F10, as in the window of LUCK | | VERIFIED (condition tested on Windows and Linux; the key was not pressed in an automatic test) |
 
 ## Order of the open tasks
 
@@ -60,3 +61,4 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 - **VSC-022:** the button always runs the file of the editor where it is, with a test.
 - **VSC-023:** the rows of a run are read in a table with the keyboard and a screen reader, without running any content of them.
 - **VSC-024:** the view has the parameters that LUCK finds, tells the missing ones before a run, and never logs a value.
+- **VSC-025:** the key works only in the editor of a `.sql` file, in a trusted workspace and not while debugging.

@@ -22,7 +22,9 @@ You need the command line of LUCK (`Luck-cli.exe` on Windows, `Luck` on Linux), 
 3. If the file has parameters, write their values in the **LUCK** panel, which tells the missing ones, or choose a `.sqlp`
    file with **LUCK: Select Parameter File**. The written values are used in the runs of this window, and are saved in a
    file only with **LUCK: Save Parameters As**. Older versions of LUCK cannot list the parameters.
-4. Run **LUCK: Run SQL File**, or use the button of the editor. The whole file runs, and what was executed is not undone.
+4. Press `F10` in the editor, use its run button, or run **LUCK: Run SQL File**. The whole file runs, and what was
+   executed is not undone. The key is the one that runs everything in LUCK, and it can be changed in the keyboard
+   shortcuts of VS Code.
 5. The rows appear in the **LUCK** panel, in a table for each statement, with up to 10,000 rows. **LUCK: Open Results of
    the Last Run** opens the whole files, saved in CSV.
 
