@@ -1,6 +1,7 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { companionOf, fileKey, isParameterFile } from '../cli/parameterFile';
+import { toLabel } from '../results/runResults';
 import { ensureTrusted } from './executableCommands';
 import type { CommandServices } from './services';
 import { requireSqlDocument } from './sqlDocument';
@@ -35,14 +36,14 @@ export async function selectParameterFile({ parameters, log }: CommandServices):
   const companion = companionOf(sqlFile);
   if ((current === undefined || fileKey(current) !== fileKey(companion)) && (await isParameterFile(companion))) {
     items.push({
-      action: 'use', file: companion, label: path.basename(companion),
+      action: 'use', file: companion, label: toLabel(path.basename(companion)),
       description: vscode.l10n.t('in the same folder')
     });
   }
   if (current !== undefined) {
     items.push({
       action: 'remove', label: vscode.l10n.t('Run without a parameter file'),
-      description: vscode.l10n.t('now: {0}', path.basename(current))
+      description: vscode.l10n.t('now: {0}', toLabel(path.basename(current)))
     });
   }
   let picked: ParameterItem | undefined = { action: 'browse', label: vscode.l10n.t('Choose a file...') };

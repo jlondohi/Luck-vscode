@@ -25,8 +25,11 @@ export class RunDiagnostics implements vscode.Disposable {
     this.collection.delete(uri);
   }
 
-  /** `version` is the one that ran: another one means that the text changed during the run. */
-  show(document: vscode.TextDocument, version: number, statements: readonly StatementResult[]): void {
+  /**
+   * `version` is the one that ran, or undefined when the editor had other text. A different one
+   * means that the text changed during the run.
+   */
+  show(document: vscode.TextDocument, version: number | undefined, statements: readonly StatementResult[]): void {
     if (document.isClosed || document.version !== version) {
       return;
     }

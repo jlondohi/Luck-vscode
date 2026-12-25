@@ -28,6 +28,22 @@ describe('run folders', () => {
     assert.equal(path.dirname(first.outputFolder), first.folder);
   });
 
+  it('deletes the other old runs when one of them is in use', async () => {
+    const names = [3000, 2000, 1000].map((age) => `${Date.now() - age}-aaaaaa`);
+    for (const name of names) {
+      addRun(name, true);
+    }
+    const remove = (folder: string): Promise<void> => {
+      if (path.basename(folder) === names[1]) {
+        return Promise.reject(new Error('EBUSY'));
+      }
+      rmSync(folder, { recursive: true });
+      return Promise.resolve();
+    };
+    await assert.rejects(pruneRunFolders(storage, 1, remove), AggregateError);
+    assert.deepEqual(readdirSync(path.join(storage, 'runs')).sort(), names.slice(1));
+  });
+
   it('deletes only old runs that ended', async () => {
     const now = Date.now();
     addRun('1000000000000-aaaaaa', false);

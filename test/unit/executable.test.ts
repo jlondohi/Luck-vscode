@@ -6,7 +6,7 @@ import { checkLocation, isInside, probeExecutable } from '../../src/cli/executab
 import { FakeRunner } from '../fakeRunner';
 
 const programName = process.platform === 'win32' ? 'Luck-cli.exe' : 'Luck';
-const help = '--silent --summary FILE --params-file FILE --format csv --list-dsn';
+const help = '--silent --path P --dsn N --summary FILE --params-file FILE --output O --format csv --list-dsn';
 
 describe('checkLocation', () => {
   let root = '';

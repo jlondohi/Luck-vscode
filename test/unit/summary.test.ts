@@ -83,6 +83,9 @@ describe('interpretRun', () => {
     assert.equal(outcome.statements.length, 1);
     assert.equal(interpretRun(0, read(0, [executed, failed])).kind, 'unknown');
     assert.equal(interpretRun(0, read(0, [])).kind, 'unknown');
+    for (const code of [2, 3]) {
+      assert.equal(interpretRun(code, read(code)).kind, 'unknown');
+    }
     assert.equal(interpretRun(9, read(9)).kind, 'unknown');
     assert.equal(interpretRun(null, read(0)).kind, 'unknown');
   });

@@ -3,48 +3,12 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
-import type { CliExit, CliInvocation, CliProcess, CliRunner } from '../../src/cli/cliRunner';
 import { selectParameterFile } from '../../src/commands/parameterCommands';
 import { FileRunner, toDetail, type SaveQuestion } from '../../src/commands/runCommands';
 import { statement, summaryText } from '../fixtures';
+import { SimulatedLuck, valueOf } from './simulatedLuck';
 import { createTestServices, type TestServices } from './testServices';
-
-const help = '--silent --summary --params-file --format --list-dsn';
-
-function valueOf(args: readonly string[], option: string): string {
-  return args[args.indexOf(option) + 1] ?? '';
-}
-
-/** A simulated LUCK: it answers the probe, and each run waits until the test ends it. */
-class SimulatedLuck implements CliRunner {
-  readonly runs: CliInvocation[] = [];
-  readonly calls: string[] = [];
-  onRun: (args: readonly string[], end: (code: number | null) => void) => void = (args, end) => {
-    writeFileSync(valueOf(args, '--summary'), summaryText(0, [statement()]));
-    end(0);
-  };
-
-  start(invocation: CliInvocation): CliProcess {
-    let resolve: (exit: CliExit) => void = () => undefined;
-    const finished = new Promise<CliExit>((settle) => {
-      resolve = settle;
-    });
-    const end = (code: number | null, stdout = ''): void => {
-      resolve({ code, signal: null, stdout: Buffer.from(stdout), stderr: Buffer.alloc(0), timedOut: false });
-    };
-    if (invocation.args[0] === '--help') {
-      end(0, help);
-    } else {
-      this.runs.push(invocation);
-      this.onRun(invocation.args, end);
-    }
-    const stop = (name: string) => () => {
-      this.calls.push(name);
-      end(null);
-    };
-    return { finished, interrupt: stop('interrupt'), terminate: stop('terminate') };
-  }
-}
+import { answerWith, withWindow } from './windowAnswers';
 
 describe('run of the active file', () => {
   const settings = () => vscode.workspace.getConfiguration('luck');
@@ -135,6 +99,36 @@ describe('run of the active file', () => {
     assert.equal((await running)?.kind, 'unknown');
     assert.equal(luck.runs.length, 1);
     assert.deepEqual(luck.calls, ['interrupt']);
+  });
+
+  it('offers the forced end again when the run is asked while it does not stop', async () => {
+    luck.onRun = () => undefined;
+    luck.ignoresInterrupt = true;
+    await openFile();
+    const runner = createRunner();
+    const running = runner.runActiveFile();
+    await waitForRun();
+    runner.cancel();
+    const warnings = answerWith('Force End');
+    await withWindow({ showWarningMessage: warnings.dialog }, async () => {
+      assert.equal(await runner.runActiveFile(), undefined);
+      assert.equal((await running)?.kind, 'unknown');
+    });
+    assert.match(String(warnings.calls[0]?.[0]), /still waiting/);
+    assert.deepEqual(luck.calls, ['interrupt', 'terminate']);
+    assert.equal(luck.runs.length, 1);
+  });
+
+  it('does not let the name of a file add links to a message', async () => {
+    sqlFile = path.join(folder, '[a](b).sql');
+    writeFileSync(sqlFile, 'select 1;\n');
+    await openFile();
+    const messages = answerWith(undefined);
+    await withWindow({ showInformationMessage: messages.dialog }, async () => {
+      assert.equal((await createRunner().runActiveFile())?.kind, 'completed');
+    });
+    assert.equal(messages.calls.length, 1);
+    assert.match(String(messages.calls[0]?.[0]), /\[a\] \(b\)\.sql/);
   });
 
   it('ends the program when the extension stops', async () => {

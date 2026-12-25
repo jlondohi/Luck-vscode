@@ -37,6 +37,8 @@ export function interpretRun(code: number | null, reading: SummaryReading): RunO
   const kind = code === null || code !== exitCode ? undefined : kindOfCode.get(code);
   const confirmed =
     kind !== undefined &&
+    // Both messages say that nothing was executed, so the summary must agree.
+    ((kind !== 'refused' && kind !== 'not-connected') || statements.every(({ status }) => status === 'not-run')) &&
     (kind !== 'completed' || (statements.length > 0 && statements.every(({ status }) => status === 'executed'))) &&
     (kind !== 'statement-failed' || statements.some(({ status }) => status === 'failed')) &&
     (kind !== 'assertion-failed' || statements.some(({ status }) => status === 'assertion-failed'));
