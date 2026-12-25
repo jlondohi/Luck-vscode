@@ -41,7 +41,7 @@ describe('extension manifest', () => {
     assert.equal(properties['luck.environmentVariables']?.scope, 'machine');
   });
 
-  it('never activates by itself', () => {
-    assert.deepEqual(readJson('package.json')['activationEvents'], []);
+  it('activates by itself only to show the data source of a SQL file', () => {
+    assert.deepEqual(readJson('package.json')['activationEvents'], ['onLanguage:sql']);
   });
 });
