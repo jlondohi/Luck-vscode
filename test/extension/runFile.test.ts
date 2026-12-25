@@ -81,6 +81,22 @@ describe('run of the active file', () => {
     assert.match(readFileSync(sqlFile, 'utf8'), /^-- changed/);
   });
 
+  it('runs the file of the button, also when another editor or the log is the active one', async () => {
+    const { document } = await openFile();
+    const other = path.join(folder, 'other.sql');
+    writeFileSync(other, 'select 2;\n');
+    await vscode.window.showTextDocument(vscode.Uri.file(other), { viewColumn: vscode.ViewColumn.Beside, preview: false });
+    const runner = createRunner();
+    await runner.runActiveFile(document.uri);
+    await runner.runActiveFile();
+    await vscode.window.showTextDocument(await vscode.workspace.openTextDocument({ content: 'log' }));
+    await runner.runActiveFile(document.uri);
+    // A file that is not open has no button.
+    assert.equal(await runner.runActiveFile(vscode.Uri.file(path.join(folder, 'closed.sql'))), undefined);
+    assert.deepEqual(luck.runs.map(({ args }) => path.basename(valueOf(args, '--path'))), ['my report.SQL', 'other.sql', 'my report.SQL']);
+    await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+  });
+
   it('refuses a document that is not a .sql file on the disk', async () => {
     await vscode.window.showTextDocument(await vscode.workspace.openTextDocument({ language: 'sql', content: 'select 1' }));
     assert.equal(await createRunner().runActiveFile(), undefined);
