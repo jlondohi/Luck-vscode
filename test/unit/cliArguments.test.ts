@@ -22,6 +22,16 @@ describe('buildRunArguments', () => {
     assert.deepEqual(args.slice(-6), ['--params-file', parameterFile, '--output', folder, '--format', 'ndjson']);
   });
 
+  it('adds a limit of rows and refuses the ones out of the contract', () => {
+    const withLimit = (limit: number) =>
+      buildRunArguments({ sqlFile, dataSource: 'A', summaryFile, output: { folder, format: 'csv', limit } });
+    assert.deepEqual(withLimit(10_000).slice(-2), ['--limit', '10000']);
+    assert.equal(withLimit(2_147_483_646).at(-1), '2147483646');
+    for (const limit of [0, -1, 1.5, NaN, 2_147_483_647]) {
+      assert.throws(() => withLimit(limit), RangeError);
+    }
+  });
+
   it('refuses relative paths and other files', () => {
     assert.throws(() => buildRunArguments({ sqlFile: 'a.sql', dataSource: 'A', summaryFile }), RangeError);
     assert.throws(() => buildRunArguments({ sqlFile: path.join(folder, 'a.txt'), dataSource: 'A', summaryFile }), RangeError);

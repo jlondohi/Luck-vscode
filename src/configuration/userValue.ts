@@ -19,3 +19,12 @@ export function userNames(setting: InspectedSetting | undefined): string[] {
     ? value.filter((name): name is string => typeof name === 'string' && /^[A-Za-z_][A-Za-z0-9_]*$/.test(name))
     : [];
 }
+
+/** The same for a whole number; a value of another type or out of the range gives the fallback. */
+export function userInteger(
+  setting: InspectedSetting | undefined,
+  { minimum, maximum, fallback }: { minimum: number; maximum: number; fallback: number }
+): number {
+  const value = setting?.globalValue;
+  return typeof value === 'number' && Number.isInteger(value) && value >= minimum && value <= maximum ? value : fallback;
+}

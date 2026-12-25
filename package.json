@@ -98,6 +98,14 @@
             "pattern": "^[A-Za-z_][A-Za-z_0-9]*$"
           },
           "description": "%configuration.environmentVariables.description%"
+        },
+        "luck.maxRows": {
+          "type": "integer",
+          "scope": "machine",
+          "default": 10000,
+          "minimum": 0,
+          "maximum": 2147483646,
+          "description": "%configuration.maxRows.description%"
         }
       }
     }

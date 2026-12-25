@@ -8,7 +8,12 @@ export type SavedFormat = (typeof savedFormats)[number];
 export interface OutputOptions {
   readonly folder: string;
   readonly format: SavedFormat;
+  /** The most rows saved for each statement; without it, every row is saved. */
+  readonly limit?: number | undefined;
 }
+
+/** The highest limit that the contract accepts. */
+export const highestLimit = 2_147_483_646;
 
 /** What the command line needs to run a file. Every path is absolute. */
 export interface RunOptions {
@@ -51,6 +56,12 @@ export function buildRunArguments(options: RunOptions): string[] {
   }
   if (output !== undefined) {
     args.push('--output', output.folder, '--format', output.format);
+    if (output.limit !== undefined) {
+      if (!Number.isInteger(output.limit) || output.limit < 1 || output.limit > highestLimit) {
+        throw new RangeError('Invalid limit of rows');
+      }
+      args.push('--limit', output.limit.toString());
+    }
   }
   return args;
 }

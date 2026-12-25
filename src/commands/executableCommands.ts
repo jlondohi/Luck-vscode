@@ -32,11 +32,18 @@ function describeProblem(problem: ExecutableProblem): string {
   }
 }
 
+/** A program that was checked. */
+export interface LuckProgram {
+  readonly executable: string;
+  /** Whether it can limit the rows that it saves. */
+  readonly canLimit: boolean;
+}
+
 /** Programs that answered the probe in this session, by path, with the state of their file. */
-const probed = new Map<string, string>();
+const probed = new Map<string, { readonly fileState: string; readonly program: LuckProgram }>();
 
 /** Checks the program. Its location is checked every time; it is probed again when its file changes. */
-async function findProblem(executable: string, services: CommandServices): Promise<ExecutableProblem | undefined> {
+async function checkProgram(executable: string, services: CommandServices): Promise<LuckProgram | ExecutableProblem> {
   const folders = (vscode.workspace.workspaceFolders ?? [])
     .filter(({ uri }) => uri.scheme === 'file')
     .map(({ uri }) => uri.fsPath);
@@ -45,38 +52,42 @@ async function findProblem(executable: string, services: CommandServices): Promi
     return locationProblem;
   }
   const fileState = await stat(executable).then(({ mtimeMs, size }) => `${mtimeMs}:${size}`, () => undefined);
-  if (fileState !== undefined && probed.get(executable) === fileState) {
-    return undefined;
+  const known = probed.get(executable);
+  if (known !== undefined && known.fileState === fileState) {
+    return known.program;
   }
-  const problem = await vscode.window.withProgress(
+  const { problem, canLimit } = await vscode.window.withProgress(
     { location: vscode.ProgressLocation.Window, title: vscode.l10n.t('LUCK: checking the program') },
     () => probeExecutable(executable, services.runner)
   );
-  if (problem === undefined && fileState !== undefined) {
-    probed.set(executable, fileState);
-  }
   // The path is not logged: it can hold the name of the user.
   services.log.info(`Program check: ${problem ?? 'valid'}`);
-  return problem;
+  if (problem !== undefined) {
+    return problem;
+  }
+  const program = { executable, canLimit };
+  if (fileState !== undefined) {
+    probed.set(executable, { fileState, program });
+  }
+  return program;
 }
 
 /** Returns the program of the user once it is valid; otherwise offers to select one. */
-export async function requireExecutable(services: CommandServices): Promise<string | undefined> {
+export async function requireExecutable(services: CommandServices): Promise<LuckProgram | undefined> {
   if (!ensureTrusted()) {
     return undefined;
   }
-  const executable = readExecutablePath();
-  const problem = await findProblem(executable, services);
-  if (problem === undefined) {
-    return executable;
+  const program = await checkProgram(readExecutablePath(), services);
+  if (typeof program !== 'string') {
+    return program;
   }
   const select = vscode.l10n.t('Select Program');
-  const answer = await vscode.window.showErrorMessage(describeProblem(problem), select);
+  const answer = await vscode.window.showErrorMessage(describeProblem(program), select);
   return answer === select ? selectExecutable(services) : undefined;
 }
 
 /** Asks for the program, checks it and saves it in the settings of the user. */
-export async function selectExecutable(services: CommandServices): Promise<string | undefined> {
+export async function selectExecutable(services: CommandServices): Promise<LuckProgram | undefined> {
   if (!ensureTrusted()) {
     return undefined;
   }
@@ -89,11 +100,11 @@ export async function selectExecutable(services: CommandServices): Promise<strin
   if (selected === undefined) {
     return undefined;
   }
-  const problem = await findProblem(selected.fsPath, services);
-  if (problem !== undefined) {
-    void vscode.window.showErrorMessage(describeProblem(problem));
+  const program = await checkProgram(selected.fsPath, services);
+  if (typeof program === 'string') {
+    void vscode.window.showErrorMessage(describeProblem(program));
     return undefined;
   }
   await saveExecutablePath(selected.fsPath);
-  return selected.fsPath;
+  return program;
 }

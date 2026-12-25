@@ -23,6 +23,10 @@ You need the command line of LUCK (`Luck-cli.exe` on Windows, `Luck` on Linux), 
 4. Run **LUCK: Run SQL File**, or use the button of the editor. The whole file runs, and what was executed is not undone.
 5. **LUCK: Open Results of the Last Run** opens the rows, saved in CSV.
 
+Each statement saves at most 10,000 rows. Change it with the setting `luck.maxRows`; 0 saves every row. The final message
+and the list of results say when a result is partial. This limit is not the one of the LUCK window, does not make the
+query lighter for the database, and needs a version of LUCK with the option `--limit`: older ones save every row.
+
 On Windows, cancelling ends LUCK at once and the result is unknown: check the database.
 
 ## Privacy

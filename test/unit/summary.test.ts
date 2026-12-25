@@ -16,6 +16,18 @@ describe('parseSummary', () => {
     assert.deepEqual(reading, { state: 'valid', summary: { exitCode: 1, statements: [full, failed] } });
   });
 
+  it('reads a partial result, and a summary from before the limit of rows', () => {
+    const partial = statement({ rows: 3, truncated: true });
+    const text = summaryText(0, [partial]);
+    const read = (value: string) => {
+      const reading = parseSummary(value);
+      return reading.state === 'valid' ? reading.summary.statements[0]?.truncated : reading.state;
+    };
+    assert.equal(read(text), true);
+    assert.equal(read(text.replace('"truncated":true,', '')), false);
+    assert.equal(read(text.replace('"truncated":true', '"truncated":"yes"')), 'corrupt');
+  });
+
   it('refuses another schema', () => {
     assert.equal(parseSummary(summaryText(0, [], { schemaVersion: 2 })).state, 'unsupported');
   });

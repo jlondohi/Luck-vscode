@@ -5,10 +5,11 @@ import { decodeConsole } from '../cli/cliOutput';
 import type { CliExit, CliProcess } from '../cli/cliRunner';
 import { fileKey, isParameterFile } from '../cli/parameterFile';
 import { createRunFolder, pruneRunFolders, type RunFolder } from '../cli/runFolder';
+import { readMaxRows } from '../configuration/extensionSettings';
 import { interpretRun, type RunOutcome } from '../summary/runOutcome';
 import { readSummary, type StatementResult } from '../summary/runSummary';
 import { selectDataSource } from './dataSourceCommands';
-import { ensureTrusted, requireExecutable } from './executableCommands';
+import { ensureTrusted, requireExecutable, type LuckProgram } from './executableCommands';
 import type { CommandServices } from './services';
 import { requireSqlDocument } from './sqlDocument';
 
@@ -52,7 +53,7 @@ function lineOf(statement: StatementResult | undefined): string {
 /** What a run uses, once everything was checked. */
 interface RunRequest {
   readonly document: vscode.TextDocument;
-  readonly executable: string;
+  readonly program: LuckProgram;
   readonly dataSource: string;
   readonly parameterFile: string | undefined;
 }
@@ -75,16 +76,16 @@ function showOutcome(
   const executed = statements.filter(({ status }) => status === 'executed').length;
   switch (kind) {
     case 'completed': {
+      const partial = statements.filter(({ truncated }) => truncated).length;
       const columns = statements.reduce((total, { warnings }) => total + warnings.length, 0);
-      return vscode.window.showInformationMessage(
-        columns === 0
-          ? vscode.l10n.t('LUCK ran {0}. Statements executed: {1}.', fileName, executed)
-          : vscode.l10n.t(
-              'LUCK ran {0}. Statements executed: {1}. Columns of numbers saved as text, listed in the results: {2}.',
-              fileName, executed, columns
-            ),
-        ...buttons
-      );
+      const message = [vscode.l10n.t('LUCK ran {0}. Statements executed: {1}.', fileName, executed)];
+      if (partial > 0) {
+        message.push(vscode.l10n.t('Partial results, because of the limit of rows: {0}.', partial));
+      }
+      if (columns > 0) {
+        message.push(vscode.l10n.t('Columns of numbers saved as text, listed in the results: {0}.', columns));
+      }
+      return vscode.window.showInformationMessage(message.join(' '), ...buttons);
     }
     case 'statement-failed': {
       const failed = statements.find(({ status }) => status === 'failed');
@@ -149,6 +150,7 @@ export class FileRunner implements vscode.Disposable {
   private active: CliProcess | undefined;
   private cancelled = false;
   private forcedEndTimer: NodeJS.Timeout | undefined;
+  private toldNoLimit = false;
 
   constructor(
     private readonly services: CommandServices,
@@ -202,8 +204,8 @@ export class FileRunner implements vscode.Disposable {
   }
 
   private async run(document: vscode.TextDocument): Promise<RunOutcome | undefined> {
-    const executable = await requireExecutable(this.services);
-    if (executable === undefined) {
+    const program = await requireExecutable(this.services);
+    if (program === undefined) {
       return undefined;
     }
     const stored = this.services.dataSource.get();
@@ -235,7 +237,7 @@ export class FileRunner implements vscode.Disposable {
           this.cancel();
         });
         try {
-          return await this.execute({ document, executable, dataSource, parameterFile }, token);
+          return await this.execute({ document, program, dataSource, parameterFile }, token);
         } finally {
           listener.dispose();
         }
@@ -273,7 +275,7 @@ export class FileRunner implements vscode.Disposable {
   }
 
   private async execute(
-    { document, executable, dataSource, parameterFile }: RunRequest,
+    { document, program, dataSource, parameterFile }: RunRequest,
     token: vscode.CancellationToken
   ): Promise<RunOutcome | undefined> {
     const { log, runner, results, diagnostics } = this.services;
@@ -291,7 +293,7 @@ export class FileRunner implements vscode.Disposable {
       files = await createRunFolder(this.storageFolder);
       const args = buildRunArguments({
         sqlFile, dataSource, summaryFile: files.summaryFile, parameterFile,
-        output: { folder: files.outputFolder, format: 'csv' }
+        output: { folder: files.outputFolder, format: 'csv', limit: this.limitFor(program) }
       });
       if (token.isCancellationRequested) {
         return undefined;
@@ -301,7 +303,7 @@ export class FileRunner implements vscode.Disposable {
       // Changed again after it was saved: the lines of the editor are not the ones that run.
       version = isUnsaved(document) ? undefined : document.version;
       // The folder of the run, and not the one of the project, whose files could affect the program.
-      this.active = runner.start({ executable, args, cwd: files.folder });
+      this.active = runner.start({ executable: program.executable, args, cwd: files.folder });
       exit = await this.active.finished;
     } catch {
       // The error is not logged: its text can hold the arguments.
@@ -322,6 +324,21 @@ export class FileRunner implements vscode.Disposable {
     // Not awaited: the message can stay open long after the run.
     void this.report({ outcome, exit, fileName: toDetail(path.basename(sqlFile)), dataSource, cancelled: this.cancelled }, hasResults);
     return outcome;
+  }
+
+  /** The limit of the user, when the program has the option; if not, the user is told once. */
+  private limitFor({ canLimit }: LuckProgram): number | undefined {
+    const limit = readMaxRows();
+    if (limit === undefined || canLimit) {
+      return limit;
+    }
+    if (!this.toldNoLimit) {
+      this.toldNoLimit = true;
+      void vscode.window.showWarningMessage(
+        vscode.l10n.t('This version of LUCK cannot limit the rows, so every row is saved. Update LUCK to use the limit.')
+      );
+    }
+    return undefined;
   }
 
   private async report(run: FinishedRun, hasResults: boolean): Promise<void> {

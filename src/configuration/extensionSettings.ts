@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
+import { highestLimit } from '../cli/cliArguments';
 import { fileKey } from '../cli/parameterFile';
-import { userNames, userText } from './userValue';
+import { userInteger, userNames, userText } from './userValue';
 
 /** Section of the settings of the extension. */
 export const settingsSection = 'luck';
@@ -21,6 +22,17 @@ export async function saveExecutablePath(executable: string): Promise<void> {
 /** Names of the environment variables that the user lets LUCK receive, for drivers that need them. */
 export function readExtraVariables(): string[] {
   return userNames(vscode.workspace.getConfiguration(settingsSection).inspect('environmentVariables'));
+}
+
+/** The limit of the window of LUCK, before its user changes it. */
+const defaultMaxRows = 10_000;
+
+/** The most rows that each statement saves, or undefined when the user removed the limit with 0. */
+export function readMaxRows(): number | undefined {
+  const rows = userInteger(vscode.workspace.getConfiguration(settingsSection).inspect('maxRows'), {
+    minimum: 0, maximum: highestLimit, fallback: defaultMaxRows
+  });
+  return rows === 0 ? undefined : rows;
 }
 
 /** The part of the storage of a workspace that the selection uses. */

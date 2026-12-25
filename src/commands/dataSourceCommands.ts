@@ -41,13 +41,13 @@ async function enterDataSource(current: string | undefined): Promise<string | un
 
 /** Asks for the data source of the workspace and returns its name. */
 export async function selectDataSource(services: CommandServices): Promise<string | undefined> {
-  const executable = await requireExecutable(services);
-  if (executable === undefined) {
+  const program = await requireExecutable(services);
+  if (program === undefined) {
     return undefined;
   }
   const sources = await vscode.window.withProgress(
     { location: vscode.ProgressLocation.Window, title: vscode.l10n.t('LUCK: reading the data sources') },
-    () => listDataSources(executable, services)
+    () => listDataSources(program.executable, services)
   );
   if (sources === undefined) {
     void vscode.window.showWarningMessage(vscode.l10n.t('The data sources could not be listed. Enter the name.'));

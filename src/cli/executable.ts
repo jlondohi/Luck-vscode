@@ -1,7 +1,7 @@
 import { realpath, stat } from 'node:fs/promises';
 import * as path from 'node:path';
 import { probeArguments } from './cliArguments';
-import { decodeConsole, hasRequiredOptions } from './cliOutput';
+import { decodeConsole, hasLimitOption, hasRequiredOptions } from './cliOutput';
 import type { CliRunner } from './cliRunner';
 
 /** Problems found without starting the program. */
@@ -9,6 +9,13 @@ export type LocationProblem = 'not-set' | 'not-absolute' | 'not-luck' | 'not-fou
 /** Problems found by starting it. */
 export type ProbeProblem = 'not-started' | 'not-supported';
 export type ExecutableProblem = LocationProblem | ProbeProblem;
+
+/** What the help of a program tells about it. */
+export interface ProgramProbe {
+  readonly problem: ProbeProblem | undefined;
+  /** Whether it can limit the rows that it saves. */
+  readonly canLimit: boolean;
+}
 
 const probeTimeoutMs = 60_000;
 
@@ -60,7 +67,7 @@ export async function checkLocation(
 }
 
 /** Starts the program with `--help` and checks that it has the options that the extension uses. */
-export async function probeExecutable(executable: string, runner: CliRunner): Promise<ProbeProblem | undefined> {
+export async function probeExecutable(executable: string, runner: CliRunner): Promise<ProgramProbe> {
   try {
     const exit = await runner.start({
       executable,
@@ -68,8 +75,10 @@ export async function probeExecutable(executable: string, runner: CliRunner): Pr
       cwd: path.dirname(executable),
       timeoutMs: probeTimeoutMs
     }).finished;
-    return exit.code === 0 && hasRequiredOptions(decodeConsole(exit.stdout)) ? undefined : 'not-supported';
+    const help = decodeConsole(exit.stdout);
+    const problem = exit.code === 0 && hasRequiredOptions(help) ? undefined : 'not-supported';
+    return { problem, canLimit: hasLimitOption(help) };
   } catch {
-    return 'not-started';
+    return { problem: 'not-started', canLimit: false };
   }
 }
