@@ -8,6 +8,21 @@ Run every command from the root of the repository.
 - Visual Studio Code 1.120 or later.
 - Linux only: the extension tests need a display, or `xvfb-run`.
 
+## New computer
+
+1. Clone the repository, check out the latest `release/` branch and run `npm ci`.
+2. Get VS Code 1.151.1 for the extension tests. `<platform>` is `win32-x64-archive` or `linux-x64`:
+   - `https://update.code.visualstudio.com/api/versions/1.151.1/<platform>/stable` gives its address and its `sha256hash`.
+     Compare the hash of the downloaded file with it.
+   - Extract it so that the program is `.vscode-test/vscode-win32-x64-archive-1.151.1/Code.exe` on Windows, or
+     `.vscode-test/vscode-linux-x64-1.151.1/code` on Linux.
+3. On Ubuntu, a display is needed, or `xvfb`, and the libraries of VS Code. The missing ones are listed by
+   `ldd <path of code> | grep "not found"`.
+4. Run `npm test`.
+
+No environment variable is needed. The command line of LUCK is needed only for `npm run test:real`.
+`docs/DEVELOPMENT_LOG.md` is private and is not in a clone: ask the developer for it.
+
 ## Commands
 
 | Command | What it does |
@@ -23,7 +38,7 @@ Run every command from the root of the repository.
 | `npm run test:real` | Optional: tests with the real command line of LUCK (compile first) |
 
 The extension tests use VS Code 1.151.1, already extracted in `.vscode-test/` or named by `LUCK_TEST_CODE`. They never
-download it. They run two suites, each with a temporary profile and Workspace Trust enabled, never the profile of the
+download it: see [New computer](#new-computer). They run two suites, each with a temporary profile and Workspace Trust enabled, never the profile of the
 developer:
 
 - **Trusted:** the tests of `test/extension/`, in an empty window.
@@ -42,6 +57,8 @@ VS Code keeps its own sandbox and receives only the environment variables listed
 Each suite checks the version and the trust of its window, and fails when they are not the expected ones.
 
 npm hooks such as `pretest` do not run, because `ignore-scripts` disables them: chain the steps explicitly.
+
+To check the lowest version of `engines.vscode`, extract it in the same way and set `LUCK_TEST_CODE_VERSION=1.120.0`.
 
 To debug, press `F5` (**Run Extension**).
 
@@ -62,6 +79,9 @@ The code is compiled with `tsc` and not bundled: the extension has no runtime de
 
 ## How a program starts
 
+- Opening a SQL file activates the extension, so that the status bar shows the data source before a run. It starts no
+  program. The event depends on the language `sql`: if another extension gives `.sql` files its own language, the status
+  bar appears after the first command.
 - `GuardedRunner` checks the trust of the workspace before every start, besides the check of each command.
 - The path of the program comes only from the settings of the user. Its name must be the one of the command line of LUCK
   and it cannot be inside the workspace; both are checked before it is started for the first time.
@@ -77,13 +97,21 @@ The code is compiled with `tsc` and not bundled: the extension has no runtime de
 - A parameter file (`.sqlp`) is used only after the user chooses it for that `.sql` file. A file with the same name is
   offered, never used by itself. Only its path is kept, in the private storage; the extension never reads its content.
 - Cancelling interrupts the program. On Windows it ends at once and writes no summary, so the result is unknown. On Linux
-  LUCK stops when the driver answers, and after ten seconds the user can force the end.
+  LUCK stops when the driver answers, and after ten seconds the user can force the end. Running the file again while it
+  does not stop shows that offer again.
 - The files that a summary names are opened only when they are CSV files inside the folder of their run, also after
   following links. The path is checked before the disk is touched.
 - LUCK saves some columns of numbers as text to keep their exact values. The final message counts them, and the list of
   results names each one with its reason.
 - The statement that failed is marked in the editor until the text changes, the document closes or the file runs again.
 - The log has the outcome, the exit code and the number of statements, never names, queries or messages.
+
+## Common problems
+
+| Message or symptom | Cause |
+|---|---|
+| `VS Code ... was not found; it is not downloaded` | Step 2 of [New computer](#new-computer) is missing |
+| Every test of the real suite that runs SQL ends with `not-connected` | The data source is not reachable, or its server is starting. Check it and repeat before looking for a defect |
 
 ## Versions
 
