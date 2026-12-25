@@ -29,18 +29,19 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 |---|---|
 | Date | 2026-12-25 |
 | From, to | luck-vscode, luck-core |
-| State | AWAITING_APPROVAL: received and feasible, not implemented |
+| State | CLOSED: validated with build `919dbed`, and available in `release/1.3.0_c` of LUCK at `8f867f1` |
 | Local priority | Medium |
-| Blocks | Nothing: today the extension ends the program and says that the result is unknown |
-| Pending approvals | The developer, in the session of LUCK |
+| Blocks | Nothing: with older versions the extension ends the program and says that the result is unknown |
+| Pending approvals | None |
 
 - **Description:** a public way to ask LUCK to stop on Windows, as SIGINT does on Linux.
 - **Acceptance criteria:** the cancel reaches the driver, code 130, a summary with the statement `stopped`; defined results
   for early, late and repeated requests; no change without the option.
-- **Proposal of LUCK, accepted here, not final:** `--stop-on-stdin`; the line `stop` cancels; the end of the input does nothing.
+- **Agreement, in contract 1.2.0:** `--stop-on-stdin`; the line `stop` cancels; the end of the input does nothing.
 - **Limit:** with `sleep`, the Impala driver confirms the cancel only when the query ends. The forced end is still needed.
-- **Result:** none yet.
-- **Next action:** wait for the approval and a build; then use the option when `--help` has it, and keep the forced end.
+- **Result:** the extension uses the option when `--help` has it, on Windows and Linux, and keeps the forced end. Real suite
+  passed on both.
+- **Next action:** none. Users get the option with version 1.3.0 of LUCK.
 
 ## Notices from luck-core
 
@@ -64,3 +65,4 @@ earlier shared folder was removed on purpose by the developer.
 | `b3ac08c`, local and not published | Windows | Real suite passed, 6 of 6 |
 | `b3ac08c`, local and not published | Ubuntu 26.04 (WSL) | Real suite passed, 6 of 6, with the cancellation confirmed by LUCK |
 | `22f4c4d`, local and not published | Windows and Ubuntu 26.04 (WSL) | Real suite passed, 7 of 7, with the limit of rows |
+| `919dbed`, local and not published | Windows and Ubuntu 26.04 (WSL) | Real suite passed, 7 of 7, with a confirmed cancellation on both |

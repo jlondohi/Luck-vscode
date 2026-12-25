@@ -45,3 +45,8 @@ export function hasRequiredOptions(helpText: string): boolean {
 export function hasLimitOption(helpText: string): boolean {
   return hasOption(helpText, '--limit');
 }
+
+/** Tells whether a program can be asked to stop through its standard input. */
+export function hasStopOption(helpText: string): boolean {
+  return hasOption(helpText, '--stop-on-stdin');
+}

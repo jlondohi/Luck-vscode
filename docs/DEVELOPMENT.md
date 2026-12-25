@@ -96,8 +96,9 @@ The code is compiled with `tsc` and not bundled: the extension has no runtime de
   runs are kept, and older ones are deleted when another run starts.
 - A parameter file (`.sqlp`) is used only after the user chooses it for that `.sql` file. A file with the same name is
   offered, never used by itself. Only its path is kept, in the private storage; the extension never reads its content.
-- Cancelling interrupts the program. On Windows it ends at once and writes no summary, so the result is unknown. On Linux
-  LUCK stops when the driver answers, and after ten seconds the user can force the end. Running the file again while it
+- Cancelling asks LUCK to stop, through its standard input when it has the option `--stop-on-stdin`. Older versions get
+  SIGINT: on Windows they end at once and write no summary, so the result is unknown. LUCK stops when the driver answers,
+  and after ten seconds the user can force the end. Running the file again while it
   does not stop shows that offer again.
 - The files that a summary names are opened only when they are CSV files inside the folder of their run, also after
   following links. The path is checked before the disk is touched.

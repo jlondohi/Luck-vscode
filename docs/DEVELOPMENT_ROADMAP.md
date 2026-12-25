@@ -26,11 +26,12 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-018 | Limit the saved rows (AUD-12), with a setting of 10,000 by default | An option in the contract with LUCK: request VSCODE-20261225-001, closed; users get it with version 1.3.0 of LUCK | VERIFIED (simulated and real command line, on Windows and Linux) |
 | VSC-019 | Automatic tests of the dialogs (AUD-13) | | VERIFIED (Windows and Linux) |
 | VSC-020 | Check the scripts with ESLint (AUD-17) | | VERIFIED |
-| VSC-021 | Confirm a cancellation on Windows: today the program is ended and its result is unknown | An option of LUCK: request VSCODE-20261225-002 | PENDING |
+| VSC-021 | Confirm a cancellation on Windows: today the program is ended and its result is unknown | An option of LUCK: request VSCODE-20261225-002 | VERIFIED (simulated and real command line, on Windows and Linux) |
+| VSC-022 | Check whether the run button uses the file of its editor when another editor or a panel has the focus | | PENDING |
 
 ## Order of the open tasks
 
-1. Medium: VSC-021, VSC-008, and VSC-016 on an empty computer.
+1. Medium: VSC-022, VSC-008, and VSC-016 on an empty computer.
 2. Low: VSC-009.
 
 ## Completion criteria
@@ -54,3 +55,4 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 - **VSC-019:** each dialog has a test of acceptance and one of rejection.
 - **VSC-020:** `npm run lint` checks `scripts/`.
 - **VSC-021:** on Windows, a cancelled run ends as cancelled, with its executed statements, using the real command line.
+- **VSC-022:** the button always runs the file of the editor where it is, with a test.

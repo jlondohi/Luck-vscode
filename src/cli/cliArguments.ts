@@ -22,6 +22,8 @@ export interface RunOptions {
   readonly summaryFile: string;
   readonly parameterFile?: string | undefined;
   readonly output?: OutputOptions | undefined;
+  /** The program reads a stop request from its standard input. */
+  readonly stopOnInput?: boolean;
 }
 
 export const probeArguments: readonly string[] = ['--help'];
@@ -37,7 +39,7 @@ export function isValidDataSource(name: string): boolean {
 
 /** Builds the arguments of a run. Throws when a value does not meet the contract. */
 export function buildRunArguments(options: RunOptions): string[] {
-  const { sqlFile, dataSource, summaryFile, parameterFile, output } = options;
+  const { sqlFile, dataSource, summaryFile, parameterFile, output, stopOnInput } = options;
   if (!isValidDataSource(dataSource)) {
     throw new RangeError('Invalid data source name');
   }
@@ -62,6 +64,9 @@ export function buildRunArguments(options: RunOptions): string[] {
       }
       args.push('--limit', output.limit.toString());
     }
+  }
+  if (stopOnInput === true) {
+    args.push('--stop-on-stdin');
   }
   return args;
 }

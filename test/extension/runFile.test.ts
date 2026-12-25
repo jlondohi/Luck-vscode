@@ -125,7 +125,7 @@ describe('run of the active file', () => {
   });
 
   it('runs without a limit on an older program, and says it once', async () => {
-    luck.help = luck.help.replace('--limit ', '');
+    luck.help = luck.help.replace('--limit --stop-on-stdin ', '');
     await openFile();
     const warnings = answerWith(undefined);
     const runner = createRunner();
@@ -133,7 +133,8 @@ describe('run of the active file', () => {
       assert.equal((await runner.runActiveFile())?.kind, 'completed');
       assert.equal((await runner.runActiveFile())?.kind, 'completed');
     });
-    assert.ok(luck.runs.every(({ args }) => !args.includes('--limit')));
+    assert.ok(luck.runs.every(({ args }) => !args.includes('--limit') && !args.includes('--stop-on-stdin')));
+    assert.ok(luck.runs.every(({ stopOnInput }) => stopOnInput !== true));
     assert.equal(warnings.calls.length, 1);
     assert.match(String(warnings.calls[0]?.[0]), /cannot limit the rows/);
   });
@@ -166,6 +167,30 @@ describe('run of the active file', () => {
     });
     assert.equal(messages.calls.length, 1);
     assert.match(String(messages.calls[0]?.[0]), /\[a\] \(b\)\.sql/);
+  });
+
+  it('tells a confirmed cancellation, with what was executed', async () => {
+    let finish = (): void => undefined;
+    luck.onRun = (args, end) => {
+      finish = () => {
+        const statements = [statement(), statement({ number: 2, status: 'stopped' }), statement({ number: 3, status: 'not-run' })];
+        writeFileSync(valueOf(args, '--summary'), summaryText(130, statements));
+        end(130);
+      };
+    };
+    luck.ignoresInterrupt = true;
+    await openFile();
+    const runner = createRunner();
+    const warnings = answerWith(undefined);
+    await withWindow({ showWarningMessage: warnings.dialog }, async () => {
+      const running = runner.runActiveFile();
+      await waitForRun();
+      runner.cancel();
+      finish();
+      assert.equal((await running)?.kind, 'cancelled');
+    });
+    assert.ok(luck.runs[0]?.stopOnInput === true && luck.runs[0].args.includes('--stop-on-stdin'));
+    assert.match(String(warnings.calls[0]?.[0]), /was cancelled.*: 1\. .*may have changed data/);
   });
 
   it('ends the program when the extension stops', async () => {

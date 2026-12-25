@@ -59,6 +59,26 @@ describe('ProcessRunner', () => {
     }
   });
 
+  it('asks a program to stop through its standard input, on every system', async () => {
+    const script =
+      'process.stdin.on("data", (text) => { process.stdout.write(text); process.exitCode = 130; process.stdin.destroy(); })';
+    const child = runner.start({ executable: process.execPath, args: ['-e', script], cwd, stopOnInput: true });
+    child.interrupt();
+    const exit = await child.finished;
+    assert.equal(exit.code, 130);
+    assert.equal(Buffer.from(exit.stdout).toString(), 'stop\n');
+    // Too late: it changes nothing.
+    child.interrupt();
+  });
+
+  it('waits for a program that never reads its input', async () => {
+    const child = runner.start({
+      executable: process.execPath, args: ['-e', 'setTimeout(() => {}, 300)'], cwd, stopOnInput: true
+    });
+    child.interrupt();
+    assert.equal((await child.finished).code, 0);
+  });
+
   it('ends at once a program that ignores the interruption', async () => {
     const child = node('process.on("SIGINT", () => {}); setInterval(() => {}, 1000)');
     setTimeout(() => {

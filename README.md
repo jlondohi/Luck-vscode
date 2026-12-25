@@ -27,7 +27,9 @@ Each statement saves at most 10,000 rows. Change it with the setting `luck.maxRo
 and the list of results say when a result is partial. This limit is not the one of the LUCK window, does not make the
 query lighter for the database, and needs a version of LUCK with the option `--limit`: older ones save every row.
 
-On Windows, cancelling ends LUCK at once and the result is unknown: check the database.
+A cancelled run tells which statements were executed. The database can take a while to stop: after ten seconds the end can
+be forced, and then the result is unknown. On Windows, versions of LUCK without the option `--stop-on-stdin` end at once,
+also with an unknown result: check the database.
 
 ## Privacy
 
