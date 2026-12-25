@@ -9,7 +9,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const codeVersion = '1.151.1';
+// Another version can be named to check the lowest one of `engines.vscode`.
+const codeVersion = process.env.LUCK_TEST_CODE_VERSION ?? '1.151.1';
 const suiteTimeoutMs = 180_000;
 const root = fileURLToPath(new URL('..', import.meta.url));
 const packageFile = path.join(root, 'luck-vscode.vsix');
