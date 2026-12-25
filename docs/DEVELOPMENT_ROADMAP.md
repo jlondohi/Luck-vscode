@@ -14,10 +14,23 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-006 | Integration tests, simulated and with the real command line | VSC-005 | IN PROGRESS (simulated: pass on Windows and Linux; real command line: pass on Windows, not run on Linux) |
 | VSC-007 | Local VSIX package | VSC-006 (done before its tests on Linux with the real command line) | VERIFIED (Windows and Linux) |
 | VSC-008 | Decide the license, the publisher and the icon before any publication | | PENDING |
-| VSC-009 | Moderate advisories of `minimatch`, used by development tools only | New versions of `mocha` and `@vscode/vsce` | PENDING |
+| VSC-009 | Moderate advisories of `minimatch`, used by development tools only | New versions of `mocha` and `@vscode/vsce` (none on 2026-12-25) | PENDING |
 | VSC-010 | The launcher of the extension tests disables Workspace Trust and downloads the latest VS Code | | VERIFIED (both suites pass on Windows and Linux) |
 | VSC-011 | Choose the parameter file (`.sqlp`) of a run: a file with parameters is refused without it | VSC-004 | VERIFIED (simulated command line, on Windows and Linux) |
 | VSC-012 | Show the column warnings of the summary: columns of numbers saved as text | VSC-005 | VERIFIED (simulated command line, on Windows and Linux) |
+| VSC-013 | Correct the defects of the [audit of 2026-12-25](audits/2026-12-25_consolidated_audit.md): AUD-02 to AUD-07 | VSC-005 | VERIFIED (simulated on Windows and Linux, real command line on Windows) |
+| VSC-014 | Show the data source before the first run after a restart (AUD-01) | Decision of 2026-12-25: activate when a `.sql` file opens | VERIFIED (Windows and Linux) |
+| VSC-015 | Run the tests on the lowest version of VS Code (AUD-10) | | VERIFIED (Windows and Linux) |
+| VSC-016 | Guides for users and for a new computer (AUD-08, AUD-09) | | IMPLEMENTED (not followed on an empty computer) |
+| VSC-017 | Remove the unused `@vscode/test-electron` (AUD-11) | | VERIFIED (Windows and Linux) |
+| VSC-018 | Limit the saved rows (AUD-12) | An option in the contract with LUCK | PENDING |
+| VSC-019 | Automatic tests of the dialogs (AUD-13) | | VERIFIED (Windows and Linux) |
+| VSC-020 | Check the scripts with ESLint (AUD-17) | | VERIFIED |
+
+## Order of the open tasks
+
+1. Medium: VSC-006 on Linux, VSC-018, VSC-008, and VSC-016 on an empty computer.
+2. Low: VSC-009.
 
 ## Completion criteria
 
@@ -31,3 +44,11 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 - **VSC-010:** a fixed version is used, and the trusted and restricted suites both pass with the trust enabled.
 - **VSC-011:** the user chooses the file explicitly, and its content is never logged.
 - **VSC-012:** a run with warnings names the affected columns, without relying only on color or an icon.
+- **VSC-013:** each corrected defect has a test, except AUD-06, and every suite passes.
+- **VSC-014:** opening a `.sql` file shows the data source, and no process starts.
+- **VSC-015:** the trusted and restricted suites pass on the lowest version of `engines.vscode`, on Windows and Linux.
+- **VSC-016:** the steps are followed on a computer without the tools.
+- **VSC-017:** `npm ci` and every suite pass without it.
+- **VSC-018:** a run over the limit says that rows are missing.
+- **VSC-019:** each dialog has a test of acceptance and one of rejection.
+- **VSC-020:** `npm run lint` checks `scripts/`.
