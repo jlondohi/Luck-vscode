@@ -27,15 +27,14 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-019 | Automatic tests of the dialogs (AUD-13) | | VERIFIED (Windows and Linux) |
 | VSC-020 | Check the scripts with ESLint (AUD-17) | | VERIFIED |
 | VSC-021 | Confirm a cancellation on Windows: today the program is ended and its result is unknown | An option of LUCK: request VSCODE-20261225-002 | VERIFIED (simulated and real command line, on Windows and Linux) |
-| VSC-022 | The run command uses the active editor, which is the log while the log has the focus: it must use the file of its button | | PENDING |
+| VSC-022 | The run command uses the active editor, which is the log while the log has the focus: it must use the file of its button | | VERIFIED (simulated command line, on Windows and Linux) |
 | VSC-023 | Show the results as a table inside the window | Webview approved on 2026-12-25; request VSCODE-20261225-004 | IMPLEMENTED (checked by hand by the developer on Windows; not with a screen reader) |
 | VSC-024 | Show the parameters of the active file, asking LUCK for them, and edit their values | Design approved on 2026-12-25; request VSCODE-20261225-003 | VERIFIED (Windows and Linux; checked by hand by the developer on Windows) |
 
 ## Order of the open tasks
 
-1. High: VSC-022, before the first release.
-2. Medium: VSC-023 with a screen reader, VSC-008, and VSC-016 on an empty computer.
-3. Low: VSC-009.
+1. Medium: VSC-023 with a screen reader, VSC-008, and VSC-016 on an empty computer.
+2. Low: VSC-009.
 
 ## Completion criteria
 

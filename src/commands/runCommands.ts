@@ -164,12 +164,15 @@ export class FileRunner implements vscode.Disposable {
     private readonly confirmSave: SaveQuestion = askToSave
   ) {}
 
-  /** Returns how the run ended, or undefined when it did not start. */
-  async runActiveFile(): Promise<RunOutcome | undefined> {
+  /**
+   * Runs the file that the button of an editor gives, or the active one. Returns how the run ended,
+   * or undefined when it did not start.
+   */
+  async runActiveFile(target?: unknown): Promise<RunOutcome | undefined> {
     if (!ensureTrusted()) {
       return undefined;
     }
-    const document = requireSqlDocument();
+    const document = requireSqlDocument(target);
     if (document === undefined) {
       return undefined;
     }

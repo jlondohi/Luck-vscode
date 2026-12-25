@@ -90,8 +90,8 @@ The code is compiled with `tsc` and not bundled: the extension has no runtime de
 
 ## How a file runs
 
-- `FileRunner` runs the active `.sql` file, only when the user asks and one at a time in each window. LUCK reads the file
-  on the disk, so changes must be saved first.
+- `FileRunner` runs the `.sql` file of the button, or the active one from the palette or the keyboard, only when the user
+  asks and one at a time in each window. LUCK reads the file on the disk, so changes must be saved first.
 - Each run has a new folder in the private storage of the extension, with its summary and its rows in CSV. The last ten
   runs are kept, and older ones are deleted when another run starts.
 - A parameter file (`.sqlp`) is used only after the user chooses it for that `.sql` file. A file with the same name is
