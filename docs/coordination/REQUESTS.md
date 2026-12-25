@@ -79,6 +79,21 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
   numbered; numbers kept as text and columns without values are not numeric.
 - **Next action:** none. Users get it with version 1.3.0 of LUCK.
 
+## CORE-20261225-001: name the extension "Luck - SQL Runner"
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-25 |
+| From, to | luck-core, luck-vscode |
+| State | READY: applied, not published |
+| Local priority | High: before the first publication |
+| Blocks | Nothing |
+| Pending approvals | None: the developer confirmed the name and the identifier `JulianDLondono.luck-vscode` |
+
+- **Description:** the application is now "Luck - SQL Client", and the extension would be "Luck - SQL Runner".
+- **Acceptance criteria:** no "SQL Studio" in what the user sees, and the tests pass.
+- **Result:** applied, with `preview` as a field and the need of LUCK in the description.
+
 ## Notices from luck-core
 
 | Date | Notice | Effect on the extension |

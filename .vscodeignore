@@ -3,5 +3,7 @@
 !package.nls.json
 !package.nls.*.json
 !README.md
+!LICENSE
+!images/icon.png
 !out/src/**/*.js
 !l10n/*.json

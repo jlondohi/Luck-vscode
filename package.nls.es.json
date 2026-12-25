@@ -1,6 +1,6 @@
 {
-  "extension.displayName": "LUCK para VS Code (vista previa)",
-  "extension.description": "Ejecuta archivos SQL con la línea de comandos de LUCK.",
+  "extension.displayName": "Luck - SQL Runner",
+  "extension.description": "Ejecuta archivos SQL en fuentes de datos ODBC y muestra los resultados en una tabla. Necesita la aplicación de escritorio LUCK.",
   "capabilities.untrustedWorkspaces.description": "Los programas solo se ejecutan en áreas de trabajo de confianza.",
   "capabilities.virtualWorkspaces.description": "LUCK necesita archivos guardados en el disco.",
   "command.runFile.title": "Ejecutar archivo SQL",

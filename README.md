@@ -1,4 +1,4 @@
-# LUCK for Visual Studio Code
+# Luck - SQL Runner
 
 Runs SQL files from Visual Studio Code through the public command line of
 [LUCK](https://github.com/jlondohi/Luck), a database client for ODBC data sources.
@@ -51,6 +51,10 @@ See the [development guide](docs/DEVELOPMENT.md) and the [roadmap](docs/DEVELOPM
 
 ## License and name
 
-The license of this repository has not been decided yet: until then, no license is granted.
-The name **LUCK** and its logo are claimed as trademarks of their author; see the
-[trademark policy](https://github.com/jlondohi/Luck/blob/main/TRADEMARK.md) of LUCK.
+Copyright © 2026 Julian D. Londoño H.
+
+The code is free software under the [GNU General Public License, version 3](LICENSE), as LUCK itself. It comes without
+any warranty.
+
+The name **LUCK** and its logo, [`images/icon.png`](images/icon.png), are not covered by that license. They are claimed as
+trademarks of their author; see the [trademark policy](https://github.com/jlondohi/Luck/blob/main/TRADEMARK.md) of LUCK.

@@ -35,7 +35,7 @@ describe('activation', () => {
 
   // It must be the first test: an extension cannot be deactivated.
   it('starts when a SQL file opens, without starting any program', async () => {
-    const extension = vscode.extensions.getExtension('local-development.luck-vscode');
+    const extension = vscode.extensions.getExtension('JulianDLondono.luck-vscode');
     assert.ok(extension);
     assert.equal(extension.isActive, false);
     // A program that would be found and checked if something asked for it.
@@ -68,7 +68,7 @@ describe('activation', () => {
   });
 
   it('registers what the manifest declares', async () => {
-    const extension = vscode.extensions.getExtension('local-development.luck-vscode');
+    const extension = vscode.extensions.getExtension('JulianDLondono.luck-vscode');
     assert.ok(extension);
     // Active since the first test. No command is used here: the panel of the log would take the focus.
     assert.equal(extension.isActive, true);

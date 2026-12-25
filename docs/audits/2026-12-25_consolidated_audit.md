@@ -144,7 +144,8 @@ Effort: S (under an hour), M (up to a day), L (more). Priority: P1 high, P2 medi
 
 - **Evidence:** version 0.0.1, publisher `local-development`, `UNLICENSED`, no icon and no continuous integration.
 - **Impact:** it can only be installed from a local file.
-- **Solution:** decide license, publisher and icon; then consider running the simulated suites on each push.
+- **Solution:** the license (GPL v3), the publisher (`JulianDLondono`) and the icon are decided. Register the publisher, choose
+  the version and consider running the simulated suites on each push.
 - **Accepted when:** the decisions are recorded in the roadmap.
 
 ### AUD-17: scripts are not checked by ESLint
