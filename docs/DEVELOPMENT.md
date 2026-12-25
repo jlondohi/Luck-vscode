@@ -101,6 +101,8 @@ The code is compiled with `tsc` and not bundled: the extension has no runtime de
   does not stop shows that offer again.
 - The files that a summary names are opened only when they are CSV files inside the folder of their run, also after
   following links. The path is checked before the disk is touched.
+- `luck.maxRows` limits the rows that each statement saves, with the option `--limit` of LUCK. The check of the program
+  tells whether it has the option; without it, the file runs without a limit and the user is told once.
 - LUCK saves some columns of numbers as text to keep their exact values. The final message counts them, and the list of
   results names each one with its reason.
 - The statement that failed is marked in the editor until the text changes, the document closes or the file runs again.
@@ -111,6 +113,7 @@ The code is compiled with `tsc` and not bundled: the extension has no runtime de
 | Message or symptom | Cause |
 |---|---|
 | `VS Code ... was not found; it is not downloaded` | Step 2 of [New computer](#new-computer) is missing |
+| On Linux, the Cloudera driver for Impala gives an error cut after `[H000] [`, or does not find `libiodbcinst.so` | Its `cloudera.impalaodbc.ini` is written for iODBC. With unixODBC, use `DriverManagerEncoding=UTF-16` and `ODBCInstLib=libodbcinst.so.2` |
 | Every test of the real suite that runs SQL ends with `not-connected` | The data source is not reachable, or its server is starting. Check it and repeat before looking for a defect |
 
 ## Versions

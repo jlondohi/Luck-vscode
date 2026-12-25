@@ -11,7 +11,7 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-003 | Selection of the executable and the data source | VSC-002 | VERIFIED (unit tests pass on Windows and Linux, and so do the trusted and restricted suites) |
 | VSC-004 | Run the active SQL file | VSC-002, VSC-003 | VERIFIED (simulated command line, on Windows and Linux) |
 | VSC-005 | Results and diagnostics | VSC-004 | VERIFIED (simulated command line, on Windows and Linux) |
-| VSC-006 | Integration tests, simulated and with the real command line | VSC-005 | IN PROGRESS (simulated: pass on Windows and Linux; real command line: pass on Windows, not run on Linux) |
+| VSC-006 | Integration tests, simulated and with the real command line | VSC-005 | VERIFIED (simulated and real command line, on Windows and Linux; on Linux with a local build of LUCK and the driver in a temporary folder) |
 | VSC-007 | Local VSIX package | VSC-006 (done before its tests on Linux with the real command line) | VERIFIED (Windows and Linux) |
 | VSC-008 | Decide the license, the publisher and the icon before any publication | | PENDING |
 | VSC-009 | Moderate advisories of `minimatch`, used by development tools only | New versions of `mocha` and `@vscode/vsce` (none on 2026-12-25) | PENDING |
@@ -23,13 +23,14 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-015 | Run the tests on the lowest version of VS Code (AUD-10) | | VERIFIED (Windows and Linux) |
 | VSC-016 | Guides for users and for a new computer (AUD-08, AUD-09) | | IMPLEMENTED (not followed on an empty computer) |
 | VSC-017 | Remove the unused `@vscode/test-electron` (AUD-11) | | VERIFIED (Windows and Linux) |
-| VSC-018 | Limit the saved rows (AUD-12) | An option in the contract with LUCK | PENDING |
+| VSC-018 | Limit the saved rows (AUD-12), with a setting of 10,000 by default | An option in the contract with LUCK: request VSCODE-20261225-001, closed; users get it with version 1.3.0 of LUCK | VERIFIED (simulated and real command line, on Windows and Linux) |
 | VSC-019 | Automatic tests of the dialogs (AUD-13) | | VERIFIED (Windows and Linux) |
 | VSC-020 | Check the scripts with ESLint (AUD-17) | | VERIFIED |
+| VSC-021 | Confirm a cancellation on Windows: today the program is ended and its result is unknown | An option of LUCK: request VSCODE-20261225-002 | PENDING |
 
 ## Order of the open tasks
 
-1. Medium: VSC-006 on Linux, VSC-018, VSC-008, and VSC-016 on an empty computer.
+1. Medium: VSC-021, VSC-008, and VSC-016 on an empty computer.
 2. Low: VSC-009.
 
 ## Completion criteria
@@ -52,3 +53,4 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 - **VSC-018:** a run over the limit says that rows are missing.
 - **VSC-019:** each dialog has a test of acceptance and one of rejection.
 - **VSC-020:** `npm run lint` checks `scripts/`.
+- **VSC-021:** on Windows, a cancelled run ends as cancelled, with its executed statements, using the real command line.
