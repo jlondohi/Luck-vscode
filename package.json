@@ -49,6 +49,12 @@
         "icon": "$(play)"
       },
       {
+        "command": "luck.runStatement",
+        "title": "%command.runStatement.title%",
+        "category": "LUCK",
+        "icon": "$(play-circle)"
+      },
+      {
         "command": "luck.selectParameterFile",
         "title": "%command.selectParameterFile.title%",
         "category": "LUCK",
@@ -154,6 +160,17 @@
         {
           "command": "luck.runFile",
           "when": "isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
+        },
+        {
+          "command": "luck.runStatement",
+          "when": "isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "luck.runStatement",
+          "when": "isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i",
+          "group": "navigation@9"
         }
       ]
     },
@@ -161,6 +178,11 @@
       {
         "command": "luck.runFile",
         "key": "f10",
+        "when": "editorTextFocus && !inDebugMode && isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
+      },
+      {
+        "command": "luck.runStatement",
+        "key": "f9",
         "when": "editorTextFocus && !inDebugMode && isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
       }
     ],

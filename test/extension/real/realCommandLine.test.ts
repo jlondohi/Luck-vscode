@@ -143,7 +143,7 @@ describe('real command line of LUCK', () => {
     const uri = await openFile('valores.sql', "select {texto:str} as texto, {n:num=5} as n; -- {no}\n");
     const storage = path.join(folder, 'storage');
     const list = async () =>
-      (await readParameters(program, services, uri.fsPath, storage, () => undefined))?.map((item) => [item.key, item.value, item.missing]);
+      (await readParameters(program, services, uri.fsPath, storage))?.map((item) => [item.key, item.value, item.missing]);
     assert.deepEqual(await list(), [['{texto:str}', null, true], ['{n:num=5}', '5', false]]);
     const text = "O'Brien; niño 😀";
     services.edits.set(uri.fsPath, '{texto:str}', text);
@@ -154,6 +154,35 @@ describe('real command line of LUCK', () => {
     const [saved] = await services.results.files();
     assert.ok(saved?.statement.separator);
     assert.deepEqual((await readCsv(saved.file, saved.statement.separator)).rows, [[text, '5']]);
+  });
+
+  it('runs only the statement of the cursor, and asks before a risky one', async function () {
+    if ((await requireExecutable(services))?.canChooseStatements !== true) {
+      this.skip();
+    }
+    // The last one would fail if it ran: the table does not exist, and the answer is always no.
+    const sql = "select {missing} as a;\r\nselect '😀;' as b; select 3 as c;\r\ndelete from luck_no_such_table;\r\n";
+    const uri = await openFile('sentencias.sql', sql);
+    const editor = vscode.window.activeTextEditor;
+    assert.ok(editor);
+    editor.selection = new vscode.Selection(1, 24, 1, 24);
+    const outcome = await fileRunner.runStatement();
+    assert.equal(outcome?.kind, 'completed');
+    assert.deepEqual(outcome.statements.map(({ number, line }) => [number, line]), [[3, 2]]);
+    const [saved] = await services.results.files();
+    assert.deepEqual(saved && (await readCsv(saved.file, saved.statement.separator)).rows, [['3']]);
+
+    const starts = runner.starts;
+    for (const run of [() => fileRunner.runActiveFile(uri), () => fileRunner.runStatement(uri)]) {
+      editor.selection = new vscode.Selection(2, 0, 2, 0);
+      const warnings = answerWith(undefined);
+      await withWindow({ showWarningMessage: warnings.dialog }, async () => {
+        assert.equal(await run(), undefined);
+      });
+      assert.match((warnings.calls[0]?.[1] as vscode.MessageOptions).detail ?? '', /^Line 3: UPDATE or DELETE without WHERE/);
+    }
+    // Only the two lists of statements.
+    assert.equal(runner.starts, starts + 2);
   });
 
   it('tells a data source that does not exist', async () => {

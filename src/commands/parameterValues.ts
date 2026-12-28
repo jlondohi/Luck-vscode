@@ -1,6 +1,6 @@
 import { rm, writeFile } from 'node:fs/promises';
 import * as path from 'node:path';
-import { buildParameterArguments } from '../cli/cliArguments';
+import { buildParameterArguments, type StatementChoice } from '../cli/cliArguments';
 import { decodeConsole } from '../cli/cliOutput';
 import type { CliProcess } from '../cli/cliRunner';
 import { createRunFolder } from '../cli/runFolder';
@@ -10,8 +10,12 @@ import type { CommandServices } from './services';
 
 const listTimeoutMs = 30_000;
 
-/** Receives the program that was started, so that the caller can end it. */
-type StartListener = (process: CliProcess) => void;
+export interface ParameterQuery {
+  /** Only the parameters of these statements. */
+  readonly choice?: StatementChoice | undefined;
+  /** Receives each program that is started, so that the caller can end it. */
+  readonly onStart?: (process: CliProcess) => void;
+}
 
 /**
  * Writes the values as a JSON object, which LUCK accepts as a parameter file. The characters that
@@ -23,15 +27,16 @@ export function toParameterText(values: ReadonlyMap<string, string>): string {
 }
 
 async function listParameters(
-  program: LuckProgram, services: CommandServices, sqlFile: string, parameterFile: string | undefined, onStart: StartListener
+  program: LuckProgram, services: CommandServices, sqlFile: string, parameterFile: string | undefined,
+  { choice, onStart }: ParameterQuery
 ): Promise<SqlParameter[] | undefined> {
   const process = services.runner.start({
     executable: program.executable,
-    args: buildParameterArguments(sqlFile, parameterFile),
+    args: buildParameterArguments(sqlFile, parameterFile, choice),
     cwd: path.dirname(program.executable),
     timeoutMs: listTimeoutMs
   });
-  onStart(process);
+  onStart?.(process);
   const exit = await process.finished;
   // Neither the output nor the errors go to the log: they have the values.
   return exit.code === 0 ? parseParameterList(decodeConsole(exit.stdout)) : undefined;
@@ -51,9 +56,9 @@ function mergeValues(parameters: readonly SqlParameter[], edits: ReadonlyMap<str
 
 /** The values that a run would use, or undefined when LUCK cannot tell them. */
 export async function readValues(
-  program: LuckProgram, services: CommandServices, sqlFile: string, onStart: StartListener = () => undefined
+  program: LuckProgram, services: CommandServices, sqlFile: string, query: ParameterQuery = {}
 ): Promise<Map<string, string> | undefined> {
-  const parameters = await listParameters(program, services, sqlFile, services.parameters.get(sqlFile), onStart);
+  const parameters = await listParameters(program, services, sqlFile, services.parameters.get(sqlFile), query);
   return parameters === undefined ? undefined : mergeValues(parameters, services.edits.get(sqlFile));
 }
 
@@ -65,12 +70,12 @@ export async function writeValues(file: string, values: ReadonlyMap<string, stri
 /** Asks LUCK for the parameters of a file with their current values; it also checks their types. */
 export async function readParameters(
   program: LuckProgram, services: CommandServices, sqlFile: string, storageFolder: string,
-  onStart: StartListener = () => undefined
+  query: ParameterQuery = {}
 ): Promise<SqlParameter[] | undefined> {
   if (services.edits.get(sqlFile).size === 0) {
-    return listParameters(program, services, sqlFile, services.parameters.get(sqlFile), onStart);
+    return listParameters(program, services, sqlFile, services.parameters.get(sqlFile), query);
   }
-  const values = await readValues(program, services, sqlFile, onStart);
+  const values = await readValues(program, services, sqlFile, query);
   if (values === undefined) {
     return undefined;
   }
@@ -78,7 +83,7 @@ export async function readParameters(
   try {
     const file = path.join(folder, 'values.sqlp');
     await writeValues(file, values);
-    return await listParameters(program, services, sqlFile, file, onStart);
+    return await listParameters(program, services, sqlFile, file, query);
   } finally {
     await rm(folder, { recursive: true, force: true });
   }

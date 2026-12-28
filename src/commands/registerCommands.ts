@@ -14,6 +14,7 @@ export function registerCommands(context: vscode.ExtensionContext, services: Com
     fileRunner,
     new ParametersView(services, storageFolder),
     vscode.commands.registerCommand('luck.runFile', (target: unknown) => fileRunner.runActiveFile(target)),
+    vscode.commands.registerCommand('luck.runStatement', (target: unknown) => fileRunner.runStatement(target)),
     vscode.commands.registerCommand('luck.openResults', () => services.results.open()),
     vscode.commands.registerCommand('luck.showLog', () => {
       services.log.show();

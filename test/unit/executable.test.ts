@@ -62,15 +62,15 @@ describe('probeExecutable', () => {
   it('asks only for the help', async () => {
     const runner = new FakeRunner({ stdout: help });
     assert.deepEqual(await probeExecutable(executable, runner), {
-      problem: undefined, features: { canLimit: false, canStop: false, canListParameters: false }
+      problem: undefined, features: { canLimit: false, canStop: false, canListParameters: false, canChooseStatements: false }
     });
     assert.deepEqual(runner.invocations.map(({ args }) => args), [['--help']]);
   });
 
   it('finds out which optional features the program has', async () => {
-    const newer = new FakeRunner({ stdout: `${help} --limit N --stop-on-stdin --list-params FILE` });
+    const newer = new FakeRunner({ stdout: `${help} --limit N --stop-on-stdin --list-params FILE --list-statements FILE --statements N --expect-sha256 HASH` });
     assert.deepEqual(await probeExecutable(executable, newer), {
-      problem: undefined, features: { canLimit: true, canStop: true, canListParameters: true }
+      problem: undefined, features: { canLimit: true, canStop: true, canListParameters: true, canChooseStatements: true }
     });
   });
 

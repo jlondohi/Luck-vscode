@@ -33,8 +33,8 @@ You need the command line of LUCK (`Luck-cli.exe` on Windows, `Luck` on Linux), 
    written values are used in the runs of this window, and are saved in a file only with **LUCK: Save Parameters As**.
    Older versions of LUCK cannot list the parameters.
 4. Press `F10` in the editor, use its run button, or run **LUCK: Run SQL File**. The whole file runs, and what was
-   executed is not undone. The key is the one that runs everything in LUCK, and it can be changed in the keyboard
-   shortcuts of VS Code.
+   executed is not undone. `F9` runs only the statement where the cursor is. The keys are the ones of LUCK, and they can be
+   changed in the keyboard shortcuts of VS Code.
 5. The rows appear in the **LUCK** panel, in a table for each statement, with up to 10,000 rows. **LUCK: Open Results of
    the Last Run** opens the whole files, saved in CSV.
 
@@ -43,7 +43,14 @@ and the list of results say when a result is partial. This limit is not the one 
 query lighter for the database, and needs a version of LUCK with the option `--limit`: older ones save every row.
 
 A cancelled run tells which statements were executed. The database can take a while to stop: after ten seconds the end can
-be forced, and then the result is unknown. On Windows, versions of LUCK without the option `--stop-on-stdin` end at once,
+be forced, and then the result is unknown.
+
+Before a run, the extension asks what the window of LUCK would ask: about possible mistakes, such as a `DELETE` without
+`WHERE`, and about changes in a data source where your organization wants a confirmation. By default nothing runs. It is a
+help and not a control: it does not replace the permissions of the database. Older versions of LUCK cannot review a file
+or run one statement.
+
+On Windows, versions of LUCK without the option `--stop-on-stdin` end at once,
 also with an unknown result: check the database.
 
 ## Privacy

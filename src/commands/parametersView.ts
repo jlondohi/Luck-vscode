@@ -155,9 +155,11 @@ export class ParametersView implements vscode.TreeDataProvider<SqlParameter>, vs
     let items: SqlParameter[] | undefined;
     let started: CliProcess | undefined;
     try {
-      items = await readParameters(program, this.services, sqlFile, this.storageFolder, (process) => {
-        started = process;
-        this.process = process;
+      items = await readParameters(program, this.services, sqlFile, this.storageFolder, {
+        onStart: (process) => {
+          started = process;
+          this.process = process;
+        }
       });
     } catch {
       // Without the error, whose text can have the paths.

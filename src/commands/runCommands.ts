@@ -1,7 +1,7 @@
 import { rm } from 'node:fs/promises';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
-import { buildRunArguments, isValidDataSource } from '../cli/cliArguments';
+import { buildRunArguments, isValidDataSource, type StatementChoice } from '../cli/cliArguments';
 import { decodeConsole } from '../cli/cliOutput';
 import type { CliExit, CliProcess } from '../cli/cliRunner';
 import { fileKey, isParameterFile } from '../cli/parameterFile';
@@ -10,12 +10,14 @@ import { readMaxRows } from '../configuration/extensionSettings';
 import type { SqlParameter } from '../summary/parameterList';
 import { interpretRun, type RunOutcome } from '../summary/runOutcome';
 import { readSummary, type StatementResult } from '../summary/runSummary';
+import { statementAt, type ListedStatement } from '../summary/statementList';
 import { selectDataSource } from './dataSourceCommands';
 import { ensureTrusted, requireExecutable, type LuckProgram } from './executableCommands';
 import { askForValue } from './parameterInput';
 import { readParameters, readValues, writeValues } from './parameterValues';
 import type { CommandServices } from './services';
 import { requireSqlDocument } from './sqlDocument';
+import { confirmReview, confirmWithoutReview, readStatements } from './statementReview';
 
 /** Runs whose files are kept, counting the new one. */
 const keptRuns = 10;
@@ -54,12 +56,24 @@ function lineOf(statement: StatementResult | undefined): string {
   return statement?.line?.toString() ?? vscode.l10n.t('unknown');
 }
 
+/** What runs, for the messages: a file, or one of its statements. */
+function runName(document: vscode.TextDocument, statement: ListedStatement | undefined): string {
+  const file = toDetail(path.basename(document.uri.fsPath));
+  return statement === undefined
+    ? file
+    : vscode.l10n.t('statement {0} (line {1}) of {2}', statement.number, statement.textStart.line, file);
+}
+
 /** What a run uses, once everything was checked. */
 interface RunRequest {
   readonly document: vscode.TextDocument;
   readonly program: LuckProgram;
   readonly dataSource: string;
   readonly parameterFile: string | undefined;
+  /** Without it, the program cannot choose or check them and runs the whole file. */
+  readonly choice: StatementChoice | undefined;
+  /** The only statement that runs, when it is not the whole file. */
+  readonly statement: ListedStatement | undefined;
 }
 
 /** Everything that the message about the end of a run needs. */
@@ -177,6 +191,15 @@ export class FileRunner implements vscode.Disposable {
    * or undefined when it did not start.
    */
   async runActiveFile(target?: unknown): Promise<RunOutcome | undefined> {
+    return this.start(target, false);
+  }
+
+  /** The same for the statement where the cursor is, as F9 in the window of LUCK. */
+  async runStatement(target?: unknown): Promise<RunOutcome | undefined> {
+    return this.start(target, true);
+  }
+
+  private async start(target: unknown, onlyStatement: boolean): Promise<RunOutcome | undefined> {
     if (!ensureTrusted()) {
       return undefined;
     }
@@ -195,7 +218,7 @@ export class FileRunner implements vscode.Disposable {
     }
     this.busy = true;
     try {
-      return await this.run(document);
+      return await this.run(document, onlyStatement);
     } finally {
       this.busy = false;
     }
@@ -225,9 +248,15 @@ export class FileRunner implements vscode.Disposable {
     this.active?.terminate();
   }
 
-  private async run(document: vscode.TextDocument): Promise<RunOutcome | undefined> {
+  private async run(document: vscode.TextDocument, onlyStatement: boolean): Promise<RunOutcome | undefined> {
     const program = await requireExecutable(this.services);
     if (program === undefined) {
+      return undefined;
+    }
+    if (onlyStatement && !program.canChooseStatements) {
+      void vscode.window.showWarningMessage(
+        vscode.l10n.t('This version of LUCK cannot run only one statement. Update LUCK, or run the whole file.')
+      );
       return undefined;
     }
     const stored = this.services.dataSource.get();
@@ -240,7 +269,11 @@ export class FileRunner implements vscode.Disposable {
     if (parameterFile !== undefined && !(await this.ensureParameters(parameterFile))) {
       return undefined;
     }
-    const request = { document, program, dataSource, parameterFile };
+    const reviewed = await this.review(document, program, dataSource, onlyStatement);
+    if (reviewed === undefined) {
+      return undefined;
+    }
+    const request = { document, program, dataSource, parameterFile, ...reviewed };
     let ended = await this.runWithProgress(request);
     // Nothing ran: the usual reason is a parameter without a value, so it is asked and tried once more.
     if (ended?.outcome.kind === 'refused' && program.canListParameters && (await this.askForValues(request))) {
@@ -250,12 +283,53 @@ export class FileRunner implements vscode.Disposable {
     return ended?.outcome;
   }
 
+  /**
+   * Finds what will run and asks what the window of LUCK would ask. The hash that it returns makes
+   * LUCK refuse a file that changed since then. Returns undefined when nothing has to run.
+   */
+  private async review(
+    document: vscode.TextDocument, program: LuckProgram, dataSource: string, onlyStatement: boolean
+  ): Promise<Pick<RunRequest, 'choice' | 'statement'> | undefined> {
+    if (!program.canChooseStatements) {
+      return { choice: undefined, statement: undefined };
+    }
+    const sqlFile = document.uri.fsPath;
+    const names = [toDetail(path.basename(sqlFile)), toDetail(dataSource)] as const;
+    const list = await vscode.window.withProgress(
+      { location: vscode.ProgressLocation.Window, title: vscode.l10n.t('LUCK: reviewing the statements') },
+      () => readStatements(program, this.services, sqlFile, dataSource)
+    );
+    if (list === undefined) {
+      if (onlyStatement) {
+        void vscode.window.showErrorMessage(vscode.l10n.t('LUCK could not read the statements of {0}. Nothing was executed.', names[0]));
+        return undefined;
+      }
+      return (await confirmWithoutReview(...names)) ? { choice: undefined, statement: undefined } : undefined;
+    }
+    let statement: ListedStatement | undefined;
+    if (onlyStatement) {
+      // The editor and not the document has the cursor. It is read now: saving can move the text.
+      const editor = [vscode.window.activeTextEditor, ...vscode.window.visibleTextEditors].find((item) => item?.document === document);
+      const cursor = editor?.selection.active;
+      statement = cursor && statementAt(list, { line: cursor.line + 1, column: cursor.character + 1 });
+      if (statement === undefined) {
+        void vscode.window.showInformationMessage(vscode.l10n.t('There is no statement where the cursor is.'));
+        return undefined;
+      }
+    }
+    const source = list.dataSourceName === null ? names[1] : toDetail(list.dataSourceName);
+    if (!(await confirmReview(list, statement === undefined ? list.statements : [statement], runName(document, statement), source))) {
+      return undefined;
+    }
+    return { choice: { sha256: list.sha256, numbers: statement && [statement.number] }, statement };
+  }
+
   /** Asks for the values that are missing or not valid. Returns whether the user gave all of them. */
-  private async askForValues({ document, program }: RunRequest): Promise<boolean> {
+  private async askForValues({ document, program, choice }: RunRequest): Promise<boolean> {
     const sqlFile = document.uri.fsPath;
     let parameters: SqlParameter[] | undefined;
     try {
-      parameters = await readParameters(program, this.services, sqlFile, this.storageFolder);
+      parameters = await readParameters(program, this.services, sqlFile, this.storageFolder, { choice });
     } catch {
       // The message of the refused run is shown instead.
       this.services.log.warn('Run: the parameters could not be read');
@@ -272,8 +346,8 @@ export class FileRunner implements vscode.Disposable {
   }
 
   private runWithProgress(request: RunRequest): Thenable<EndedRun | undefined> {
-    const { document, dataSource, parameterFile } = request;
-    const fileName = toDetail(path.basename(document.uri.fsPath));
+    const { document, dataSource, parameterFile, statement } = request;
+    const fileName = runName(document, statement);
     const sourceName = toDetail(dataSource);
     return vscode.window.withProgress(
       {
@@ -330,7 +404,7 @@ export class FileRunner implements vscode.Disposable {
   }
 
   private async execute(
-    { document, program, dataSource, parameterFile }: RunRequest,
+    { document, program, dataSource, parameterFile, choice }: RunRequest,
     token: vscode.CancellationToken
   ): Promise<EndedRun | undefined> {
     const { log, runner, results, diagnostics, edits } = this.services;
@@ -349,7 +423,7 @@ export class FileRunner implements vscode.Disposable {
       files = await createRunFolder(this.storageFolder);
       let usedFile = parameterFile;
       if (program.canListParameters && edits.get(sqlFile).size > 0) {
-        const values = await readValues(program, this.services, sqlFile);
+        const values = await readValues(program, this.services, sqlFile, { choice });
         if (values === undefined) {
           throw new Error('The values of the parameters are not known');
         }
@@ -358,7 +432,7 @@ export class FileRunner implements vscode.Disposable {
         usedFile = valuesFile;
       }
       const args = buildRunArguments({
-        sqlFile, dataSource, summaryFile: files.summaryFile, parameterFile: usedFile, stopOnInput: program.canStop,
+        sqlFile, dataSource, summaryFile: files.summaryFile, parameterFile: usedFile, stopOnInput: program.canStop, choice,
         output: { folder: files.outputFolder, format: 'csv', limit: this.limitFor(program) }
       });
       if (token.isCancellationRequested) {

@@ -15,6 +15,26 @@ export interface OutputOptions {
 /** The highest limit that the contract accepts. */
 export const highestLimit = 2_147_483_646;
 
+/** Which statements of a file run, and the hash of the file where they were read. */
+export interface StatementChoice {
+  readonly sha256: string;
+  /** Without them, the whole file. */
+  readonly numbers?: readonly number[] | undefined;
+}
+
+function choiceArguments({ sha256, numbers }: StatementChoice): string[] {
+  if (!/^[0-9a-f]{64}$/i.test(sha256)) {
+    throw new RangeError('Invalid hash');
+  }
+  if (numbers === undefined) {
+    return ['--expect-sha256', sha256];
+  }
+  if (numbers.length === 0 || new Set(numbers).size !== numbers.length || !numbers.every((number) => Number.isSafeInteger(number) && number > 0)) {
+    throw new RangeError('Invalid numbers of statements');
+  }
+  return ['--expect-sha256', sha256, '--statements', numbers.join(',')];
+}
+
 /** What the command line needs to run a file. Every path is absolute. */
 export interface RunOptions {
   readonly sqlFile: string;
@@ -24,19 +44,35 @@ export interface RunOptions {
   readonly output?: OutputOptions | undefined;
   /** The program reads a stop request from its standard input. */
   readonly stopOnInput?: boolean;
+  readonly choice?: StatementChoice | undefined;
 }
 
 export const probeArguments: readonly string[] = ['--help'];
 export const listArguments: readonly string[] = ['--list-dsn'];
 
 /** Builds the arguments that ask for the parameters of a file: nothing is connected or executed. */
-export function buildParameterArguments(sqlFile: string, parameterFile?: string): string[] {
+export function buildParameterArguments(sqlFile: string, parameterFile?: string, choice?: StatementChoice): string[] {
   for (const file of [sqlFile, parameterFile]) {
     if (file !== undefined && !path.isAbsolute(file)) {
       throw new RangeError('Every path must be absolute');
     }
   }
-  return ['--list-params', sqlFile, ...(parameterFile === undefined ? [] : ['--params-file', parameterFile])];
+  return [
+    '--list-params', sqlFile,
+    ...(parameterFile === undefined ? [] : ['--params-file', parameterFile]),
+    ...(choice === undefined ? [] : choiceArguments(choice))
+  ];
+}
+
+/** Builds the arguments that ask for the statements of a file. The data source is only a name here. */
+export function buildStatementArguments(sqlFile: string, dataSource: string): string[] {
+  if (!path.isAbsolute(sqlFile)) {
+    throw new RangeError('Every path must be absolute');
+  }
+  if (!isValidDataSource(dataSource)) {
+    throw new RangeError('Invalid data source name');
+  }
+  return ['--list-statements', sqlFile, `--dsn=${dataSource}`];
 }
 
 /**
@@ -49,7 +85,7 @@ export function isValidDataSource(name: string): boolean {
 
 /** Builds the arguments of a run. Throws when a value does not meet the contract. */
 export function buildRunArguments(options: RunOptions): string[] {
-  const { sqlFile, dataSource, summaryFile, parameterFile, output, stopOnInput } = options;
+  const { sqlFile, dataSource, summaryFile, parameterFile, output, stopOnInput, choice } = options;
   if (!isValidDataSource(dataSource)) {
     throw new RangeError('Invalid data source name');
   }
@@ -77,6 +113,9 @@ export function buildRunArguments(options: RunOptions): string[] {
   }
   if (stopOnInput === true) {
     args.push('--stop-on-stdin');
+  }
+  if (choice !== undefined) {
+    args.push(...choiceArguments(choice));
   }
   return args;
 }

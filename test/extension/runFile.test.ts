@@ -6,7 +6,7 @@ import * as vscode from 'vscode';
 import { selectParameterFile } from '../../src/commands/parameterCommands';
 import { FileRunner, toDetail, type SaveQuestion } from '../../src/commands/runCommands';
 import { statement, summaryText } from '../fixtures';
-import { SimulatedLuck, valueOf } from './simulatedLuck';
+import { fileHash, listed, SimulatedLuck, valueOf } from './simulatedLuck';
 import { createTestServices, type TestServices } from './testServices';
 import { answerWith, withWindow } from './windowAnswers';
 
@@ -117,6 +117,85 @@ describe('run of the active file', () => {
     assert.deepEqual(luck.calls, ['interrupt']);
   });
 
+  it('runs only the statement of the cursor', async () => {
+    writeFileSync(sqlFile, 'select 1;\nselect 2;\n\n');
+    luck.statements = [listed(1, 1), listed(2, 2)];
+    const editor = await openFile();
+    const runner = createRunner();
+    editor.selection = new vscode.Selection(1, 3, 1, 3);
+    assert.equal((await runner.runStatement())?.kind, 'completed');
+    editor.selection = new vscode.Selection(2, 0, 2, 0);
+    const messages = answerWith(undefined);
+    await withWindow({ showInformationMessage: messages.dialog }, async () => {
+      assert.equal(await runner.runStatement(), undefined);
+    });
+    assert.match(String(messages.calls.at(-1)?.[0]), /no statement/);
+    await runner.runActiveFile();
+    const [one, whole, ...others] = luck.runs;
+    assert.ok(one && whole);
+    assert.equal(others.length, 0);
+    assert.deepEqual([valueOf(one.args, '--statements'), valueOf(one.args, '--expect-sha256')], ['2', fileHash]);
+    assert.equal(whole.args.includes('--statements'), false);
+    assert.equal(valueOf(whole.args, '--expect-sha256'), fileHash);
+  });
+
+  it('asks what the window of LUCK would ask, and by default runs nothing', async () => {
+    luck.statements = [
+      listed(1, 1), listed(2, 2, { findings: ['dml-without-where', 'later-rule'], changesData: true }), listed(3, 3, { changesData: true })
+    ];
+    const editor = await openFile();
+    const runner = createRunner();
+    const ask = async (answer: string | undefined, run: () => Promise<unknown>) => {
+      luck.runs.length = 0;
+      const warnings = answerWith(answer);
+      await withWindow({ showWarningMessage: warnings.dialog }, async () => {
+        await run();
+      });
+      const [message, options, first] = (warnings.calls[0] ?? []) as [string?, vscode.MessageOptions?, string?];
+      return { asked: warnings.calls.length, runs: luck.runs.length, message, detail: options?.detail ?? '', modal: options?.modal, first };
+    };
+    const file = () => runner.runActiveFile();
+    const refused = await ask(undefined, file);
+    assert.deepEqual([refused.asked, refused.runs, refused.modal, refused.first], [1, 0, true, 'Do Not Run']);
+    assert.match(refused.detail, /^Line 2: UPDATE or DELETE without WHERE.*\nLine 2: The review of LUCK found a possible mistake\.$/);
+    assert.equal((await ask('Do Not Run', file)).runs, 0);
+    assert.equal((await ask('Run Anyway', file)).runs, 1);
+
+    // Only what runs is asked.
+    editor.selection = new vscode.Selection(0, 0, 0, 0);
+    const statementOne = await ask(undefined, () => runner.runStatement());
+    assert.deepEqual([statementOne.asked, statementOne.runs], [0, 1]);
+
+    editor.selection = new vscode.Selection(1, 0, 1, 0);
+    assert.match((await ask(undefined, () => runner.runStatement())).message ?? '', /statement 2 \(line 2\) of my report\.SQL/);
+
+    // The user turned the review off, but an organization asks for the changes of this data source.
+    luck.review = { askFindings: false, confirmChanges: true, dataSourceName: 'Sales - live' };
+    const changes = await ask(undefined, file);
+    assert.deepEqual([changes.asked, changes.runs], [1, 0]);
+    assert.match(changes.message ?? '', /Sales - live/);
+    assert.match(changes.detail, /^Your organization.*\n\nLine 2: it may change data\.\nLine 3: it may change data\.$/);
+    luck.review = { askFindings: false, confirmChanges: false, dataSourceName: null };
+    assert.deepEqual((({ asked, runs }) => [asked, runs])(await ask(undefined, file)), [0, 1]);
+  });
+
+  it('asks before a run that LUCK could not review', async () => {
+    luck.statements = [listed(0, 1)];
+    await openFile();
+    const runner = createRunner();
+    const warnings = answerWith(undefined);
+    await withWindow({ showWarningMessage: warnings.dialog, showErrorMessage: answerWith(undefined).dialog }, async () => {
+      assert.equal(await runner.runActiveFile(), undefined);
+      assert.equal(await runner.runStatement(), undefined);
+    });
+    assert.equal(luck.runs.length, 0);
+    assert.equal(warnings.calls.length, 1);
+    await withWindow({ showWarningMessage: answerWith('Run Anyway').dialog }, async () => {
+      assert.equal((await runner.runActiveFile())?.kind, 'completed');
+    });
+    assert.equal(luck.runs[0]?.args.includes('--expect-sha256'), false);
+  });
+
   it('limits the rows with the setting of the user, and tells a partial result', async () => {
     await openFile();
     finishWith(0, [{ output: 'rows-01.csv', rows: 3, truncated: true }, { number: 2, output: 'rows-02.csv', rows: 1 }]);
@@ -141,7 +220,7 @@ describe('run of the active file', () => {
   });
 
   it('runs without a limit on an older program, and says it once', async () => {
-    luck.help = luck.help.replace('--limit --stop-on-stdin --list-params ', '');
+    luck.help = luck.help.replace(/--limit .*(?=--list-dsn)/, '');
     await openFile();
     const warnings = answerWith(undefined);
     const runner = createRunner();
@@ -153,6 +232,11 @@ describe('run of the active file', () => {
     assert.ok(luck.runs.every(({ stopOnInput }) => stopOnInput !== true));
     assert.equal(warnings.calls.length, 1);
     assert.match(String(warnings.calls[0]?.[0]), /cannot limit the rows/);
+    await withWindow({ showWarningMessage: warnings.dialog }, async () => {
+      assert.equal(await runner.runStatement(), undefined);
+    });
+    assert.match(String(warnings.calls[1]?.[0]), /cannot run only one statement/);
+    assert.equal(luck.runs.length, 2);
   });
 
   it('offers the forced end again when the run is asked while it does not stop', async () => {

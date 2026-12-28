@@ -1,6 +1,6 @@
 import * as assert from 'node:assert/strict';
 import * as path from 'node:path';
-import { buildRunArguments, isValidDataSource } from '../../src/cli/cliArguments';
+import { buildParameterArguments, buildRunArguments, buildStatementArguments, isValidDataSource } from '../../src/cli/cliArguments';
 
 const folder = path.resolve('/work/niño 東京');
 const sqlFile = path.join(folder, 'my report.sql');
@@ -36,6 +36,23 @@ describe('buildRunArguments', () => {
     const options = { sqlFile, dataSource: 'A', summaryFile };
     assert.equal(buildRunArguments({ ...options, stopOnInput: true }).at(-1), '--stop-on-stdin');
     assert.ok(!buildRunArguments({ ...options, stopOnInput: false }).includes('--stop-on-stdin'));
+  });
+
+  it('chooses statements of a file that did not change', () => {
+    const sha256 = 'ab'.repeat(32);
+    const withChoice = (numbers?: number[], hash = sha256) =>
+      buildRunArguments({ sqlFile, dataSource: 'A', summaryFile, choice: { sha256: hash, numbers } });
+    assert.deepEqual(withChoice().slice(-2), ['--expect-sha256', sha256]);
+    assert.deepEqual(withChoice([2, 5]).slice(-4), ['--expect-sha256', sha256, '--statements', '2,5']);
+    for (const numbers of [[], [0], [1, 1], [1.5]]) {
+      assert.throws(() => withChoice(numbers), RangeError);
+    }
+    assert.throws(() => withChoice([1], 'x'), RangeError);
+    assert.deepEqual(buildParameterArguments(sqlFile, undefined, { sha256, numbers: [2] }), [
+      '--list-params', sqlFile, '--expect-sha256', sha256, '--statements', '2'
+    ]);
+    assert.deepEqual(buildStatementArguments(sqlFile, '-odd'), ['--list-statements', sqlFile, '--dsn=-odd']);
+    assert.throws(() => buildStatementArguments(sqlFile, 'A;PWD=x'), RangeError);
   });
 
   it('refuses relative paths and other files', () => {

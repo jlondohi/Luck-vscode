@@ -1,7 +1,7 @@
 import { realpath, stat } from 'node:fs/promises';
 import * as path from 'node:path';
 import { probeArguments } from './cliArguments';
-import { decodeConsole, hasLimitOption, hasParameterOption, hasRequiredOptions, hasStopOption } from './cliOutput';
+import { decodeConsole, hasLimitOption, hasParameterOption, hasRequiredOptions, hasStatementOptions, hasStopOption } from './cliOutput';
 import type { CliRunner } from './cliRunner';
 
 /** Problems found without starting the program. */
@@ -18,6 +18,8 @@ export interface ProgramFeatures {
   readonly canStop: boolean;
   /** Whether it can list the parameters of a file. */
   readonly canListParameters: boolean;
+  /** Whether it can list and review the statements of a file, and run only some. */
+  readonly canChooseStatements: boolean;
 }
 
 /** What the help of a program tells about it. */
@@ -26,7 +28,7 @@ export interface ProgramProbe {
   readonly features: ProgramFeatures;
 }
 
-const noFeatures: ProgramFeatures = { canLimit: false, canStop: false, canListParameters: false };
+const noFeatures: ProgramFeatures = { canLimit: false, canStop: false, canListParameters: false, canChooseStatements: false };
 
 const probeTimeoutMs = 60_000;
 
@@ -94,7 +96,8 @@ export async function probeExecutable(executable: string, runner: CliRunner): Pr
     const help = decodeConsole(exit.stdout);
     const problem = exit.code === 0 && hasRequiredOptions(help) ? undefined : 'not-supported';
     const features = {
-      canLimit: hasLimitOption(help), canStop: hasStopOption(help), canListParameters: hasParameterOption(help)
+      canLimit: hasLimitOption(help), canStop: hasStopOption(help), canListParameters: hasParameterOption(help),
+      canChooseStatements: hasStatementOptions(help)
     };
     return { problem, features };
   } catch {

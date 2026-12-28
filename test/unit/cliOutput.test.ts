@@ -1,5 +1,5 @@
 import * as assert from 'node:assert/strict';
-import { decodeConsole, hasRequiredOptions, parseDataSources } from '../../src/cli/cliOutput';
+import { decodeConsole, hasRequiredOptions, hasStatementOptions, parseDataSources } from '../../src/cli/cliOutput';
 
 describe('console output', () => {
   it('reads UTF-8 and the Windows code page', () => {
@@ -21,5 +21,8 @@ describe('console output', () => {
     assert.equal(hasRequiredOptions(help.replace('--summary', '--summary-old')), false);
     assert.equal(hasRequiredOptions(help.replace('--dsn N', '')), false);
     assert.equal(hasRequiredOptions(''), false);
+    // The list alone is not enough: its name contains the one of the other option.
+    assert.equal(hasStatementOptions('--list-statements FILE --expect-sha256 HASH'), false);
+    assert.equal(hasStatementOptions('--list-statements FILE --expect-sha256 HASH --statements N,N'), true);
   });
 });

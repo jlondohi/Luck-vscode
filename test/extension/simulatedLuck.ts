@@ -1,12 +1,24 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { CliExit, CliInvocation, CliProcess, CliRunner } from '../../src/cli/cliRunner';
+import type { ListedStatement } from '../../src/summary/statementList';
 import { statement, summaryText } from '../fixtures';
 
-const help = '--silent --path --dsn --summary --params-file --output --format --limit --stop-on-stdin --list-params --list-dsn';
+const help = '--silent --path --dsn --summary --params-file --output --format --limit --stop-on-stdin --list-params --list-statements --statements --expect-sha256 --list-dsn';
 
 /** The value of an option in the arguments of a run. */
 export function valueOf(args: readonly string[], option: string): string {
   return args[args.indexOf(option) + 1] ?? '';
+}
+
+/** The hash that it gives for any file. */
+export const fileHash = 'ab'.repeat(32);
+
+/** A statement that takes one whole line. */
+export function listed(number: number, line: number, values: Partial<ListedStatement> = {}): ListedStatement {
+  return {
+    number, rangeStart: { line, column: 1 }, rangeEnd: { line, column: 100 }, textStart: { line, column: 1 },
+    findings: [], changesData: false, ...values
+  };
 }
 
 /** A simulated LUCK: it answers the probe, and each run waits until the test ends it. */
@@ -18,7 +30,10 @@ export class SimulatedLuck implements CliRunner {
   help = help;
   /** The parameters that it finds in any file. */
   parameters: string[] = [];
-  /** How many times it was asked for them. */
+  /** What it finds in any file, and what its window would ask. */
+  statements: ListedStatement[] = [listed(1, 1)];
+  review = { askFindings: true, confirmChanges: false, dataSourceName: null as string | null };
+  /** How many times it was asked for the parameters. */
   lists = 0;
   onRun: (args: readonly string[], end: (code: number | null) => void) => void = (args, end) => {
     writeFileSync(valueOf(args, '--summary'), summaryText(0, [statement()]));
@@ -40,6 +55,9 @@ export class SimulatedLuck implements CliRunner {
     } else if (invocation.args[0] === '--list-params') {
       this.lists += 1;
       end(0, this.listParameters(invocation.args));
+    } else if (invocation.args[0] === '--list-statements') {
+      const statements = this.statements.map((item) => ({ ...item, findings: item.findings.map((rule) => ({ rule, risky: true })) }));
+      end(0, JSON.stringify({ schemaVersion: 1, sha256: fileHash, review: this.review, statements }));
     } else {
       this.runs.push(invocation);
       this.onRun(invocation.args, end);

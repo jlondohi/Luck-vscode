@@ -35,13 +35,12 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-027 | Ask for the values that a run needs, instead of only telling the error | VSC-024 | VERIFIED (simulated and real command line on Windows) |
 | VSC-028 | Look for the program of LUCK in the usual folders and offer it | | VERIFIED (Windows and Linux) |
 | VSC-029 | Guide of the first use, in the welcome page of VS Code | | IMPLEMENTED (seen in English on Windows; the Spanish texts are complete and were not seen in VS Code) |
-| VSC-030 | Run one statement, and ask before risky queries or on a data source that needs a confirmation, as the window of LUCK | An option of LUCK: request VSCODE-20261228-001 | PENDING |
+| VSC-030 | Run one statement, and ask before risky queries or on a data source that needs a confirmation, as the window of LUCK | An option of LUCK: request VSCODE-20261228-001 | VERIFIED (simulated and real command line, on Windows and Linux; the confirmation of an organization, only simulated) |
 
 ## Order of the open tasks
 
-1. High, before the first release: VSC-030.
-2. Medium: VSC-023 with a screen reader, and VSC-016 on an empty computer.
-3. Low: VSC-009.
+1. Medium: VSC-023 with a screen reader, and VSC-016 on an empty computer.
+2. Low: VSC-009.
 
 ## Completion criteria
 

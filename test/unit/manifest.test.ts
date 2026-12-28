@@ -42,15 +42,14 @@ describe('extension manifest', () => {
     assert.equal(properties['luck.maxRows']?.scope, 'machine');
   });
 
-  it('runs a file with F10 only from its editor, and never while debugging', () => {
+  it('has the keys of LUCK, only in the editor of the file and never while debugging', () => {
     const { contributes } = readJson('package.json') as {
       contributes: { keybindings: { command: string; key: string; when: string }[] };
     };
-    const [binding, ...others] = contributes.keybindings;
-    assert.equal(others.length, 0);
-    assert.deepEqual([binding?.command, binding?.key], ['luck.runFile', 'f10']);
+    const { keybindings } = contributes;
+    assert.deepEqual(keybindings.map(({ command, key }) => [command, key]), [['luck.runFile', 'f10'], ['luck.runStatement', 'f9']]);
     for (const condition of ['editorTextFocus', '!inDebugMode', 'isWorkspaceTrusted', 'resourceScheme == file', '.sql$/i']) {
-      assert.ok(binding?.when.includes(condition), condition);
+      assert.ok(keybindings.every(({ when }) => when.includes(condition)), condition);
     }
   });
 

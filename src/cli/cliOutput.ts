@@ -51,6 +51,11 @@ export function hasParameterOption(helpText: string): boolean {
   return hasOption(helpText, '--list-params');
 }
 
+/** Tells whether a program can list the statements of a file, review them and run only some. */
+export function hasStatementOptions(helpText: string): boolean {
+  return ['--list-statements', '--statements', '--expect-sha256'].every((option) => hasOption(helpText, option));
+}
+
 /** Tells whether a program can be asked to stop through its standard input. */
 export function hasStopOption(helpText: string): boolean {
   return hasOption(helpText, '--stop-on-stdin');

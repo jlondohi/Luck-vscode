@@ -100,17 +100,19 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 |---|---|
 | Date | 2026-12-28 |
 | From, to | luck-vscode, luck-core |
-| State | AWAITING_APPROVAL: received, feasible, not implemented |
+| State | VALIDATED with a local build of LUCK, contract 1.6.0; not in its release branch yet |
 | Local priority | High: before the first release |
-| Blocks | Running one statement, and the warnings before a run |
-| Pending approvals | The developer, in the session of LUCK |
+| Blocks | Nothing |
+| Pending approvals | None |
 
 - **Description:** a list without connecting, with the range of each statement, what the window would warn about and whether
   the data source needs a confirmation; an option to run only some, checked with the hash of the file.
 - **Acceptance criteria:** the same statement and the same warnings as the window; the other statements need no
   parameters; a file that changed runs nothing; nothing changes without the options.
 - **Agreed:** it is a help for the person and not a control. "No" is the default answer.
-- **Next action:** wait for the decision, the names and the builds. No code is written before.
+- **Result:** `--list-statements`, `--statements` and `--expect-sha256`. The extension reviews every run and runs one statement
+  with F9. Real suite passed, 9 of 9, on Windows and Ubuntu 26.04. The confirmation of an organization was only simulated.
+- **Next action:** close it when LUCK says that it is AVAILABLE.
 
 ## Notices from luck-core
 
@@ -130,7 +132,7 @@ LUCK maintains the contract of its command line in its development repository, w
 commits and the branches named here. The options, the exit codes and the summary are also described in the page of the
 silent mode of its documentation, which users get with version 1.3.0.
 
-- **Accepted version:** 1.3.0. The options that 1.4 and 1.5 add are not used by the extension.
+- **Accepted version:** 1.6.0. The options that 1.4 and 1.5 add are not used by the extension.
 
 ## Builds of LUCK tested with the extension
 
