@@ -94,6 +94,24 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 - **Acceptance criteria:** no "SQL Studio" in what the user sees, and the tests pass.
 - **Result:** applied, with `preview` as a field and the need of LUCK in the description.
 
+## VSCODE-20261228-001: list the statements with their review, and run only some
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-28 |
+| From, to | luck-vscode, luck-core |
+| State | AWAITING_APPROVAL: received, feasible, not implemented |
+| Local priority | High: before the first release |
+| Blocks | Running one statement, and the warnings before a run |
+| Pending approvals | The developer, in the session of LUCK |
+
+- **Description:** a list without connecting, with the range of each statement, what the window would warn about and whether
+  the data source needs a confirmation; an option to run only some, checked with the hash of the file.
+- **Acceptance criteria:** the same statement and the same warnings as the window; the other statements need no
+  parameters; a file that changed runs nothing; nothing changes without the options.
+- **Agreed:** it is a help for the person and not a control. "No" is the default answer.
+- **Next action:** wait for the decision, the names and the builds. No code is written before.
+
 ## Notices from luck-core
 
 | Date | Notice | Effect on the extension |
