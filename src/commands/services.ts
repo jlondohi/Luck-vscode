@@ -14,4 +14,6 @@ export interface CommandServices {
   readonly edits: ParameterEdits;
   readonly results: RunResults;
   readonly diagnostics: RunDiagnostics;
+  /** Where the program of LUCK is looked for when the user has to choose it. */
+  readonly searchFolders: () => readonly string[];
 }

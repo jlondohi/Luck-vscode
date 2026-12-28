@@ -124,6 +124,30 @@ describe('dialogs', () => {
     assert.equal(readExecutablePath(), executable);
   });
 
+  it('offers the programs that it finds, and uses one only when it is chosen', async () => {
+    await saveExecutablePath('');
+    // Not "Luck", which on Linux is the program of the other tests.
+    mkdirSync(path.join(folder, 'Luck-app'));
+    const found = path.join(folder, 'Luck-app', path.basename(executable));
+    writeFileSync(found, '');
+    const searching = { ...services, searchFolders: () => [folder] };
+    const rejected = answerWith(undefined);
+    await withWindow({ showQuickPick: rejected.dialog }, async () => {
+      assert.equal(await selectExecutable(searching), undefined);
+    });
+    assert.deepEqual((rejected.calls[0]?.[0] as vscode.QuickPickItem[]).map(({ detail }) => detail), [found, undefined]);
+    assert.equal(readExecutablePath(), '');
+
+    const last = answerWith((items: vscode.QuickPickItem[]) => items.at(-1));
+    await withWindow({ showQuickPick: last.dialog, showOpenDialog: answerWith([vscode.Uri.file(executable)]).dialog }, async () => {
+      assert.equal((await selectExecutable(searching))?.executable, executable);
+    });
+    await withWindow({ showQuickPick: answerWith((items: vscode.QuickPickItem[]) => items[0]).dialog }, async () => {
+      assert.equal((await selectExecutable(searching))?.executable, found);
+    });
+    assert.equal(readExecutablePath(), found);
+  });
+
   it('changes the data source only when one is chosen or written', async () => {
     const choose = (label: string) => (items: vscode.QuickPickItem[]) => items.find((item) => item.label === label);
     await withWindow({ showQuickPick: answerWith(undefined).dialog }, async () => {

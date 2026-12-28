@@ -85,6 +85,8 @@ The code is compiled with `tsc` and not bundled: the extension has no runtime de
 - `GuardedRunner` checks the trust of the workspace before every start, besides the check of each command.
 - The path of the program comes only from the settings of the user. Its name must be the one of the command line of LUCK
   and it cannot be inside the workspace; both are checked before it is started for the first time.
+- `findPrograms` looks for LUCK in the usual folders when the user has to choose the program. It reads only names of
+  folders, starts nothing, and the user always chooses.
 - The program receives only the environment variables listed in `src/cli/childEnvironment.ts`, and the ones that the user
   adds in `luck.environmentVariables`. VS Code and Node.js variables are always removed.
 

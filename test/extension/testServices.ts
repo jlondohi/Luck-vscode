@@ -44,6 +44,8 @@ export function createTestServices(runner: CliRunner): TestServices {
     edits,
     results,
     diagnostics,
+    // Nothing of the computer that runs the tests is offered.
+    searchFolders: () => [],
     dispose: () => {
       log.dispose();
       dataSource.dispose();

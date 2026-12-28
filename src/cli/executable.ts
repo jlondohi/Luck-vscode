@@ -36,9 +36,14 @@ export function isInside(folder: string, file: string): boolean {
   return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
 }
 
+/** Name of the command line of LUCK on this system. */
+export function programName(): string {
+  return process.platform === 'win32' ? 'Luck-cli.exe' : 'Luck';
+}
+
 function hasLuckName(executable: string): boolean {
   const name = path.basename(executable);
-  return process.platform === 'win32' ? name.toLowerCase() === 'luck-cli.exe' : name === 'Luck';
+  return process.platform === 'win32' ? name.toLowerCase() === programName().toLowerCase() : name === programName();
 }
 
 /**

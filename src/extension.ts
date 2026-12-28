@@ -1,5 +1,7 @@
+import { homedir } from 'node:os';
 import * as vscode from 'vscode';
 import { ProcessRunner } from './cli/cliRunner';
+import { searchFolders } from './cli/findPrograms';
 import { GuardedRunner } from './cli/guardedRunner';
 import { registerCommands } from './commands/registerCommands';
 import { DataSourceSelection, ParameterSelection, readExtraVariables } from './configuration/extensionSettings';
@@ -28,6 +30,7 @@ export function activate(context: vscode.ExtensionContext): void {
     parameters,
     edits,
     results,
-    diagnostics
+    diagnostics,
+    searchFolders: () => searchFolders(process.env, process.platform, homedir())
   });
 }

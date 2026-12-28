@@ -24,7 +24,8 @@ SQL engine or connection of its own, and it does not depend on the internals of 
 You need the command line of LUCK (`Luck-cli.exe` on Windows, `Luck` on Linux), in a version that has `--summary` and
 `--list-dsn`, and an ODBC data source. The workspace must be trusted.
 
-1. Run **LUCK: Select Program** and choose the command line. It cannot be inside the open workspace.
+1. Run **LUCK: Select Program**. It offers the ones that it finds in the usual folders, and you can choose another file. The
+   program cannot be inside the open workspace.
 2. Open a `.sql` file and run **LUCK: Select Data Source**. The choice is kept for the workspace, and the next runs use
    it without asking again. The status bar shows it while a `.sql` file is open.
 3. If the file has parameters, write their values in the **LUCK** panel, which tells the missing ones, or run the file:

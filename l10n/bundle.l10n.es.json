@@ -20,6 +20,8 @@
   "The LUCK program could not be started. Check its permissions and the policies of the system.": "No se pudo iniciar el programa de LUCK. Revisa sus permisos y las directivas del sistema.",
   "This version of LUCK does not have the options that the extension needs.": "Esta versión de LUCK no tiene las opciones que la extensión necesita.",
   "LUCK: checking the program": "LUCK: comprobando el programa",
+  "LUCK: looking for the program": "LUCK: buscando el programa",
+  "Choose only a program that you installed.": "Elige solo un programa que hayas instalado tú.",
   "Select Program": "Seleccionar programa",
   "Select the command line program of LUCK": "Selecciona el programa de línea de comandos de LUCK",
   "Save and Run": "Guardar y ejecutar",
