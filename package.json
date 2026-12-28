@@ -6,7 +6,7 @@
   "preview": true,
   "publisher": "JulianDLondono",
   "private": true,
-  "license": "GPL-3.0-only",
+  "license": "GPL-3.0-or-later",
   "icon": "images/icon.png",
   "repository": {
     "type": "git",

@@ -61,8 +61,8 @@ See the [development guide](docs/DEVELOPMENT.md) and the [roadmap](docs/DEVELOPM
 
 Copyright © 2026 Julian D. Londoño H.
 
-The code is free software under the [GNU General Public License, version 3](LICENSE), as LUCK itself. It comes without
-any warranty.
+The code is free software under the [GNU General Public License](LICENSE), version 3 or (at your option) any later version
+(`GPL-3.0-or-later`), as LUCK itself. It comes without any warranty.
 
 The name **LUCK** and its logo, [`images/icon.png`](images/icon.png), are not covered by that license. They are claimed as
 trademarks of their author; see the [trademark policy](https://github.com/jlondohi/Luck/blob/main/TRADEMARK.md) of LUCK.
