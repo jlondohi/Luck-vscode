@@ -27,9 +27,10 @@ You need the command line of LUCK (`Luck-cli.exe` on Windows, `Luck` on Linux), 
 1. Run **LUCK: Select Program** and choose the command line. It cannot be inside the open workspace.
 2. Open a `.sql` file and run **LUCK: Select Data Source**. The choice is kept for the workspace, and the next runs use
    it without asking again. The status bar shows it while a `.sql` file is open.
-3. If the file has parameters, write their values in the **LUCK** panel, which tells the missing ones, or choose a `.sqlp`
-   file with **LUCK: Select Parameter File**. The written values are used in the runs of this window, and are saved in a
-   file only with **LUCK: Save Parameters As**. Older versions of LUCK cannot list the parameters.
+3. If the file has parameters, write their values in the **LUCK** panel, which tells the missing ones, or run the file:
+   it asks for the values that it needs. You can also choose a `.sqlp` file with **LUCK: Select Parameter File**. The
+   written values are used in the runs of this window, and are saved in a file only with **LUCK: Save Parameters As**.
+   Older versions of LUCK cannot list the parameters.
 4. Press `F10` in the editor, use its run button, or run **LUCK: Run SQL File**. The whole file runs, and what was
    executed is not undone. The key is the one that runs everything in LUCK, and it can be changed in the keyboard
    shortcuts of VS Code.

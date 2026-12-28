@@ -62,6 +62,7 @@
   "LUCK could not read the parameters of {0} or its parameter file.": "LUCK no pudo leer los parámetros de {0} o su archivo de parámetros.",
   "{0} has no parameters.": "{0} no tiene parámetros.",
   "{0}, with the values of {1}": "{0}, con los valores de {1}",
+  "The value is not valid: {0}.": "El valor no es válido: {0}.",
   "The value is written in the query as it is.": "El valor se escribe en la consulta tal cual.",
   "Type: {0}.": "Tipo: {0}.",
   "Leave it empty to use {0}.": "Déjalo vacío para usar {0}.",

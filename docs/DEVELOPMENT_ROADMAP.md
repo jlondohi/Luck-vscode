@@ -32,6 +32,7 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-024 | Show the parameters of the active file, asking LUCK for them, and edit their values | Design approved on 2026-12-25; request VSCODE-20261225-003 | VERIFIED (Windows and Linux; checked by hand by the developer on Windows) |
 | VSC-025 | Run the file with F10, as in the window of LUCK | | VERIFIED (condition tested on Windows and Linux; the key pressed in a window of VS Code on Windows) |
 | VSC-026 | Images of the table and the parameters for the Marketplace, with invented data | Seen in the Marketplace only when `main` has them | IMPLEMENTED |
+| VSC-027 | Ask for the values that a run needs, instead of only telling the error | VSC-024 | VERIFIED (simulated and real command line on Windows) |
 
 ## Order of the open tasks
 
@@ -64,3 +65,4 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 - **VSC-024:** the view has the parameters that LUCK finds, tells the missing ones before a run, and never logs a value.
 - **VSC-025:** the key works only in the editor of a `.sql` file, in a trusted workspace and not while debugging.
 - **VSC-026:** the images are seen in the page of the Marketplace, and have no private data.
+- **VSC-027:** a run with a missing value asks for it and runs; without an answer, nothing runs and the reason is told.

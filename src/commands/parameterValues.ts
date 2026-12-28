@@ -64,7 +64,8 @@ export async function writeValues(file: string, values: ReadonlyMap<string, stri
 
 /** Asks LUCK for the parameters of a file with their current values; it also checks their types. */
 export async function readParameters(
-  program: LuckProgram, services: CommandServices, sqlFile: string, storageFolder: string, onStart: StartListener
+  program: LuckProgram, services: CommandServices, sqlFile: string, storageFolder: string,
+  onStart: StartListener = () => undefined
 ): Promise<SqlParameter[] | undefined> {
   if (services.edits.get(sqlFile).size === 0) {
     return listParameters(program, services, sqlFile, services.parameters.get(sqlFile), onStart);

@@ -113,6 +113,48 @@ describe('view of the parameters', () => {
     assert.equal(files.filter((file) => file.endsWith('summary.json')).length, 1);
   });
 
+  /** LUCK refuses the run while the parameter has no valid value. */
+  function refuseWithoutValue(): void {
+    luck.onRun = (args, end) => {
+      const file = args.includes('--params-file') ? valueOf(args, '--params-file') : undefined;
+      const values = file === undefined ? {} : (JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>);
+      if ((values['{a}'] ?? '') === '' || values['{a}'] === 'bad') {
+        end(2);
+        return;
+      }
+      writeFileSync(valueOf(args, '--summary'), summaryText(0, [statement()]));
+      end(0);
+    };
+  }
+
+  it('asks for a missing value when a run needs it, and runs the file', async () => {
+    refuseWithoutValue();
+    const input = answerWith('x');
+    const errors = answerWith(undefined);
+    await withWindow({ showInputBox: input.dialog, showErrorMessage: errors.dialog }, async () => {
+      assert.equal((await new FileRunner(services, storage).runActiveFile())?.kind, 'completed');
+    });
+    // Only the one without a value: the other has a default.
+    assert.deepEqual(input.calls.map(([options]) => (options as vscode.InputBoxOptions).title), ['Value of {a}']);
+    assert.equal(luck.runs.length, 2);
+    assert.equal(errors.calls.length, 0);
+    assert.equal(services.edits.get(sqlFile).get('{a}'), 'x');
+  });
+
+  it('tells why nothing ran when the value is not given or is not valid', async () => {
+    refuseWithoutValue();
+    for (const [answer, runs] of [[undefined, 1], ['bad', 2]] as const) {
+      luck.runs.length = 0;
+      const errors = answerWith(undefined);
+      await withWindow({ showInputBox: answerWith(answer).dialog, showErrorMessage: errors.dialog }, async () => {
+        assert.equal((await new FileRunner(services, storage).runActiveFile())?.kind, 'refused');
+      });
+      assert.equal(luck.runs.length, runs);
+      assert.equal(errors.calls.length, 1);
+      assert.match(String(errors.calls[0]?.[0]), /executed nothing/);
+    }
+  });
+
   it('replaces the values of the chosen file, and an empty one uses the default', async () => {
     const file = path.join(folder, 'values.sqlp');
     writeFileSync(file, toParameterText(new Map([['{a}', 'from file'], ['{b=1}', '2']])));

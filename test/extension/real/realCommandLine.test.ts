@@ -12,6 +12,7 @@ import { FileRunner } from '../../../src/commands/runCommands';
 import { readCsv } from '../../../src/results/csvReader';
 import type { RunOutcome } from '../../../src/summary/runOutcome';
 import { createTestServices, type TestServices } from '../testServices';
+import { answerWith, withWindow } from '../windowAnswers';
 
 const executable = process.env['LUCK_TEST_CLI'] ?? '';
 const dataSource = process.env['LUCK_TEST_DSN'] ?? '';
@@ -101,7 +102,16 @@ describe('real command line of LUCK', () => {
 
   it('needs the parameter file that the user chose', async () => {
     const uri = await openFile('parametros.sql', 'select {year} as year_value;\n');
-    assert.equal((await fileRunner.runActiveFile())?.kind, 'refused');
+    // The question about the missing value is closed, and then answered.
+    await withWindow({ showInputBox: answerWith(undefined).dialog }, async () => {
+      assert.equal((await fileRunner.runActiveFile())?.kind, 'refused');
+    });
+    if ((await requireExecutable(services))?.canListParameters === true) {
+      await withWindow({ showInputBox: answerWith('2025').dialog }, async () => {
+        assert.equal((await fileRunner.runActiveFile())?.kind, 'completed');
+      });
+      services.edits.clear(uri.fsPath);
+    }
     const parameterFile = path.join(folder, 'parametros.sqlp');
     writeFileSync(parameterFile, "'{year}': '2026'\n");
     await services.parameters.set(uri.fsPath, parameterFile);

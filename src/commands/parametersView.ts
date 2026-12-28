@@ -4,6 +4,7 @@ import type { CliProcess } from '../cli/cliRunner';
 import { companionOf } from '../cli/parameterFile';
 import type { SqlParameter } from '../summary/parameterList';
 import { findExecutable, requireExecutable } from './executableCommands';
+import { askForValue, toLine } from './parameterInput';
 import { readParameters, readValues, toParameterText } from './parameterValues';
 import type { CommandServices } from './services';
 
@@ -11,16 +12,9 @@ const viewId = 'luck.parameters';
 const editCommand = 'luck.editParameter';
 /** Going through several files quickly starts LUCK only for the last one. */
 const refreshDelayMs = 250;
-const maxLabelLength = 200;
 
 function isFileWith(document: vscode.TextDocument | undefined, extensions: readonly string[]): boolean {
   return document?.uri.scheme === 'file' && extensions.includes(path.extname(document.uri.fsPath).toLowerCase());
-}
-
-/** One line, because a value can have several. */
-function toLine(text: string): string {
-  const line = text.replace(/\s+/g, ' ');
-  return line.length > maxLabelLength ? `${line.slice(0, maxLabelLength)}...` : line;
 }
 
 function describe({ value, missing, problem, origin }: SqlParameter, isEdited: boolean): string {
@@ -194,18 +188,9 @@ export class ParametersView implements vscode.TreeDataProvider<SqlParameter>, vs
     if (sqlFile === undefined || parameter === undefined) {
       return;
     }
-    const { key, type, value, origin, defaultValue } = parameter;
-    const hints = [
-      type === null ? vscode.l10n.t('The value is written in the query as it is.') : vscode.l10n.t('Type: {0}.', type),
-      ...(defaultValue === null ? [] : [vscode.l10n.t('Leave it empty to use {0}.', defaultValue)])
-    ];
-    const written = await vscode.window.showInputBox({
-      title: vscode.l10n.t('Value of {0}', toLine(key)),
-      prompt: hints.join(' '),
-      value: origin === 'default' ? '' : (value ?? '')
-    });
+    const written = await askForValue(parameter);
     if (written !== undefined) {
-      this.services.edits.set(sqlFile, key, written);
+      this.services.edits.set(sqlFile, parameter.key, written);
     }
   }
 

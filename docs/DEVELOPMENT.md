@@ -99,6 +99,8 @@ The code is compiled with `tsc` and not bundled: the extension has no runtime de
 - `ParametersView` asks LUCK for the parameters (`--list-params`) when the active `.sql` file changes or is saved, and only
   while it is visible. The written values are kept in memory (`ParameterEdits`). They replace the ones of the chosen file
   in a temporary file in JSON, never in the arguments, which other programs can see. The file is deleted after its use.
+- When LUCK refuses a run, which executes nothing, the values that are missing or not valid are asked, and the file runs once
+  more. The list is read only then, so that the other runs do not start LUCK twice.
 - Cancelling asks LUCK to stop, through its standard input when it has the option `--stop-on-stdin`. Older versions get
   SIGINT: on Windows they end at once and write no summary, so the result is unknown. LUCK stops when the driver answers,
   and after ten seconds the user can force the end. Running the file again while it

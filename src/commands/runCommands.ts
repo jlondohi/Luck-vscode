@@ -7,11 +7,13 @@ import type { CliExit, CliProcess } from '../cli/cliRunner';
 import { fileKey, isParameterFile } from '../cli/parameterFile';
 import { createRunFolder, pruneRunFolders, type RunFolder } from '../cli/runFolder';
 import { readMaxRows } from '../configuration/extensionSettings';
+import type { SqlParameter } from '../summary/parameterList';
 import { interpretRun, type RunOutcome } from '../summary/runOutcome';
 import { readSummary, type StatementResult } from '../summary/runSummary';
 import { selectDataSource } from './dataSourceCommands';
 import { ensureTrusted, requireExecutable, type LuckProgram } from './executableCommands';
-import { readValues, writeValues } from './parameterValues';
+import { askForValue } from './parameterInput';
+import { readParameters, readValues, writeValues } from './parameterValues';
 import type { CommandServices } from './services';
 import { requireSqlDocument } from './sqlDocument';
 
@@ -150,6 +152,12 @@ function showOutcome(
   }
 }
 
+/** A run that ended, and how to tell it to the user. */
+interface EndedRun {
+  readonly outcome: RunOutcome;
+  readonly tell: () => void;
+}
+
 /** Runs the active .sql file, one at a time in each window: a repeated key must not run it twice. */
 export class FileRunner implements vscode.Disposable {
   private busy = false;
@@ -232,6 +240,39 @@ export class FileRunner implements vscode.Disposable {
     if (parameterFile !== undefined && !(await this.ensureParameters(parameterFile))) {
       return undefined;
     }
+    const request = { document, program, dataSource, parameterFile };
+    let ended = await this.runWithProgress(request);
+    // Nothing ran: the usual reason is a parameter without a value, so it is asked and tried once more.
+    if (ended?.outcome.kind === 'refused' && program.canListParameters && (await this.askForValues(request))) {
+      ended = await this.runWithProgress(request);
+    }
+    ended?.tell();
+    return ended?.outcome;
+  }
+
+  /** Asks for the values that are missing or not valid. Returns whether the user gave all of them. */
+  private async askForValues({ document, program }: RunRequest): Promise<boolean> {
+    const sqlFile = document.uri.fsPath;
+    let parameters: SqlParameter[] | undefined;
+    try {
+      parameters = await readParameters(program, this.services, sqlFile, this.storageFolder);
+    } catch {
+      // The message of the refused run is shown instead.
+      this.services.log.warn('Run: the parameters could not be read');
+    }
+    const pending = (parameters ?? []).filter(({ missing, problem }) => missing || problem !== null);
+    for (const parameter of pending) {
+      const value = await askForValue(parameter);
+      if (value === undefined) {
+        return false;
+      }
+      this.services.edits.set(sqlFile, parameter.key, value);
+    }
+    return pending.length > 0;
+  }
+
+  private runWithProgress(request: RunRequest): Thenable<EndedRun | undefined> {
+    const { document, dataSource, parameterFile } = request;
     const fileName = toDetail(path.basename(document.uri.fsPath));
     const sourceName = toDetail(dataSource);
     return vscode.window.withProgress(
@@ -251,7 +292,7 @@ export class FileRunner implements vscode.Disposable {
           this.cancel();
         });
         try {
-          return await this.execute({ document, program, dataSource, parameterFile }, token);
+          return await this.execute(request, token);
         } finally {
           listener.dispose();
         }
@@ -291,7 +332,7 @@ export class FileRunner implements vscode.Disposable {
   private async execute(
     { document, program, dataSource, parameterFile }: RunRequest,
     token: vscode.CancellationToken
-  ): Promise<RunOutcome | undefined> {
+  ): Promise<EndedRun | undefined> {
     const { log, runner, results, diagnostics, edits } = this.services;
     const sqlFile = document.uri.fsPath;
     try {
@@ -351,9 +392,14 @@ export class FileRunner implements vscode.Disposable {
       diagnostics.show(document, version, outcome.statements);
     }
     const hasResults = results.set(files, outcome.statements);
-    // Not awaited: the message can stay open long after the run.
-    void this.report({ outcome, exit, fileName: toDetail(path.basename(sqlFile)), dataSource, cancelled: this.cancelled }, hasResults);
-    return outcome;
+    const finished = { outcome, exit, fileName: toDetail(path.basename(sqlFile)), dataSource, cancelled: this.cancelled };
+    return {
+      outcome,
+      tell: () => {
+        // Not awaited: the message can stay open long after the run.
+        void this.report(finished, hasResults);
+      }
+    };
   }
 
   /** The limit of the user, when the program has the option; if not, the user is told once. */
