@@ -192,7 +192,77 @@
           "description": "%configuration.maxRows.description%"
         }
       }
-    }
+    },
+    "walkthroughs": [
+      {
+        "id": "start",
+        "title": "%walkthrough.title%",
+        "description": "%walkthrough.description%",
+        "icon": "images/icon.png",
+        "steps": [
+          {
+            "id": "install",
+            "title": "%walkthrough.install.title%",
+            "description": "%walkthrough.install.description%",
+            "media": {
+              "image": "images/icon.png",
+              "altText": "%walkthrough.icon.image%"
+            },
+            "completionEvents": [
+              "onLink:https://github.com/jlondohi/Luck/releases"
+            ]
+          },
+          {
+            "id": "program",
+            "title": "%walkthrough.program.title%",
+            "description": "%walkthrough.program.description%",
+            "media": {
+              "image": "images/icon.png",
+              "altText": "%walkthrough.icon.image%"
+            },
+            "completionEvents": [
+              "onSettingChanged:luck.executablePath"
+            ]
+          },
+          {
+            "id": "dataSource",
+            "title": "%walkthrough.dataSource.title%",
+            "description": "%walkthrough.dataSource.description%",
+            "media": {
+              "image": "images/results.png",
+              "altText": "%walkthrough.results.image%"
+            },
+            "completionEvents": [
+              "onCommand:luck.selectDataSource"
+            ]
+          },
+          {
+            "id": "parameters",
+            "title": "%walkthrough.parameters.title%",
+            "description": "%walkthrough.parameters.description%",
+            "media": {
+              "image": "images/parameters.png",
+              "altText": "%walkthrough.parameters.image%"
+            },
+            "completionEvents": [
+              "onView:luck.parameters"
+            ]
+          },
+          {
+            "id": "run",
+            "title": "%walkthrough.run.title%",
+            "description": "%walkthrough.run.description%",
+            "media": {
+              "image": "images/results.png",
+              "altText": "%walkthrough.results.image%"
+            },
+            "completionEvents": [
+              "onCommand:luck.runFile"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "scripts": {
     "clean": "node scripts/clean.mjs",

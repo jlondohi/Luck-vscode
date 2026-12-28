@@ -1,5 +1,5 @@
 import * as assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import * as path from 'node:path';
 
 const root = path.resolve(__dirname, '..', '..', '..');
@@ -51,6 +51,31 @@ describe('extension manifest', () => {
     assert.deepEqual([binding?.command, binding?.key], ['luck.runFile', 'f10']);
     for (const condition of ['editorTextFocus', '!inDebugMode', 'isWorkspaceTrusted', 'resourceScheme == file', '.sql$/i']) {
       assert.ok(binding?.when.includes(condition), condition);
+    }
+  });
+
+  it('guides the first use with commands and images that exist', () => {
+    const { contributes } = readJson('package.json') as {
+      contributes: {
+        commands: { command: string }[];
+        views: Record<string, { id: string }[]>;
+        walkthroughs: { steps: { id: string; media: { image: string } }[] }[];
+      };
+    };
+    const known = [
+      ...contributes.commands.map(({ command }) => command),
+      ...Object.values(contributes.views).flat().map(({ id }) => `${id}.focus`),
+      'workbench.action.files.openFile'
+    ];
+    const steps = contributes.walkthroughs.flatMap((walkthrough) => walkthrough.steps);
+    assert.equal(steps.length, 5);
+    for (const { id, media } of steps) {
+      assert.ok(existsSync(path.join(root, media.image)), media.image);
+      for (const texts of [english, spanish]) {
+        const links = [...String(texts[`walkthrough.${id}.description`]).matchAll(/\]\((?:command:)?([^)]+)\)/g)].map((match) => match[1] ?? '');
+        assert.equal(links.length, 1);
+        assert.ok(links.every((link) => link === 'https://github.com/jlondohi/Luck/releases' || known.includes(link)), links.join());
+      }
     }
   });
 
