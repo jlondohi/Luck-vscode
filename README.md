@@ -6,6 +6,14 @@ Runs SQL files from Visual Studio Code through the public command line of
 **Status:** in development, not published. The `main` branch holds the foundation of the project;
 the first features are developed in `release/0.1.0`.
 
+![A SQL file with its parameters and the table of its results in the LUCK panel](images/results.png)
+
+The parameters of the file appear before it runs, with the ones that have no value:
+
+![The value of a parameter being written, with the missing ones marked in the LUCK panel](images/parameters.png)
+
+The data of both images is invented.
+
 ## How it works
 
 The extension starts the command line of LUCK and shows what it reports. It has no database driver,
