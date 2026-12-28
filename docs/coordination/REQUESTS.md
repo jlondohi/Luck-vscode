@@ -106,8 +106,13 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 | 2026-12-25 | Version 1.3.0 waits until the developer finds the extension usable | New needs should be requested before it |
 | 2026-12-25 | LUCK will ask for the missing parameters when a person runs it in a console | None: the extension never gives it a console |
 
-The contract is kept in the repository of LUCK since version 1.1.0: `docs/coordination/COMMAND_LINE_CONTRACT.md`. The
-earlier shared folder was removed on purpose by the developer.
+## Contract
+
+LUCK maintains the contract of its command line in its development repository, which is private, together with the
+commits and the branches named here. The options, the exit codes and the summary are also described in the page of the
+silent mode of its documentation, which users get with version 1.3.0.
+
+- **Accepted version:** 1.3.0. The options that 1.4 and 1.5 add are not used by the extension.
 
 ## Builds of LUCK tested with the extension
 
@@ -119,3 +124,4 @@ earlier shared folder was removed on purpose by the developer.
 | `22f4c4d`, local and not published | Windows and Ubuntu 26.04 (WSL) | Real suite passed, 7 of 7, with the limit of rows |
 | `919dbed`, local and not published | Windows and Ubuntu 26.04 (WSL) | Real suite passed, 7 of 7, with a confirmed cancellation on both |
 | `bac0bcf`, local and not published | Windows and Ubuntu 26.04 (WSL) | Real suite passed, 8 of 8, with the list of parameters and the columns |
+| Local build of 2026-12-28, contract 1.5.0, not published | Windows | Real suite passed, 8 of 8 |
