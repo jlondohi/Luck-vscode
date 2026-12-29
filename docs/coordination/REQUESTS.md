@@ -100,7 +100,7 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 |---|---|
 | Date | 2026-12-28 |
 | From, to | luck-vscode, luck-core |
-| State | VALIDATED with a local build of LUCK, contract 1.6.0; not in its release branch yet |
+| State | CLOSED: validated with a local build of LUCK, contract 1.6.0, and integrated in its release branch |
 | Local priority | High: before the first release |
 | Blocks | Nothing |
 | Pending approvals | None |
@@ -111,8 +111,9 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
   parameters; a file that changed runs nothing; nothing changes without the options.
 - **Agreed:** it is a help for the person and not a control. "No" is the default answer.
 - **Result:** `--list-statements`, `--statements` and `--expect-sha256`. The extension reviews every run and runs one statement
-  with F9. Real suite passed, 9 of 9, on Windows and Ubuntu 26.04. The confirmation of an organization was only simulated.
-- **Next action:** close it when LUCK says that it is AVAILABLE.
+  with F9. Real suite passed, 9 of 9, on Windows and Ubuntu 26.04. The confirmation of an organization was simulated here,
+  and checked by LUCK with the real program.
+- **Next action:** none. Users get it with version 1.3.0 of LUCK.
 
 ## Notices from luck-core
 
