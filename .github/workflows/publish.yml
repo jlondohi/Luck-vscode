@@ -1,0 +1,89 @@
+# Uploads the package of a published release to the Visual Studio Marketplace. It starts only by hand, and
+# it uploads only after the developer approves that version in the page of the run: the environment
+# "marketplace" stops the second job until then. Nothing is built here, and no credential is stored:
+# GitHub proves its identity, and the Marketplace answers with a permission of 15 minutes.
+# The actions are pinned to the commit of their release.
+name: Publish in the Marketplace
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version of the published release, as 1.2.3
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: marketplace
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check the package
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      sha256: ${{ steps.release.outputs.sha256 }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # GitHub creates a missing environment without protection, and then nobody would be asked.
+      - name: Check that the upload waits for the developer
+        run: |
+          reviewers="$(gh api "repos/$GH_REPO/environments/marketplace" --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers[]] | length')"
+          [ "$reviewers" -gt 0 ] || { echo '::error::The environment "marketplace" does not ask for an approval.'; exit 1; }
+      - name: Check the release
+        id: release
+        run: bash .github/scripts/downloadRelease.sh "$VERSION" "$RUNNER_TEMP/release"
+      - name: Tell what is going to be approved
+        env:
+          SHA256: ${{ steps.release.outputs.sha256 }}
+        run: |
+          {
+            echo "## Version $VERSION waits for the approval of the developer"
+            echo
+            echo "Package of the release v$VERSION, SHA-256 \`$SHA256\`."
+            echo
+            echo 'After the approval it is uploaded to the Marketplace, and that version cannot be uploaded again.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: Upload to the Marketplace
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: marketplace
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+      - run: npm ci
+      - name: Download the approved package
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          SHA256: ${{ needs.check.outputs.sha256 }}
+        run: bash .github/scripts/downloadRelease.sh "$VERSION" "$RUNNER_TEMP/release" "$SHA256"
+      - name: Upload the package
+        env:
+          PACKAGE: ${{ steps.release.outputs.file }}
+        run: npx --no-install vsce publish --oidc --packagePath "$PACKAGE"

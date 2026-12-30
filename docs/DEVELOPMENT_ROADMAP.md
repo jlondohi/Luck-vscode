@@ -45,7 +45,7 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-037 | Publish version 0.1.0 together with LUCK 1.3.0 | LUCK 1.3.0, and the authorization of each step | VERIFIED (installed from the Marketplace in a normal VS Code on Windows, with LUCK 1.3.0) |
 | VSC-038 | Run the text of the editor without asking to save it | | VERIFIED (simulated and real command line, on Windows and Linux) |
 | VSC-039 | Tell the installed version of LUCK, and refuse an incompatible contract | Request VSCODE-20261229-004, for version 1.4.0 of LUCK | PENDING |
-| VSC-040 | Publish in the Marketplace from GitHub, without a stored credential | VSC-037, and the policy that the developer creates in the page of the publisher | PENDING |
+| VSC-040 | Publish in the Marketplace from GitHub, without a stored credential | VSC-037, and the policy that the developer creates in the page of the publisher | IMPLEMENTED (checked with the release 0.1.0 without uploading; its first upload is the next version) |
 
 ## Order of the open tasks
 

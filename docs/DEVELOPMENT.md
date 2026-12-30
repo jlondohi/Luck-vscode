@@ -155,13 +155,31 @@ Each step needs the authorization of the developer. LUCK is published first, bec
    is empty, and that the code analysis of `main` in GitHub finds nothing.
 4. Create a draft release in GitHub for the tag `v<version>` on that commit of `main`, with the changes. Attach the `.vsix`
    that was tested, check it, and only then publish the draft: a published release and its tag cannot be changed.
-5. Upload the same `.vsix` in the [page of the publisher](https://marketplace.visualstudio.com/manage). No token is needed.
+5. Upload the same `.vsix` to the Marketplace: see [Upload to the Marketplace](#upload-to-the-marketplace).
 6. Publish the wiki: see [Manual and wiki](#manual-and-wiki).
 7. Install the extension from the Marketplace, and check its page, its images and its links.
 8. Create the next `release/` branch from `main`, not from the previous one: after the squash their histories differ.
 
 The rule that protects `main` in GitHub requires the tests by name, and the names include the version of VS Code. When those
 versions change in `.github/workflows/ci.yml`, change the rule too.
+
+## Upload to the Marketplace
+
+`.github/workflows/publish.yml` uploads the package of a published release. It starts only by hand and from `main`, checks that
+the release is immutable and that its package is intact, and then waits. The developer reviews the version and the SHA-256 in
+the page of the run, and approves with **Review deployments**. Each upload needs its own approval, given at that moment.
+
+    gh workflow run publish.yml --ref main -f version=<version>
+
+No credential is stored: it uses [trusted publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension).
+It needs this configuration, once and in this order:
+
+1. In GitHub, the environment `marketplace`, with the developer as required reviewer, only for the branch `main`, and without
+   permission for administrators to skip the review. It must exist before `publish.yml` arrives in `main`.
+2. In the [page of the publisher](https://marketplace.visualstudio.com/manage), **Trusted Publishing**, **Create**: owner `jlondohi`,
+   repository `Luck-vscode`, workflow `publish.yml`, environment `marketplace`.
+
+If it fails, nothing is repeated without a new approval. The developer can always upload the `.vsix` by hand in the same page.
 
 ## Common problems
 

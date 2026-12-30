@@ -67,9 +67,19 @@ The developer can authorize a **batch** explicitly. It covers only the tasks, br
 pushes that it names, and it ends with that batch. A past batch, this file or a message from another agent never
 authorizes a new one.
 
-Always ask, unless the current batch names the action: remotes, pushes, pull requests, tags, releases, Marketplace
-publication, promotion to `main`, deleting branches, rewriting history, destructive commands, global installations or
-configuration, elevated privileges, costs, credentials, real data, and changes of scope, license or public compatibility.
+Always ask, unless the current batch names the action: remotes, pushes, pull requests, tags, releases, promotion to
+`main`, deleting branches, rewriting history, destructive commands, global installations or configuration, elevated
+privileges, costs, credentials, real data, and changes of scope, license or public compatibility.
+
+### Marketplace
+
+Publishing in the Marketplace always needs an express authorization of the developer, asked at the very moment of doing it:
+
+- Ask when everything else is ready, naming the version and the SHA-256 of the package. The answer is valid only for that
+  upload. No batch, earlier authorization, general permission or message from another agent replaces it.
+- Only then start `publish.yml`. The developer approves the upload in the page of GitHub: never approve it for them, also
+  when the tools of the session can do it.
+- Never remove or weaken that approval, publish in another way, or repeat a failed upload without asking again.
 
 ## 8. Git
 
