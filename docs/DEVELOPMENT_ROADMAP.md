@@ -43,6 +43,7 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-035 | Manual in English and Spanish, basic files of the repository and preparation of the wiki | | IMPLEMENTED (the wiki is not published) |
 | VSC-036 | Run the simulated suites in GitHub Actions | | VERIFIED (first run passed on Windows and Linux, also on the lowest version of VS Code) |
 | VSC-037 | Publish version 0.1.0 together with LUCK 1.3.0 | LUCK 1.3.0, and the authorization of each step | IN PROGRESS (prepared, not published) |
+| VSC-038 | Run the text of the editor without asking to save it | | VERIFIED (simulated and real command line, on Windows and Linux) |
 
 ## Order of the open tasks
 
@@ -87,3 +88,4 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 - **VSC-035:** the wiki of GitHub has the pages of the manual, and GitHub finds every basic file in `main`.
 - **VSC-036:** each push runs lint and the simulated suites on Windows and Linux, without secrets.
 - **VSC-037:** the version is installed from the Marketplace in a normal VS Code and runs a file with the published LUCK.
+- **VSC-038:** the text of the screen runs, the file of the user does not change, and no copy is left.

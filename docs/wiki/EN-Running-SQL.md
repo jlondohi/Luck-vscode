@@ -8,7 +8,7 @@
 | `F9` | **LUCK: Run Statement at Cursor** | Runs only the statement where the cursor is |
 | `F5` | **LUCK: Save Query to a File** | Runs that statement and saves all its rows. See [Results and files](EN-Results.md#saving-every-row) |
 
-The statements of a file are separated by `;`. LUCK reads the file on the disk, so if it has changes, the extension asks to save them first. One file runs at a time in each window.
+The statements of a file are separated by `;`. What runs is the text on the screen, also when it is not saved, and your file does not change. One file runs at a time in each window.
 
 > **What a statement changes in the database is not undone.** There is no automatic rollback, not even if a later statement fails or you cancel.
 

@@ -7,7 +7,7 @@ All notable changes of this extension. The versions follow [Semantic Versioning]
 First version, published as a preview. It needs LUCK 1.3.0 or later.
 
 - Run a SQL file (`F10`) or the statement where the cursor is (`F9`) on an ODBC data source, and see the rows in a table on
-  the right, without leaving files.
+  the right, without leaving files. The text runs as it is on the screen, also when it is not saved.
 - Save every row of a query to a file: CSV in the folder of downloads (`F5`), or CSV, Parquet or NDJSON where you choose
   (`Shift+F5`).
 - Write the parameters of a file in a form that follows the text, tells the missing ones and checks their types. Their

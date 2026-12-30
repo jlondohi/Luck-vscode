@@ -8,7 +8,7 @@
 | `F9` | **LUCK: Ejecutar la sentencia del cursor** | Ejecuta solo la sentencia donde está el cursor |
 | `F5` | **LUCK: Guardar la consulta en un archivo** | Ejecuta esa sentencia y guarda todas sus filas. Consulta [Resultados y archivos](ES-Resultados.md#guardar-todas-las-filas) |
 
-Las sentencias de un archivo se separan con `;`. LUCK lee el archivo del disco, así que si tiene cambios, la extensión pide guardarlos antes. Se ejecuta un archivo a la vez en cada ventana.
+Las sentencias de un archivo se separan con `;`. Se ejecuta el texto que ves en pantalla, aunque no esté guardado, y tu archivo no cambia. Se ejecuta un archivo a la vez en cada ventana.
 
 > **Lo que una sentencia cambia en la base de datos no se deshace.** No hay una reversión automática, ni siquiera si una sentencia posterior falla o si cancelas.
 

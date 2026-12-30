@@ -15,6 +15,8 @@ export interface ParameterQuery {
   readonly choice?: StatementChoice | undefined;
   /** The text of the editor, when it is not the one of the file. */
   readonly text?: string | undefined;
+  /** A file that already has that text. */
+  readonly source?: string | undefined;
   /** Receives each program that is started, so that the caller can end it. */
   readonly onStart?: (process: CliProcess) => void;
 }
@@ -60,7 +62,7 @@ function mergeValues(parameters: readonly SqlParameter[], edits: ReadonlyMap<str
 export async function readValues(
   program: LuckProgram, services: CommandServices, sqlFile: string, query: ParameterQuery = {}
 ): Promise<Map<string, string> | undefined> {
-  const parameters = await listParameters(program, services, sqlFile, services.parameters.get(sqlFile), query);
+  const parameters = await listParameters(program, services, query.source ?? sqlFile, services.parameters.get(sqlFile), query);
   return parameters === undefined ? undefined : mergeValues(parameters, services.edits.get(sqlFile));
 }
 
@@ -80,11 +82,11 @@ export async function readParameters(
   const edits = services.edits.get(sqlFile);
   const chosen = services.parameters.get(sqlFile);
   if (edits.size === 0 && query.text === undefined) {
-    return listParameters(program, services, sqlFile, chosen, query);
+    return listParameters(program, services, query.source ?? sqlFile, chosen, query);
   }
   const { folder } = await createRunFolder(storageFolder);
   try {
-    let source = sqlFile;
+    let source = query.source ?? sqlFile;
     if (query.text !== undefined) {
       source = path.join(folder, 'text.sql');
       await writeFile(source, query.text, { flag: 'wx', mode: 0o600 });

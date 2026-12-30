@@ -18,7 +18,7 @@
 | The name of the data source of each folder, and the path of the parameter file of each `.sql` file | The private storage of VS Code | You choose others |
 | The path of LUCK and the other settings | Your VS Code settings | You change them |
 
-LUCK gives the rows in a file. The extension uses a private temporary folder for each run, without encryption, and deletes it when the run ends, also if it fails. In the same way, LUCK receives there the values of the parameters, and the text that you have not saved, to find its parameters. If VS Code closes in the middle of a run, the folder stays until a later run deletes it, after one day.
+LUCK gives the rows in a file. The extension uses a private temporary folder for each run, without encryption, and deletes it when the run ends, also if it fails. In the same way, LUCK receives there the values of the parameters, and the text that you have not saved, to find its parameters or to run it. If VS Code closes in the middle of a run, the folder stays until a later run deletes it, after one day.
 
 What you save with `F5` or `Shift+F5` is a normal file of yours.
 

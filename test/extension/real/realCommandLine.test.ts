@@ -204,6 +204,25 @@ describe('real command line of LUCK', () => {
     assert.equal(runner.starts, starts);
   });
 
+  it('runs a text that is not saved, with its parameters and its cursor', async function () {
+    if ((await requireExecutable(services))?.canChooseStatements !== true) {
+      this.skip();
+    }
+    const uri = await openFile('sin guardar.sql', 'select 1 as a;\n');
+    const editor = vscode.window.activeTextEditor;
+    assert.ok(editor);
+    await editor.edit((edit) => {
+      edit.insert(new vscode.Position(1, 0), "select {texto:str} as b, '😀' as c;\n");
+    });
+    services.edits.set(uri.fsPath, '{texto:str}', 'niño');
+    editor.selection = new vscode.Selection(1, 2, 1, 2);
+    assert.equal((await fileRunner.runStatement())?.kind, 'completed');
+    assert.deepEqual(services.results.shown?.map(({ table }) => table?.rows), [[['niño', '😀']]]);
+    assert.equal(readFileSync(uri.fsPath, 'utf8'), 'select 1 as a;\n');
+    assert.deepEqual(readdirSync(path.join(storageFolder, 'runs')), []);
+    await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
+  });
+
   it('tells a data source that does not exist', async () => {
     await services.dataSource.set('LUCK_NO_SUCH_SOURCE');
     assert.equal((await run('demo.sql', 'select 1 as a;\n'))?.kind, 'not-connected');

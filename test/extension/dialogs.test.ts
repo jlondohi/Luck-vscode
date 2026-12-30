@@ -47,23 +47,28 @@ describe('dialogs', () => {
     return vscode.window.showTextDocument(vscode.Uri.file(sqlFile));
   }
 
-  it('saves and runs only when the question is accepted', async () => {
-    const editor = await openFile();
+  it('saves the changes of the parameter file only when the question is accepted', async () => {
+    const { document } = await openFile();
+    const parameterFile = path.join(folder, 'report.sqlp');
+    writeFileSync(parameterFile, '{}\n');
+    await services.parameters.set(document.uri.fsPath, parameterFile);
+    const editor = await vscode.window.showTextDocument(vscode.Uri.file(parameterFile), { preview: false });
     await editor.edit((edit) => {
-      edit.insert(new vscode.Position(0, 0), '-- changed\n');
+      edit.insert(new vscode.Position(0, 0), '# changed\n');
     });
     const rejected = answerWith(undefined);
     await withWindow({ showWarningMessage: rejected.dialog }, async () => {
-      assert.equal(await runner.runActiveFile(), undefined);
+      assert.equal(await runner.runActiveFile(document.uri), undefined);
     });
     assert.deepEqual(rejected.calls[0]?.[1], { modal: true });
     assert.equal(luck.runs.length, 0);
     assert.equal(editor.document.isDirty, true);
 
     await withWindow({ showWarningMessage: answerWith('Save and Run').dialog }, async () => {
-      assert.equal((await runner.runActiveFile())?.kind, 'completed');
+      assert.equal((await runner.runActiveFile(document.uri))?.kind, 'completed');
     });
-    assert.match(readFileSync(sqlFile, 'utf8'), /^-- changed/);
+    assert.match(readFileSync(parameterFile, 'utf8'), /^# changed/);
+    await vscode.commands.executeCommand('workbench.action.closeAllEditors');
   });
 
   it('stops the program with the cancel button of the progress', async () => {

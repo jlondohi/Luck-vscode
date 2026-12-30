@@ -18,7 +18,7 @@
 | El nombre de la fuente de datos de cada carpeta, y la ruta del archivo de parámetros de cada archivo `.sql` | El almacenamiento privado de VS Code | Cuando eliges otros |
 | La ruta de LUCK y los demás ajustes | Tu configuración de VS Code | Cuando los cambias |
 
-LUCK entrega las filas en un archivo. La extensión usa una carpeta temporal privada para cada ejecución, sin cifrar, y la borra cuando termina, también si falla. De la misma forma, LUCK recibe ahí los valores de los parámetros, y el texto que no has guardado, para encontrar sus parámetros. Si VS Code se cierra en mitad de una ejecución, la carpeta queda hasta que una ejecución posterior la borra, pasado un día.
+LUCK entrega las filas en un archivo. La extensión usa una carpeta temporal privada para cada ejecución, sin cifrar, y la borra cuando termina, también si falla. De la misma forma, LUCK recibe ahí los valores de los parámetros, y el texto que no has guardado, para encontrar sus parámetros o ejecutarlo. Si VS Code se cierra en mitad de una ejecución, la carpeta queda hasta que una ejecución posterior la borra, pasado un día.
 
 Lo que guardas con `F5` o `Shift+F5` es un archivo normal tuyo.
 

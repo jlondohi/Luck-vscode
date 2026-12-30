@@ -1,4 +1,4 @@
-import { stat } from 'node:fs/promises';
+import { stat, writeFile } from 'node:fs/promises';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { buildRunArguments, isValidDataSource, savedFormats, type SavedFormat, type StatementChoice } from '../cli/cliArguments';
@@ -79,6 +79,10 @@ type RunMode = 'file' | 'statement' | 'save' | 'save-as';
 /** What a run uses, once everything was checked. */
 interface RunRequest {
   readonly document: vscode.TextDocument;
+  /** The file that LUCK reads: the one of the document, or a private copy of a text that is not saved. */
+  readonly source: string;
+  /** The version of the text that runs. */
+  readonly version: number;
   readonly program: LuckProgram;
   readonly dataSource: string;
   readonly parameterFile: string | undefined;
@@ -291,14 +295,46 @@ export class FileRunner implements vscode.Disposable {
     const stored = this.services.dataSource.get();
     const dataSource =
       stored !== undefined && isValidDataSource(stored) ? stored : await selectDataSource(this.services);
-    if (dataSource === undefined || !(await this.ensureSaved(document))) {
+    if (dataSource === undefined) {
       return undefined;
     }
     const parameterFile = this.services.parameters.get(document.uri.fsPath);
     if (parameterFile !== undefined && !(await this.ensureParameters(parameterFile))) {
       return undefined;
     }
-    const reviewed = await this.review(document, program, dataSource, onlyStatement);
+    // What is on the screen now is what runs, although it changes later. The editor has the cursor.
+    const { version } = document;
+    const editor = [vscode.window.activeTextEditor, ...vscode.window.visibleTextEditors].find((item) => item?.document === document);
+    const cursor = editor?.selection.active;
+    if (!document.isDirty) {
+      return this.runText({ document, source: document.uri.fsPath, version, program, dataSource, parameterFile }, mode, cursor);
+    }
+    // As the window of LUCK: the text runs without saving the file of the user.
+    let copy: RunFolder | undefined;
+    try {
+      copy = await createRunFolder(this.storageFolder);
+      const source = path.join(copy.folder, path.basename(document.uri.fsPath));
+      await writeFile(source, document.getText(), { flag: 'wx', mode: 0o600 });
+      return await this.runText({ document, source, version, program, dataSource, parameterFile }, mode, cursor);
+    } catch {
+      // The error is not logged: its text can hold the paths.
+      this.services.log.error('Run: the text that is not saved could not be prepared');
+      void vscode.window.showErrorMessage(vscode.l10n.t('The run could not be started. Nothing was executed.'));
+      return undefined;
+    } finally {
+      if (copy !== undefined) {
+        await removeRunFolder(copy.folder).catch(() => {
+          this.services.log.warn('Run: its temporary files could not be deleted yet');
+        });
+      }
+    }
+  }
+
+  private async runText(
+    text: Omit<RunRequest, 'choice' | 'statement' | 'save'>, mode: RunMode, cursor: vscode.Position | undefined
+  ): Promise<RunOutcome | undefined> {
+    const { document, program } = text;
+    const reviewed = await this.review(text, mode === 'file' ? undefined : { cursor });
     if (reviewed === undefined) {
       return undefined;
     }
@@ -309,7 +345,7 @@ export class FileRunner implements vscode.Disposable {
         return undefined;
       }
     }
-    const request = { document, program, dataSource, parameterFile, ...reviewed, save };
+    const request = { ...text, ...reviewed, save };
     const ended = await this.runWithProgress(request);
     // Nothing ran: the usual reason is a parameter without a value, which is written in its view.
     if (ended?.outcome.kind !== 'refused' || !program.canListParameters || !(await this.askForValues(request))) {
@@ -352,47 +388,45 @@ export class FileRunner implements vscode.Disposable {
    * LUCK refuse a file that changed since then. Returns undefined when nothing has to run.
    */
   private async review(
-    document: vscode.TextDocument, program: LuckProgram, dataSource: string, onlyStatement: boolean
+    { document, source, program, dataSource }: Pick<RunRequest, 'document' | 'source' | 'program' | 'dataSource'>,
+    only: { readonly cursor: vscode.Position | undefined } | undefined
   ): Promise<Pick<RunRequest, 'choice' | 'statement'> | undefined> {
     if (!program.canChooseStatements) {
       return { choice: undefined, statement: undefined };
     }
-    const sqlFile = document.uri.fsPath;
-    const names = [toDetail(path.basename(sqlFile)), toDetail(dataSource)] as const;
+    const names = [toDetail(path.basename(source)), toDetail(dataSource)] as const;
     const list = await vscode.window.withProgress(
       { location: vscode.ProgressLocation.Window, title: vscode.l10n.t('LUCK: reviewing the statements') },
-      () => this.reviews.get(program, sqlFile, dataSource)
+      () => this.reviews.get(program, source, dataSource)
     );
     if (list === undefined) {
-      if (onlyStatement) {
+      if (only !== undefined) {
         void vscode.window.showErrorMessage(vscode.l10n.t('LUCK could not read the statements of {0}. Nothing was executed.', names[0]));
         return undefined;
       }
       return (await confirmWithoutReview(...names)) ? { choice: undefined, statement: undefined } : undefined;
     }
     let statement: ListedStatement | undefined;
-    if (onlyStatement) {
-      // The editor and not the document has the cursor. It is read now: saving can move the text.
-      const editor = [vscode.window.activeTextEditor, ...vscode.window.visibleTextEditors].find((item) => item?.document === document);
-      const cursor = editor?.selection.active;
+    if (only !== undefined) {
+      const { cursor } = only;
       statement = cursor && statementAt(list, { line: cursor.line + 1, column: cursor.character + 1 });
       if (statement === undefined) {
         void vscode.window.showInformationMessage(vscode.l10n.t('There is no statement where the cursor is.'));
         return undefined;
       }
     }
-    const source = list.dataSourceName === null ? names[1] : toDetail(list.dataSourceName);
-    if (!(await confirmReview(list, statement === undefined ? list.statements : [statement], runName(document, statement), source))) {
+    const sourceName = list.dataSourceName === null ? names[1] : toDetail(list.dataSourceName);
+    if (!(await confirmReview(list, statement === undefined ? list.statements : [statement], runName(document, statement), sourceName))) {
       return undefined;
     }
     return { choice: { sha256: list.sha256, numbers: statement && [statement.number] }, statement };
   }
 
   /** Takes the user to the values that are missing or not valid. Returns whether there are any. */
-  private async askForValues({ document, program, choice }: RunRequest): Promise<boolean> {
+  private async askForValues({ document, source, program, choice }: RunRequest): Promise<boolean> {
     let parameters: SqlParameter[] | undefined;
     try {
-      parameters = await readParameters(program, this.services, document.uri.fsPath, this.storageFolder, { choice });
+      parameters = await readParameters(program, this.services, document.uri.fsPath, this.storageFolder, { choice, source });
     } catch {
       // The message of the refused run is shown instead.
       this.services.log.warn('Run: the parameters could not be read');
@@ -468,7 +502,7 @@ export class FileRunner implements vscode.Disposable {
   }
 
   private async execute(
-    { document, program, dataSource, parameterFile, choice, statement, save }: RunRequest,
+    { document, source, version, program, dataSource, parameterFile, choice, statement, save }: RunRequest,
     token: vscode.CancellationToken
   ): Promise<EndedRun | undefined> {
     const { log, runner, results, diagnostics, edits } = this.services;
@@ -485,7 +519,7 @@ export class FileRunner implements vscode.Disposable {
       files = await createRunFolder(this.storageFolder);
       let usedFile = parameterFile;
       if (program.canListParameters && edits.get(sqlFile).size > 0) {
-        const values = await readValues(program, this.services, sqlFile, { choice });
+        const values = await readValues(program, this.services, sqlFile, { choice, source });
         if (values === undefined) {
           throw new Error('The values of the parameters are not known');
         }
@@ -493,7 +527,7 @@ export class FileRunner implements vscode.Disposable {
         await writeValues(usedFile, values);
       }
       const args = buildRunArguments({
-        sqlFile, dataSource, summaryFile: files.summaryFile, parameterFile: usedFile, stopOnInput: program.canStop, choice,
+        sqlFile: source, dataSource, summaryFile: files.summaryFile, parameterFile: usedFile, stopOnInput: program.canStop, choice,
         output: {
           folder: files.outputFolder, format: save?.format ?? 'csv',
           // A saved query has every row.
@@ -505,8 +539,6 @@ export class FileRunner implements vscode.Disposable {
       }
       this.cancelled = false;
       diagnostics.clear(document.uri);
-      // Changed again after it was saved: the lines of the editor are not the ones that run.
-      const version = isUnsaved(document) ? undefined : document.version;
       let exit: CliExit;
       try {
         // The folder of the run, and not the one of the project, whose files could affect the program.

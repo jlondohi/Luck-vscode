@@ -71,17 +71,30 @@ describe('run of the active file', () => {
     }
   });
 
-  it('does not run changes that the user does not save', async () => {
+  it('runs the text of the screen without saving the file, and leaves no copy of it', async () => {
     const editor = await openFile();
     await editor.edit((edit) => {
-      edit.insert(new vscode.Position(0, 0), '-- changed\n');
+      edit.insert(new vscode.Position(0, 0), '-- niño 😀\n');
     });
-    assert.equal(await createRunner(() => Promise.resolve(false)).runActiveFile(), undefined);
-    assert.equal(luck.runs.length, 0);
+    const text = editor.document.getText();
+    const read: string[] = [];
+    luck.onStart = ([option, ...args]) => {
+      if (option === '--list-statements') {
+        read.push(readFileSync(args[0] ?? '', 'utf8'));
+      } else if (option === '--silent') {
+        read.push(readFileSync(valueOf(args, '--path'), 'utf8'));
+      }
+    };
+    finishWith(1, [{ status: 'failed', line: 2, error: 'x' }]);
+    // The runner of the tests fails if anything asks to save.
+    assert.equal((await createRunner().runActiveFile())?.kind, 'statement-failed');
+    assert.deepEqual(read, [text, text]);
+    assert.equal(path.basename(valueOf(luck.runs[0]?.args ?? [], '--path')), 'my report.SQL');
     assert.equal(editor.document.isDirty, true);
-
-    assert.equal((await createRunner(() => Promise.resolve(true)).runActiveFile())?.kind, 'completed');
-    assert.match(readFileSync(sqlFile, 'utf8'), /^-- changed/);
+    assert.equal(readFileSync(sqlFile, 'utf8'), 'select 1;\n');
+    assert.deepEqual(leftFiles(), []);
+    // The mark is in the line of the text that ran.
+    assert.deepEqual(marks().map(({ range }) => range.start.line), [1]);
   });
 
   it('runs the file of the button, also when another editor or the log is the active one', async () => {
