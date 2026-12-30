@@ -8,8 +8,7 @@ import { requireExecutable, selectExecutable } from '../../src/commands/executab
 import { selectParameterFile } from '../../src/commands/parameterCommands';
 import { FileRunner } from '../../src/commands/runCommands';
 import { readExecutablePath, saveExecutablePath } from '../../src/configuration/extensionSettings';
-import { statement, summaryText } from '../fixtures';
-import { SimulatedLuck, valueOf } from './simulatedLuck';
+import { SimulatedLuck } from './simulatedLuck';
 import { createTestServices, type TestServices } from './testServices';
 import { answerWith, withWindow } from './windowAnswers';
 
@@ -181,43 +180,5 @@ describe('dialogs', () => {
     assert.equal(services.parameters.get(document.uri.fsPath), undefined);
     await withWindow({ showOpenDialog: answerWith([parameterFile]).dialog }, () => selectParameterFile(services));
     assert.equal(services.parameters.get(document.uri.fsPath), parameterFile.fsPath);
-  });
-
-  it('opens the chosen file among several results, from the button of the message', async () => {
-    await openFile();
-    luck.onRun = (args, end) => {
-      const output = valueOf(args, '--output');
-      mkdirSync(output);
-      const statements = [1, 2].map((number) => {
-        const file = path.join(output, `report-0${number}.csv`);
-        writeFileSync(file, 'id\n1\n');
-        return statement({ number, output: file });
-      });
-      writeFileSync(valueOf(args, '--summary'), summaryText(0, statements));
-      end(0);
-    };
-    await runner.runActiveFile();
-    await withWindow({ showQuickPick: answerWith(undefined).dialog }, () => services.results.open());
-    assert.equal(vscode.window.activeTextEditor?.document.uri.fsPath, vscode.Uri.file(sqlFile).fsPath);
-
-    const opened = new Promise<string>((resolve) => {
-      const listener = vscode.window.onDidChangeActiveTextEditor((editor) => {
-        const name = path.basename(editor?.document.uri.fsPath ?? '');
-        if (name.endsWith('.csv')) {
-          listener.dispose();
-          resolve(name);
-        }
-      });
-    });
-    await withWindow(
-      {
-        showInformationMessage: answerWith('Open Results').dialog,
-        showQuickPick: answerWith((items: vscode.QuickPickItem[]) => items[1]).dialog
-      },
-      async () => {
-        await runner.runActiveFile();
-        assert.equal(await opened, 'report-02.csv');
-      }
-    );
   });
 });

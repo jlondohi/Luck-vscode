@@ -1,19 +1,26 @@
 import { randomBytes } from 'node:crypto';
 import * as vscode from 'vscode';
-import { readCsv, type CsvTable } from './csvReader';
-import { describeReason, type RunResults, type SavedResult } from './runResults';
+import type { CsvTable } from './csvReader';
+import { describeReason, type RunResults, type ShownResult } from './runResults';
 
 export const resultsViewId = 'luck.results';
 /** Used only by the links of the view: they are not in the manifest, so the palette has no entry for them. */
 const showCommand = 'luck.results.show';
-const openCommand = 'luck.results.openFile';
+const copyCommand = 'luck.results.copy';
 
 const pageRows = 200;
 const maxCellLength = 1000;
+const copiedMessageMs = 5000;
 
 /** Every text of the page goes through here: the values and the names come from the database. */
 export function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+}
+
+/** The table as a spreadsheet pastes it: a value with a tab or a line break goes between quotes. */
+export function toClipboard({ columns, rows }: CsvTable): string {
+  const field = (text: string): string => (/[\t\r\n"]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text);
+  return [columns, ...rows].map((row) => row.map(field).join('\t')).join('\r\n');
 }
 
 function link(command: string, args: readonly number[], text: string, attributes = ''): string {
@@ -47,28 +54,26 @@ const style = `
  */
 export class ResultsView implements vscode.WebviewViewProvider, vscode.Disposable {
   private view: vscode.WebviewView | undefined;
-  private saved: readonly SavedResult[] = [];
   private selected = 0;
   private page = 0;
-  private table: CsvTable | undefined;
-  /** Counts the changes, so that a slow read does not replace a later one. */
-  private change = 0;
   private readonly subscriptions: vscode.Disposable;
 
-  constructor(private readonly results: RunResults, private readonly log: vscode.LogOutputChannel) {
+  constructor(private readonly results: RunResults) {
     this.subscriptions = vscode.Disposable.from(
       results.onDidChange(() => {
         void this.showRun();
       }),
-      vscode.commands.registerCommand(showCommand, (index: unknown, page: unknown) => this.show(index, page)),
-      vscode.commands.registerCommand(openCommand, (index: unknown) => this.openFile(index)),
+      vscode.commands.registerCommand(showCommand, (index: unknown, page: unknown) => {
+        this.show(index, page);
+      }),
+      vscode.commands.registerCommand(copyCommand, (index: unknown) => this.copy(index)),
       vscode.window.registerWebviewViewProvider(resultsViewId, this)
     );
   }
 
   resolveWebviewView(view: vscode.WebviewView): void {
     this.view = view;
-    view.webview.options = { enableScripts: false, enableForms: false, enableCommandUris: [showCommand, openCommand], localResourceRoots: [] };
+    view.webview.options = { enableScripts: false, enableForms: false, enableCommandUris: [showCommand, copyCommand], localResourceRoots: [] };
     view.onDidDispose(() => {
       this.view = undefined;
     });
@@ -79,53 +84,33 @@ export class ResultsView implements vscode.WebviewViewProvider, vscode.Disposabl
     this.subscriptions.dispose();
   }
 
-  /** Shows the first file of a run that has just ended, and leaves the focus where it is. */
+  /** Shows the first rows of a run that has just ended, and leaves the focus where it is. */
   private async showRun(): Promise<void> {
-    this.change += 1;
-    const { change } = this;
-    const saved = await this.results.files();
-    if (change !== this.change) {
-      return;
-    }
-    this.saved = saved;
-    this.table = undefined;
-    await this.show(0, 0);
-    if (saved.length > 0) {
+    this.selected = 0;
+    this.page = 0;
+    this.render();
+    if (this.results.shown?.length) {
       await vscode.commands.executeCommand(`${resultsViewId}.focus`, { preserveFocus: true });
     }
   }
 
-  private async show(index: unknown, page: unknown): Promise<void> {
-    const result = this.saved[Number(index)];
-    if (result === undefined && this.saved.length > 0) {
+  private show(index: unknown, page: unknown): void {
+    const result = this.results.shown?.[Number(index)];
+    if (result === undefined) {
       // A link of the page never asks for it.
       return;
     }
-    this.change += 1;
-    const { change } = this;
-    let table = result !== undefined && this.selected === index ? this.table : undefined;
-    if (table === undefined && result !== undefined) {
-      try {
-        table = await readCsv(result.file, result.statement.separator);
-      } catch {
-        // Without the error, whose text has the path.
-        this.log.warn('Results: a file could not be read');
-      }
-    }
-    if (change !== this.change) {
-      return;
-    }
-    this.selected = result === undefined ? 0 : Number(index);
-    this.table = table;
-    const lastPage = Math.max(0, Math.ceil((table?.rows.length ?? 0) / pageRows) - 1);
+    const lastPage = Math.max(0, Math.ceil((result.table?.rows.length ?? 0) / pageRows) - 1);
+    this.selected = Number(index);
     this.page = Number.isInteger(page) ? Math.min(Math.max(Number(page), 0), lastPage) : 0;
     this.render();
   }
 
-  private async openFile(index: unknown): Promise<void> {
-    const result = this.saved[Number(index)];
-    if (result !== undefined) {
-      await this.results.openFile(result.file);
+  private async copy(index: unknown): Promise<void> {
+    const table = this.results.shown?.[Number(index)]?.table;
+    if (table !== undefined) {
+      await vscode.env.clipboard.writeText(toClipboard(table));
+      vscode.window.setStatusBarMessage(vscode.l10n.t('LUCK: rows copied: {0}', table.rows.length), copiedMessageMs);
     }
   }
 
@@ -147,14 +132,16 @@ export class ResultsView implements vscode.WebviewViewProvider, vscode.Disposabl
   }
 
   private body(): string {
-    const result = this.saved[this.selected];
-    if (result === undefined) {
-      return `<p>${escapeHtml(vscode.l10n.t('Run a SQL file to see its rows here.'))}</p>`;
+    const { shown } = this.results;
+    const result = shown?.[this.selected];
+    if (shown === undefined || result === undefined) {
+      const text = shown === undefined ? vscode.l10n.t('Run a SQL file to see its rows here.') : vscode.l10n.t('The last run has no rows.');
+      return `<p>${escapeHtml(text)}</p>`;
     }
-    const statements = this.saved.map(({ title, statement }, index) =>
+    const statements = shown.map(({ title, isPartial }, index) =>
       link(
         showCommand, [index, 0],
-        statement.truncated ? vscode.l10n.t('{0}, partial', title) : title,
+        isPartial ? vscode.l10n.t('{0}, partial', title) : title,
         index === this.selected ? ' aria-current="true"' : ''
       )
     );
@@ -162,30 +149,32 @@ export class ResultsView implements vscode.WebviewViewProvider, vscode.Disposabl
       `<li>${escapeHtml(vscode.l10n.t('Column {0}', column))}: ${escapeHtml(describeReason(textNumber))}</li>`
     );
     return `<nav aria-label="${escapeHtml(vscode.l10n.t('Results of the last run'))}">${statements.join('')}</nav>
-${this.table === undefined ? `<p>${escapeHtml(vscode.l10n.t('The file of this result could not be read.'))}</p>` : this.tableBody(result, this.table)}
+${result.table === undefined ? `<p>${escapeHtml(vscode.l10n.t('The rows of this statement could not be shown. Save them in a file to see them.'))}</p>` : this.tableBody(result, result.table)}
 ${notes.length === 0 ? '' : `<ul>${notes.join('')}</ul>`}`;
   }
 
-  private tableBody({ title, rows, statement }: SavedResult, table: CsvTable): string {
+  private tableBody({ title, isPartial, statement }: ShownResult, table: CsvTable): string {
+    const count = table.rows.length;
     const first = this.page * pageRows;
     const shown = table.rows.slice(first, first + pageRows);
     const pages: string[] = [];
     if (this.page > 0) {
       pages.push(link(showCommand, [this.selected, this.page - 1], vscode.l10n.t('Previous rows')));
     }
-    if (first + pageRows < table.rows.length) {
+    if (first + pageRows < count) {
       pages.push(link(showCommand, [this.selected, this.page + 1], vscode.l10n.t('Next rows')));
     }
-    const status = [rows];
-    if (table.rows.length > pageRows) {
+    const status = [
+      isPartial
+        ? vscode.l10n.t('First {0} rows (partial result: there are more)', count)
+        : vscode.l10n.t('Rows: {0}', count)
+    ];
+    if (count > pageRows) {
       status.push(vscode.l10n.t('Showing {0} to {1}.', first + 1, first + shown.length));
-    }
-    if (table.hasMore) {
-      status.push(vscode.l10n.t('The table has only the first {0} rows of the file.', table.rows.length));
     }
     const header = table.columns.map((name) => `<th scope="col" title="${escapeHtml(name)}">${escapeHtml(name)}</th>`);
     const lines = shown.map((values, index) => `<tr><th scope="row">${first + index + 1}</th>${values.map((value, column) => cell(value, statement.columns?.[column]?.numeric === true)).join('')}</tr>`);
-    return `<nav aria-label="${escapeHtml(vscode.l10n.t('Rows'))}"><span>${escapeHtml(status.filter((text) => text !== '').join(' · '))}</span>${pages.join('')}${link(openCommand, [this.selected], vscode.l10n.t('Open the CSV file'))}</nav>
+    return `<nav aria-label="${escapeHtml(vscode.l10n.t('Rows'))}"><span>${escapeHtml(status.join(' · '))}</span>${pages.join('')}${count === 0 ? '' : link(copyCommand, [this.selected], vscode.l10n.t('Copy the table'))}</nav>
 <div class="rows" tabindex="0" role="region" aria-label="${escapeHtml(title)}">
 <table><thead><tr><th scope="col">${escapeHtml(vscode.l10n.t('Row'))}</th>${header.join('')}</tr></thead>
 <tbody>${lines.join('\n')}</tbody></table></div>`;

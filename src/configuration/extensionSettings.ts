@@ -1,5 +1,4 @@
 import * as vscode from 'vscode';
-import { highestLimit } from '../cli/cliArguments';
 import { fileKey } from '../cli/parameterFile';
 import { userInteger, userNames, userText } from './userValue';
 
@@ -27,12 +26,14 @@ export function readExtraVariables(): string[] {
 /** The limit of the window of LUCK, before its user changes it. */
 const defaultMaxRows = 10_000;
 
-/** The most rows that each statement saves, or undefined when the user removed the limit with 0. */
-export function readMaxRows(): number | undefined {
-  const rows = userInteger(vscode.workspace.getConfiguration(settingsSection).inspect('maxRows'), {
-    minimum: 0, maximum: highestLimit, fallback: defaultMaxRows
+/** The table lives in memory. To get every row, a query is saved in a file. */
+const highestMaxRows = 100_000;
+
+/** The most rows that the table shows for each statement. */
+export function readMaxRows(): number {
+  return userInteger(vscode.workspace.getConfiguration(settingsSection).inspect('maxRows'), {
+    minimum: 1, maximum: highestMaxRows, fallback: defaultMaxRows
   });
-  return rows === 0 ? undefined : rows;
 }
 
 /** The part of the storage of a workspace that the selection uses. */

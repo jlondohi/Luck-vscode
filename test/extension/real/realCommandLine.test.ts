@@ -1,5 +1,5 @@
 import * as assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
@@ -9,7 +9,6 @@ import { requireExecutable } from '../../../src/commands/executableCommands';
 import { listDataSources } from '../../../src/commands/dataSourceCommands';
 import { readParameters } from '../../../src/commands/parameterValues';
 import { FileRunner } from '../../../src/commands/runCommands';
-import { readCsv } from '../../../src/results/csvReader';
 import type { RunOutcome } from '../../../src/summary/runOutcome';
 import { createTestServices, type TestServices } from '../testServices';
 import { answerWith, withWindow } from '../windowAnswers';
@@ -42,6 +41,7 @@ describe('real command line of LUCK', () => {
   let runner: CountingRunner;
   let services: TestServices;
   let fileRunner: FileRunner;
+  let storageFolder: string;
 
   beforeEach(async () => {
     folder = mkdtempSync(path.join(tmpdir(), 'luck real ñ-'));
@@ -49,7 +49,8 @@ describe('real command line of LUCK', () => {
     runner = new CountingRunner(new GuardedRunner(new ProcessRunner(), () => vscode.workspace.isTrusted));
     services = createTestServices(runner);
     await services.dataSource.set(dataSource);
-    fileRunner = new FileRunner(services, path.join(folder, 'storage'), () => Promise.resolve(false));
+    storageFolder = path.join(folder, 'storage');
+    fileRunner = new FileRunner(services, storageFolder, () => Promise.resolve(false));
   });
 
   afterEach(async () => {
@@ -83,12 +84,8 @@ describe('real command line of LUCK', () => {
     const outcome = await run('consulta año.sql', "-- synthetic\nselect 'Bogotá, niño' as texto, 7 * 6 as calculo;\n");
     assert.equal(outcome?.kind, 'completed');
     assert.deepEqual(outcome.statements.map(({ line, rows }) => [line, rows]), [[2, 1]]);
-    await services.results.open();
-    const document = vscode.window.activeTextEditor?.document;
-    assert.equal(path.extname(document?.uri.fsPath ?? ''), '.csv');
-    // The separator depends on the system, so only the values are checked.
-    const row = document?.lineAt(1).text ?? '';
-    assert.ok(row.includes('Bogotá, niño') && row.endsWith('42'), row);
+    // Exactly the values: the separator depends on the system, and LUCK tells it.
+    assert.deepEqual(services.results.shown?.map(({ table }) => table?.rows), [[['Bogotá, niño', '42']]]);
   });
 
   it('marks the line of the statement that failed and runs nothing after it', async () => {
@@ -116,8 +113,7 @@ describe('real command line of LUCK', () => {
     writeFileSync(parameterFile, "'{year}': '2026'\n");
     await services.parameters.set(uri.fsPath, parameterFile);
     assert.equal((await fileRunner.runActiveFile())?.kind, 'completed');
-    await services.results.open();
-    assert.equal(vscode.window.activeTextEditor?.document.lineAt(1).text, '2026');
+    assert.deepEqual(services.results.shown?.map(({ table }) => table?.rows), [[['2026']]]);
   });
 
   it('limits the rows and tells which results are partial', async function () {
@@ -151,9 +147,9 @@ describe('real command line of LUCK', () => {
     const outcome = await fileRunner.runActiveFile();
     assert.equal(outcome?.kind, 'completed');
     assert.deepEqual(outcome.statements[0]?.columns, [{ name: 'texto', numeric: false }, { name: 'n', numeric: true }]);
-    const [saved] = await services.results.files();
-    assert.ok(saved?.statement.separator);
-    assert.deepEqual((await readCsv(saved.file, saved.statement.separator)).rows, [[text, '5']]);
+    const [shown] = services.results.shown ?? [];
+    assert.ok(shown?.statement.separator);
+    assert.deepEqual(shown.table?.rows, [[text, '5']]);
   });
 
   it('runs only the statement of the cursor, and asks before a risky one', async function () {
@@ -169,12 +165,25 @@ describe('real command line of LUCK', () => {
     const outcome = await fileRunner.runStatement();
     assert.equal(outcome?.kind, 'completed');
     assert.deepEqual(outcome.statements.map(({ number, line }) => [number, line]), [[3, 2]]);
-    const [saved] = await services.results.files();
-    assert.deepEqual(saved && (await readCsv(saved.file, saved.statement.separator)).rows, [['3']]);
+    assert.deepEqual(services.results.shown?.map(({ table }) => table?.rows), [[['3']]]);
+
+    // Every row in a file, although the table would show only two.
+    const downloads = path.join(folder, 'downloads');
+    mkdirSync(downloads);
+    await settings().update('maxRows', 2, vscode.ConfigurationTarget.Global);
+    const saver = new FileRunner({ ...services, downloadsFolder: () => downloads }, storageFolder, () => Promise.resolve(false));
+    await openFile('guardar.sql', 'select 1 as n union all select 2 union all select 3;\n');
+    assert.equal((await saver.saveStatement(undefined, false))?.kind, 'completed');
+    await settings().update('maxRows', undefined, vscode.ConfigurationTarget.Global);
+    assert.equal(readFileSync(path.join(downloads, 'guardar-01.csv'), 'utf8').trim().split(/\r?\n/).length, 4);
+    assert.deepEqual(readdirSync(path.join(storageFolder, 'runs')), []);
+    await vscode.window.showTextDocument(uri);
 
     const starts = runner.starts;
     for (const run of [() => fileRunner.runActiveFile(uri), () => fileRunner.runStatement(uri)]) {
-      editor.selection = new vscode.Selection(2, 0, 2, 0);
+      const current = vscode.window.activeTextEditor;
+      assert.ok(current);
+      current.selection = new vscode.Selection(2, 0, 2, 0);
       const warnings = answerWith(undefined);
       await withWindow({ showWarningMessage: warnings.dialog }, async () => {
         assert.equal(await run(), undefined);

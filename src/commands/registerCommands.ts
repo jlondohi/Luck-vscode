@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { resultsViewId } from '../results/resultsView';
 import { createDataSourceStatus, selectDataSource } from './dataSourceCommands';
 import { selectExecutable } from './executableCommands';
 import { selectParameterFile } from './parameterCommands';
@@ -15,7 +16,9 @@ export function registerCommands(context: vscode.ExtensionContext, services: Com
     new ParametersView(services, storageFolder),
     vscode.commands.registerCommand('luck.runFile', (target: unknown) => fileRunner.runActiveFile(target)),
     vscode.commands.registerCommand('luck.runStatement', (target: unknown) => fileRunner.runStatement(target)),
-    vscode.commands.registerCommand('luck.openResults', () => services.results.open()),
+    vscode.commands.registerCommand('luck.saveQuery', (target: unknown) => fileRunner.saveStatement(target, false)),
+    vscode.commands.registerCommand('luck.saveQueryAs', (target: unknown) => fileRunner.saveStatement(target, true)),
+    vscode.commands.registerCommand('luck.openResults', () => vscode.commands.executeCommand(`${resultsViewId}.focus`)),
     vscode.commands.registerCommand('luck.showLog', () => {
       services.log.show();
     }),

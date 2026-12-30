@@ -1,3 +1,4 @@
+import * as path from 'node:path';
 import * as vscode from 'vscode';
 import type { CommandServices } from '../../src/commands/services';
 import { DataSourceSelection, ParameterSelection, type SelectionStore } from '../../src/configuration/extensionSettings';
@@ -46,6 +47,7 @@ export function createTestServices(runner: CliRunner): TestServices {
     diagnostics,
     // Nothing of the computer that runs the tests is offered.
     searchFolders: () => [],
+    downloadsFolder: () => path.join(__dirname, 'no-such-folder'),
     dispose: () => {
       log.dispose();
       dataSource.dispose();

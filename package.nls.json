@@ -9,7 +9,7 @@
   "command.saveParameters.title": "Save Parameters As...",
   "command.discardParameters.title": "Discard Written Values",
   "command.editParameter.title": "Edit Value",
-  "command.openResults.title": "Open Results of the Last Run",
+  "command.openResults.title": "Show Results of the Last Run",
   "command.showLog.title": "Show Log",
   "command.selectExecutable.title": "Select Program",
   "command.selectDataSource.title": "Select Data Source",
@@ -17,7 +17,7 @@
   "view.results.name": "Results",
   "configuration.executablePath.description": "Absolute path of the command line program of LUCK: Luck-cli.exe on Windows, Luck on Linux. Only the user settings can set it, and the program cannot be inside the open workspace.",
   "configuration.environmentVariables.description": "Names of more environment variables that LUCK can receive, for ODBC drivers that need them. Write only the names, never the values.",
-  "configuration.maxRows.description": "The most rows that each statement saves. 0 saves every row, which can fill the disk with a very large result. It does not change the limit of the LUCK window, and it needs a version of LUCK with the option --limit.",
+  "configuration.maxRows.description": "The most rows that the table shows for each statement. They are kept in memory, without files. To get every row, save the query to a file. It does not change the limit of the LUCK window.",
   "walkthrough.title": "Get started with Luck - SQL Runner",
   "walkthrough.description": "Run your SQL files on ODBC data sources and see their results in a table.",
   "walkthrough.install.title": "Install LUCK",
@@ -32,5 +32,8 @@
   "walkthrough.run.description": "Open a .sql file and press F10, or the run button of its editor. The whole file runs, and what it changes in the database is not undone.\n[Open a File](command:workbench.action.files.openFile)",
   "walkthrough.icon.image": "The logo of LUCK: a wolf that howls at the moon.",
   "walkthrough.parameters.image": "The LUCK panel with a parameter without a value and the box to write it.",
-  "walkthrough.results.image": "A SQL file with the table of its results in the LUCK panel."
+  "walkthrough.results.image": "A SQL file with the table of its results in the LUCK panel.",
+  "command.saveQuery.title": "Save Query to a File",
+  "command.saveQueryAs.title": "Save Query to a File As...",
+  "view.results.container": "LUCK Results"
 }

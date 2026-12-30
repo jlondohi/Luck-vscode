@@ -47,7 +47,9 @@ describe('extension manifest', () => {
       contributes: { keybindings: { command: string; key: string; when: string }[] };
     };
     const { keybindings } = contributes;
-    assert.deepEqual(keybindings.map(({ command, key }) => [command, key]), [['luck.runFile', 'f10'], ['luck.runStatement', 'f9']]);
+    assert.deepEqual(keybindings.map(({ command, key }) => [command, key]), [
+      ['luck.runFile', 'f10'], ['luck.runStatement', 'f9'], ['luck.saveQuery', 'f5'], ['luck.saveQueryAs', 'shift+f5']
+    ]);
     for (const condition of ['editorTextFocus', '!inDebugMode', 'isWorkspaceTrusted', 'resourceScheme == file', '.sql$/i']) {
       assert.ok(keybindings.every(({ when }) => when.includes(condition)), condition);
     }

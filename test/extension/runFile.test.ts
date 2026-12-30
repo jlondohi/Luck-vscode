@@ -1,5 +1,5 @@
 import * as assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
@@ -203,7 +203,7 @@ describe('run of the active file', () => {
     const runner = createRunner();
     try {
       await withWindow({ showInformationMessage: messages.dialog }, async () => {
-        for (const value of [undefined, 3, 0]) {
+        for (const value of [undefined, 3, 0, 100_001]) {
           await settings().update('maxRows', value, vscode.ConfigurationTarget.Global);
           await runner.runActiveFile();
         }
@@ -212,11 +212,9 @@ describe('run of the active file', () => {
       await settings().update('maxRows', undefined, vscode.ConfigurationTarget.Global);
     }
     const limits = luck.runs.map(({ args }) => (args.includes('--limit') ? valueOf(args, '--limit') : undefined));
-    assert.deepEqual(limits, ['10000', '3', undefined]);
+    assert.deepEqual(limits, ['10000', '3', '10000', '10000']);
     assert.match(String(messages.calls[0]?.[0]), /Partial results.*: 1\./);
-    const [partial, whole] = await services.results.list();
-    assert.match(partial?.description ?? '', /3 \(partial/);
-    assert.equal(whole?.description, 'Rows: 1');
+    assert.deepEqual(services.results.shown?.map(({ isPartial }) => isPartial), [true, false]);
   });
 
   it('runs without a limit on an older program, and says it once', async () => {
@@ -231,7 +229,7 @@ describe('run of the active file', () => {
     assert.ok(luck.runs.every(({ args }) => !args.includes('--limit') && !args.includes('--stop-on-stdin')));
     assert.ok(luck.runs.every(({ stopOnInput }) => stopOnInput !== true));
     assert.equal(warnings.calls.length, 1);
-    assert.match(String(warnings.calls[0]?.[0]), /cannot limit the rows/);
+    assert.match(String(warnings.calls[0]?.[0]), /reads every row/);
     await withWindow({ showWarningMessage: warnings.dialog }, async () => {
       assert.equal(await runner.runStatement(), undefined);
     });
@@ -383,44 +381,82 @@ describe('run of the active file', () => {
     assert.deepEqual(marks(), []);
   });
 
-  it('opens the rows of the last run, but no file outside its folder', async () => {
+  /** Every file that is left in the private storage. */
+  function leftFiles(): string[] {
+    const storage = path.join(folder, 'storage');
+    return readdirSync(storage, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map(({ name }) => name);
+  }
+
+  it('keeps the rows in memory and leaves no file, however the run ends', async () => {
     await openFile();
     finishWith(0, [{ output: 'rows-01.csv', rows: 1 }, { number: 2, output: '../outside.csv' }]);
-    await createRunner().runActiveFile();
-    await services.results.open();
-    assert.equal(path.basename(vscode.window.activeTextEditor?.document.uri.fsPath ?? ''), 'rows-01.csv');
-    await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+    const runner = createRunner();
+    await runner.runActiveFile();
+    // The second file is outside the folder of the run: it is never read.
+    assert.deepEqual(services.results.shown?.map(({ table }) => table?.rows), [[['1']], undefined]);
+    assert.deepEqual(leftFiles(), []);
 
-    finishWith(0, [{ output: '../outside.csv' }]);
-    await openFile();
-    await createRunner().runActiveFile();
-    await services.results.open();
-    assert.equal(vscode.window.activeTextEditor?.document.uri.fsPath, vscode.Uri.file(sqlFile).fsPath);
+    finishWith(1, [{ output: 'rows-01.csv', rows: 1 }, { number: 2, status: 'failed', error: 'x' }]);
+    assert.equal((await runner.runActiveFile())?.kind, 'statement-failed');
+    assert.equal(services.results.shown.length, 1);
+    assert.deepEqual(leftFiles(), []);
+
+    // Forced to end while it was writing.
+    luck.onRun = (args, end) => {
+      mkdirSync(valueOf(args, '--output'));
+      writeFileSync(path.join(valueOf(args, '--output'), 'rows-01.csv'), 'id\n1');
+      end(null);
+    };
+    assert.equal((await runner.runActiveFile())?.kind, 'unknown');
+    assert.deepEqual(services.results.shown, []);
+    assert.deepEqual(leftFiles(), []);
   });
 
-  it('names each column that was saved as text, and why', async () => {
-    await openFile();
-    finishWith(0, [
-      {
-        output: 'rows-01.csv', rows: 1,
-        warnings: [
-          { column: 'total $(x)', textNumber: 'too-many-digits' },
-          { column: 'año', textNumber: 'not-finite' },
-          { column: 'c', textNumber: 'not-convertible' },
-          { column: 'd', textNumber: 'later-reason' }
-        ]
-      },
-      { number: 2, output: '../outside.csv', warnings: [{ column: 'hidden', textNumber: 'not-finite' }] }
-    ]);
-    await createRunner().runActiveFile();
-    const [file, ...columns] = await services.results.list();
-    assert.equal(file?.detail, 'rows-01.csv');
-    assert.deepEqual(columns.map(({ label }) => label.replace(/^\S+ /, '')), ['total $ (x)', 'año', 'c', 'd']);
-    assert.equal(new Set(columns.map(({ description }) => description)).size, 4);
+  it('saves every row where the user can find it, without showing them', async () => {
+    const editor = await openFile();
+    editor.selection = new vscode.Selection(0, 0, 0, 0);
+    const downloads = path.join(folder, 'Downloads');
+    mkdirSync(downloads);
+    writeFileSync(path.join(downloads, 'rows-01.csv'), 'of the user');
+    services = { ...services, downloadsFolder: () => downloads };
+    finishWith(0, [{ output: 'rows-01.csv', rows: 1 }]);
+    const messages = answerWith(undefined);
+    await withWindow({ showInformationMessage: messages.dialog }, async () => {
+      assert.equal((await createRunner().saveStatement(undefined, false))?.kind, 'completed');
+    });
+    const [run] = luck.runs;
+    assert.ok(run);
+    assert.equal(run.args.includes('--limit'), false);
+    assert.equal(valueOf(run.args, '--statements'), '1');
+    assert.equal(readFileSync(path.join(downloads, 'rows-01 (1).csv'), 'utf8'), 'id\n1\n');
+    assert.equal(readFileSync(path.join(downloads, 'rows-01.csv'), 'utf8'), 'of the user');
+    assert.equal(services.results.shown, undefined);
+    const [text, ...buttons] = messages.calls[0] ?? [];
+    assert.match(String(text), /^Saved 1 rows in .*rows-01 \(1\)\.csv$/);
+    assert.deepEqual(buttons, ['Open', 'Show in Folder']);
+    assert.deepEqual(leftFiles(), []);
+  });
 
-    // One file, but the list is shown so that the columns are seen before it opens.
-    await acceptFirst(services.results.open());
-    assert.equal(path.basename(vscode.window.activeTextEditor?.document.uri.fsPath ?? ''), 'rows-01.csv');
+  it('asks where to save, and runs nothing without an answer or with another format', async () => {
+    const editor = await openFile();
+    editor.selection = new vscode.Selection(0, 0, 0, 0);
+    const runner = createRunner();
+    const target = path.join(folder, 'chosen.parquet');
+    for (const answer of [undefined, vscode.Uri.file(path.join(folder, 'chosen.txt'))]) {
+      await withWindow({ showSaveDialog: answerWith(answer).dialog, showErrorMessage: answerWith(undefined).dialog }, async () => {
+        assert.equal(await runner.saveStatement(undefined, true), undefined);
+      });
+    }
+    assert.equal(luck.runs.length, 0);
+    finishWith(0, [{ output: 'rows-01.parquet', rows: 1 }]);
+    const messages = answerWith(undefined);
+    // Without a folder of downloads, F5 also asks.
+    await withWindow({ showSaveDialog: answerWith(vscode.Uri.file(target)).dialog, showInformationMessage: messages.dialog }, async () => {
+      assert.equal((await runner.saveStatement(undefined, false))?.kind, 'completed');
+    });
+    assert.equal(valueOf(luck.runs[0]?.args ?? [], '--format'), 'parquet');
+    assert.ok(existsSync(target));
+    assert.deepEqual(messages.calls[0]?.slice(1), ['Show in Folder']);
   });
 
   /** Accepts the first option of the list that a command shows. */

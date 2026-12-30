@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
-import { ResultsView } from '../../src/results/resultsView';
+import { ResultsView, toClipboard } from '../../src/results/resultsView';
 import { RunResults } from '../../src/results/runResults';
 import type { StatementResult } from '../../src/summary/runSummary';
 import { statement } from '../fixtures';
@@ -44,7 +44,7 @@ describe('table of results', () => {
     });
     try {
       await withWindow({ registerWebviewViewProvider: () => nothing }, () => {
-        view = new ResultsView(results, log);
+        view = new ResultsView(results);
         return Promise.resolve();
       });
     } finally {
@@ -80,7 +80,7 @@ describe('table of results', () => {
       });
     });
     try {
-      results.set({ folder, summaryFile: '', outputFolder }, statements);
+      await results.load({ folder, summaryFile: '', outputFolder }, statements, 10_000);
       await shown;
     } finally {
       Object.assign(vscode.commands, { executeCommand });
@@ -112,9 +112,9 @@ describe('table of results', () => {
     assert.equal(html.split('&#60;img').length - 1, 5);
     assert.match(html, /default-src 'none'; style-src 'nonce-[0-9a-f]{32}';"/);
     assert.equal(options.enableScripts, false);
-    assert.deepEqual(options.enableCommandUris, ['luck.results.show', 'luck.results.openFile']);
+    assert.deepEqual(options.enableCommandUris, ['luck.results.show', 'luck.results.copy']);
     const links = [...html.matchAll(/href="([^"?]+)/g)].map((match) => match[1]);
-    assert.ok(links.length > 0 && links.every((target) => target === 'command:luck.results.show' || target === 'command:luck.results.openFile'));
+    assert.ok(links.length > 0 && links.every((target) => target === 'command:luck.results.show' || target === 'command:luck.results.copy'));
   });
 
   it('changes the statement and the page', async () => {
@@ -127,7 +127,7 @@ describe('table of results', () => {
     assert.doesNotMatch(page.webview.html, /Next rows/);
 
     await show(1, 0);
-    assert.match(page.webview.html, /Rows: 450 \(partial result: there are more\) · Showing 1 to 200\./);
+    assert.match(page.webview.html, /First 450 rows \(partial result: there are more\) · Showing 1 to 200\./);
     assert.match(page.webview.html, /Next rows/);
     assert.doesNotMatch(page.webview.html, /Previous rows|v201</);
     await show(1, 2);
@@ -152,9 +152,26 @@ describe('table of results', () => {
     const outside = path.join(folder, 'outside.csv');
     writeFileSync(outside, 'secret\n1\n');
     await finish([{ text: 'a\n1\n' }, { text: '', values: { output: outside } }]);
-    assert.doesNotMatch(page.webview.html, /Statement 2/);
     await show(1, 0);
+    assert.match(page.webview.html, /could not be shown/);
     assert.doesNotMatch(page.webview.html, /secret/);
+  });
+
+  it('names each column that is kept as text, and why', async () => {
+    const reasons = ['too-many-digits', 'not-finite', 'not-convertible', 'later-reason'];
+    await finish([{ text: 'a\n1\n', values: { warnings: reasons.map((textNumber, index) => ({ column: `c${index}`, textNumber })) } }]);
+    const notes = [...page.webview.html.matchAll(/<li>Column c\d: ([^<]+)<\/li>/g)].map((match) => match[1]);
+    assert.equal(new Set(notes).size, 4);
+  });
+
+  it('copies the table as a spreadsheet reads it', () => {
+    const table = { columns: ['a', 'b'], rows: [['1', 'x\ty'], ['say "hi"', '']], hasMore: false, bytes: 0 };
+    assert.equal(toClipboard(table), 'a\tb\r\n1\t"x\ty"\r\n"say ""hi"""\t');
+  });
+
+  it('tells a run without rows', async () => {
+    await results.load({ folder, summaryFile: '', outputFolder: path.join(folder, 'output') }, [statement()], 10);
+    assert.match(page.webview.html, /The last run has no rows/);
   });
 
   it('is a view of the window', async () => {

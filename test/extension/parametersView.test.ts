@@ -109,8 +109,7 @@ describe('view of the parameters', () => {
     assert.equal((await new FileRunner(services, storage).runActiveFile())?.kind, 'completed');
     assert.deepEqual(JSON.parse(used), { '{a}': "O'Brien\n😀" });
     const files = readdirSync(storage, { recursive: true, encoding: 'utf8' });
-    assert.deepEqual(files.filter((file) => file.endsWith('.sqlp')), []);
-    assert.equal(files.filter((file) => file.endsWith('summary.json')).length, 1);
+    assert.deepEqual(files, ['runs']);
   });
 
   /** LUCK refuses the run while the parameter has no valid value. */

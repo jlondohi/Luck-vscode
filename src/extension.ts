@@ -1,4 +1,5 @@
 import { homedir } from 'node:os';
+import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { ProcessRunner } from './cli/cliRunner';
 import { searchFolders } from './cli/findPrograms';
@@ -22,7 +23,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const results = new RunResults(log);
   const parameters = new ParameterSelection(context.workspaceState);
   const edits = new ParameterEdits();
-  context.subscriptions.push(log, dataSource, parameters, edits, diagnostics, results, new ResultsView(results, log));
+  context.subscriptions.push(log, dataSource, parameters, edits, diagnostics, results, new ResultsView(results));
   registerCommands(context, {
     log,
     runner,
@@ -31,6 +32,7 @@ export function activate(context: vscode.ExtensionContext): void {
     edits,
     results,
     diagnostics,
-    searchFolders: () => searchFolders(process.env, process.platform, homedir())
+    searchFolders: () => searchFolders(process.env, process.platform, homedir()),
+    downloadsFolder: () => path.join(homedir(), 'Downloads')
   });
 }

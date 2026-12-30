@@ -28,34 +28,24 @@ describe('run folders', () => {
     assert.equal(path.dirname(first.outputFolder), first.folder);
   });
 
-  it('deletes the other old runs when one of them is in use', async () => {
-    const names = [3000, 2000, 1000].map((age) => `${Date.now() - age}-aaaaaa`);
-    for (const name of names) {
+  it('deletes only what was left more than a day ago, also when one cannot be deleted', async () => {
+    const hourMs = 60 * 60 * 1000;
+    const [inUse, old, recent] = [50, 49, 1].map((hours) => `${Date.now() - hours * hourMs}-aaaaaa`) as [string, string, string];
+    for (const name of [inUse, old, recent, 'something else']) {
       addRun(name, true);
     }
     const remove = (folder: string): Promise<void> => {
-      if (path.basename(folder) === names[1]) {
+      if (path.basename(folder) === inUse) {
         return Promise.reject(new Error('EBUSY'));
       }
       rmSync(folder, { recursive: true });
       return Promise.resolve();
     };
-    await assert.rejects(pruneRunFolders(storage, 1, remove), AggregateError);
-    assert.deepEqual(readdirSync(path.join(storage, 'runs')).sort(), names.slice(1));
-  });
-
-  it('deletes only old runs that ended', async () => {
-    const now = Date.now();
-    addRun('1000000000000-aaaaaa', false);
-    addRun(`${now - 3000}-bbbbbb`, true);
-    addRun(`${now - 2000}-cccccc`, false);
-    addRun(`${now - 1000}-dddddd`, true);
-    addRun('something else', true);
-    await pruneRunFolders(storage, 1);
-    assert.deepEqual(
-      readdirSync(path.join(storage, 'runs')).sort(),
-      [`${now - 2000}-cccccc`, `${now - 1000}-dddddd`, 'something else'].sort()
-    );
+    await assert.rejects(pruneRunFolders(storage, remove), AggregateError);
+    const left = () => readdirSync(path.join(storage, 'runs')).sort();
+    assert.deepEqual(left(), [inUse, recent, 'something else'].sort());
+    await pruneRunFolders(storage);
+    assert.deepEqual(left(), [recent, 'something else'].sort());
   });
 
   it('accepts only the files that the run saved', async () => {
@@ -70,7 +60,8 @@ describe('run folders', () => {
     // A junction needs no privileges on Windows; Linux ignores the type.
     symlinkSync(outside, path.join(outputFolder, 'link'), 'junction');
 
-    assert.equal(await isSavedOutput(outputFolder, path.join(outputFolder, 'año-01.csv')), true);
+    assert.equal(await isSavedOutput(outputFolder, path.join(outputFolder, 'año-01.csv'), 'csv'), true);
+    assert.equal(await isSavedOutput(outputFolder, path.join(outputFolder, 'año-01.csv'), 'parquet'), false);
     for (const refused of [
       path.join(outside, 'año-01.csv'),
       `${outputFolder}${path.sep}..${path.sep}outside${path.sep}año-01.csv`,
@@ -83,11 +74,11 @@ describe('run folders', () => {
       'año-01.csv',
       ''
     ]) {
-      assert.equal(await isSavedOutput(outputFolder, refused), false, refused);
+      assert.equal(await isSavedOutput(outputFolder, refused, 'csv'), false, refused);
     }
   });
 
   it('accepts a storage that does not exist yet', async () => {
-    await pruneRunFolders(path.join(storage, 'missing'), 1);
+    await pruneRunFolders(path.join(storage, 'missing'));
   });
 });

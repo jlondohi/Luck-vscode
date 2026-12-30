@@ -6,11 +6,19 @@ export interface CsvTable {
   readonly rows: readonly (readonly string[])[];
   /** The file has more rows than the ones read. */
   readonly hasMore: boolean;
+  /** How much of the file was read. */
+  readonly bytes: number;
 }
 
-/** The table is for reading: the whole file can always be opened. */
-export const shownRows = 10_000;
-const maxBytes = 32 * 1024 * 1024;
+export interface CsvOptions {
+  /** The separator that LUCK told, if any. */
+  readonly separator?: string | null;
+  /** The most rows to read. */
+  readonly limit: number;
+  readonly maxBytes?: number;
+}
+
+const maxFileBytes = 64 * 1024 * 1024;
 /** LUCK writes `;` where the decimal separator of the system is a comma. */
 const separators = [',', ';'] as const;
 const sampleRecords = 50;
@@ -71,15 +79,12 @@ export function detectSeparator(text: string, isCut = false): string {
   return best.separator;
 }
 
-/**
- * Reads the beginning of a saved file. The caller has already checked its path. `known` is the
- * separator that LUCK told, if any.
- */
-export async function readCsv(file: string, known?: string | null): Promise<CsvTable> {
+/** Reads the beginning of a saved file. The caller has already checked its path. */
+export async function readCsv(file: string, { separator: known, limit, maxBytes = maxFileBytes }: CsvOptions): Promise<CsvTable> {
   const handle = await open(file, 'r');
   try {
     const { size } = await handle.stat();
-    const buffer = Buffer.alloc(Math.min(size, maxBytes));
+    const buffer = Buffer.alloc(Math.min(size, maxBytes, maxFileBytes));
     let length = 0;
     while (length < buffer.length) {
       const { bytesRead } = await handle.read(buffer, length, buffer.length - length, length);
@@ -92,8 +97,8 @@ export async function readCsv(file: string, known?: string | null): Promise<CsvT
     const text = new TextDecoder('utf-8').decode(buffer.subarray(0, length));
     const separator = separators.find((value) => value === known) ?? detectSeparator(text, isCut);
     // The header, and one more row to know whether there are more.
-    const [columns = [], ...rows] = parseCsv(text, separator, shownRows + 2, isCut);
-    return { columns, rows: rows.slice(0, shownRows), hasMore: isCut || rows.length > shownRows };
+    const [columns = [], ...rows] = parseCsv(text, separator, limit + 2, isCut);
+    return { columns, rows: rows.slice(0, limit), hasMore: isCut || rows.length > limit, bytes: length };
   } finally {
     await handle.close();
   }

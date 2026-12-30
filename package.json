@@ -55,6 +55,18 @@
         "icon": "$(play-circle)"
       },
       {
+        "command": "luck.saveQuery",
+        "title": "%command.saveQuery.title%",
+        "category": "LUCK",
+        "icon": "$(save)"
+      },
+      {
+        "command": "luck.saveQueryAs",
+        "title": "%command.saveQueryAs.title%",
+        "category": "LUCK",
+        "icon": "$(save-as)"
+      },
+      {
         "command": "luck.selectParameterFile",
         "title": "%command.selectParameterFile.title%",
         "category": "LUCK",
@@ -106,6 +118,13 @@
           "title": "LUCK",
           "icon": "$(database)"
         }
+      ],
+      "secondarySidebar": [
+        {
+          "id": "luckResults",
+          "title": "%view.results.container%",
+          "icon": "$(table)"
+        }
       ]
     },
     "views": {
@@ -113,15 +132,15 @@
         {
           "id": "luck.parameters",
           "name": "%view.parameters.name%",
-          "icon": "$(symbol-parameter)",
-          "initialSize": 1
-        },
+          "icon": "$(symbol-parameter)"
+        }
+      ],
+      "luckResults": [
         {
           "type": "webview",
           "id": "luck.results",
           "name": "%view.results.name%",
-          "icon": "$(table)",
-          "initialSize": 3
+          "icon": "$(table)"
         }
       ]
     },
@@ -164,6 +183,14 @@
         {
           "command": "luck.runStatement",
           "when": "isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
+        },
+        {
+          "command": "luck.saveQuery",
+          "when": "isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
+        },
+        {
+          "command": "luck.saveQueryAs",
+          "when": "isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
         }
       ],
       "editor/context": [
@@ -171,6 +198,11 @@
           "command": "luck.runStatement",
           "when": "isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i",
           "group": "navigation@9"
+        },
+        {
+          "command": "luck.saveQuery",
+          "when": "isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i",
+          "group": "navigation@10"
         }
       ]
     },
@@ -183,6 +215,16 @@
       {
         "command": "luck.runStatement",
         "key": "f9",
+        "when": "editorTextFocus && !inDebugMode && isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
+      },
+      {
+        "command": "luck.saveQuery",
+        "key": "f5",
+        "when": "editorTextFocus && !inDebugMode && isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
+      },
+      {
+        "command": "luck.saveQueryAs",
+        "key": "shift+f5",
         "when": "editorTextFocus && !inDebugMode && isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
       }
     ],
@@ -209,8 +251,8 @@
           "type": "integer",
           "scope": "machine",
           "default": 10000,
-          "minimum": 0,
-          "maximum": 2147483646,
+          "minimum": 1,
+          "maximum": 100000,
           "description": "%configuration.maxRows.description%"
         }
       }

@@ -9,7 +9,7 @@
   "command.saveParameters.title": "Guardar parámetros como...",
   "command.discardParameters.title": "Descartar valores escritos",
   "command.editParameter.title": "Editar valor",
-  "command.openResults.title": "Abrir resultados de la última ejecución",
+  "command.openResults.title": "Mostrar resultados de la última ejecución",
   "command.showLog.title": "Mostrar registro",
   "command.selectExecutable.title": "Seleccionar programa",
   "command.selectDataSource.title": "Seleccionar fuente de datos",
@@ -17,7 +17,7 @@
   "view.results.name": "Resultados",
   "configuration.executablePath.description": "Ruta absoluta del programa de línea de comandos de LUCK: Luck-cli.exe en Windows, Luck en Linux. Solo se puede definir en la configuración de usuario, y el programa no puede estar dentro del área de trabajo abierta.",
   "configuration.environmentVariables.description": "Nombres de otras variables de entorno que LUCK puede recibir, para los controladores ODBC que las necesiten. Escribe solo los nombres, nunca los valores.",
-  "configuration.maxRows.description": "Máximo de filas que guarda cada sentencia. Con 0 se guardan todas, lo que puede llenar el disco si el resultado es muy grande. No cambia el límite de la ventana de LUCK, y necesita una versión de LUCK con la opción --limit.",
+  "configuration.maxRows.description": "Máximo de filas que muestra la tabla para cada sentencia. Se guardan en memoria, sin archivos. Para obtener todas las filas, guarda la consulta en un archivo. No cambia el límite de la ventana de LUCK.",
   "walkthrough.title": "Primeros pasos con Luck - SQL Runner",
   "walkthrough.description": "Ejecuta tus archivos SQL en fuentes de datos ODBC y mira los resultados en una tabla.",
   "walkthrough.install.title": "Instala LUCK",
@@ -32,5 +32,8 @@
   "walkthrough.run.description": "Abre un archivo .sql y pulsa F10, o el botón de ejecutar de su editor. Se ejecuta el archivo completo, y lo que cambie en la base de datos no se deshace.\n[Abrir un archivo](command:workbench.action.files.openFile)",
   "walkthrough.icon.image": "El logo de LUCK: un lobo que aúlla a la luna.",
   "walkthrough.parameters.image": "El panel LUCK con un parámetro sin valor y el cuadro para escribirlo.",
-  "walkthrough.results.image": "Un archivo SQL con la tabla de sus resultados en el panel LUCK."
+  "walkthrough.results.image": "Un archivo SQL con la tabla de sus resultados en el panel LUCK.",
+  "command.saveQuery.title": "Guardar la consulta en un archivo",
+  "command.saveQueryAs.title": "Guardar la consulta en un archivo como...",
+  "view.results.container": "Resultados de LUCK"
 }
