@@ -1,0 +1,39 @@
+# Resultados y archivos
+
+[Inicio](Home.md) · [English](EN-Results.md)
+
+Después de ejecutar, las filas aparecen a la derecha, en **LUCK: Resultados**. No queda ningún archivo en tu disco.
+
+![La tabla de resultados, a la derecha del editor](images/es/results.png)
+
+- **Un enlace por cada sentencia** que devolvió filas. Elígelo para verlas.
+- **200 filas cada vez.** Usa **Filas siguientes** y **Filas anteriores**.
+- **Los valores largos** se recortan. Deja el ratón sobre uno para leer más.
+- **Copiar la tabla** copia todas las filas leídas, con los nombres de las columnas, para pegarlas en una hoja de cálculo.
+
+Una ejecución nueva reemplaza los resultados de la anterior. Si cierras la vista, ejecuta **LUCK: Mostrar resultados de la última ejecución**.
+
+## Resultados parciales
+
+La tabla lee como máximo 10.000 filas de cada sentencia, y dice **resultado parcial** cuando hay más. Cámbialo con el [ajuste](ES-Configuracion-y-atajos.md#ajustes) `luck.maxRows`. El límite protege tu memoria: no hace más ligera la consulta para la base de datos y, sin `ORDER BY`, no dice qué filas llegan primero.
+
+## Números que quedan como texto
+
+Cuando una columna tiene números con demasiados dígitos, o valores que no son números, LUCK la entrega como texto para no perder nada. Una nota debajo de la tabla dice la columna y el motivo.
+
+## Guardar todas las filas
+
+| Tecla | Comando | Qué hace |
+|---|---|---|
+| `F5` | **LUCK: Guardar la consulta en un archivo** | Guarda la consulta del cursor como CSV en tu carpeta de Descargas |
+| `Shift+F5` | **LUCK: Guardar la consulta en un archivo como...** | Pregunta el lugar y el formato: CSV, Parquet o NDJSON |
+
+Las dos ejecutan la consulta, guardan **todas** sus filas, sea cual sea el límite de la tabla, y no las muestran. Un mensaje dice dónde está el archivo, con botones para abrirlo o mostrar su carpeta.
+
+- `F5` nunca reemplaza un archivo: si el nombre existe, añade un número, como `informe-01 (1).csv`.
+- El CSV se separa con `;` si el sistema escribe los decimales con coma, y con `,` en otro caso.
+- LUCK lee todo el resultado en memoria antes de escribir el archivo, así que uno muy grande necesita memoria suficiente.
+
+---
+
+[← Parámetros](ES-Parametros.md) · [Inicio](Home.md) · [Configuración y atajos →](ES-Configuracion-y-atajos.md)

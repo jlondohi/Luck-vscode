@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Manual
+    url: https://github.com/jlondohi/Luck-vscode/wiki
+    about: Installation, use and troubleshooting, in English and Spanish / Instalación, uso y solución de problemas, en inglés y español
+  - name: LUCK
+    url: https://github.com/jlondohi/Luck/issues
+    about: Problems that also happen in the LUCK window / Problemas que ocurren también en la ventana de LUCK

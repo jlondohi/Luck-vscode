@@ -1,0 +1,209 @@
+# Requests between luck-vscode and luck-core
+
+Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the states.
+
+## VSCODE-20261225-001: limit the rows saved by each statement
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-25 |
+| From, to | luck-vscode, luck-core |
+| State | CLOSED: validated with build `22f4c4d`, and available in `release/1.3.0_c` of LUCK at `81f0b24` |
+| Local priority | Medium |
+| Blocks | Nothing |
+| Pending approvals | None: the developer approved it in the session of LUCK |
+
+- **Description:** an option of the command line for the most rows saved by each statement, and a field of the summary that
+  tells when rows were left out.
+- **Acceptance criteria:** correct counts with one row less, the same and one more than the limit; no change without the
+  option; invalid values refused with code 2; assertions still check every row; a new version of the contract.
+- **Agreement, in contract 1.1.0:** `--limit N`, from 1, only with `--silent` and `--output`; `truncated` in
+  every statement; `rows` stays the number of rows saved; assertions use the total; `schemaVersion` stays 1.
+- **Limits:** the query costs the same on the server, and an assertion still reads every row.
+- **Result:** the setting `luck.maxRows` (10,000 by default, 0 for no limit). Real suite passed on Windows and Linux.
+- **Next action:** none. Users get the option with version 1.3.0 of LUCK, without a date yet; until then, older versions save every row.
+
+## VSCODE-20261225-002: cancel a run on Windows with a confirmed result
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-25 |
+| From, to | luck-vscode, luck-core |
+| State | CLOSED: validated with build `919dbed`, and available in `release/1.3.0_c` of LUCK at `8f867f1` |
+| Local priority | Medium |
+| Blocks | Nothing: with older versions the extension ends the program and says that the result is unknown |
+| Pending approvals | None |
+
+- **Description:** a public way to ask LUCK to stop on Windows, as SIGINT does on Linux.
+- **Acceptance criteria:** the cancel reaches the driver, code 130, a summary with the statement `stopped`; defined results
+  for early, late and repeated requests; no change without the option.
+- **Agreement, in contract 1.2.0:** `--stop-on-stdin`; the line `stop` cancels; the end of the input does nothing.
+- **Limit:** with `sleep`, the Impala driver confirms the cancel only when the query ends. The forced end is still needed.
+- **Result:** the extension uses the option when `--help` has it, on Windows and Linux, and keeps the forced end. Real suite
+  passed on both.
+- **Next action:** none. Users get the option with version 1.3.0 of LUCK.
+
+## VSCODE-20261225-003: list the parameters of a SQL file
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-25 |
+| From, to | luck-vscode, luck-core |
+| State | CLOSED: validated with build `bac0bcf`, contract 1.3.0, and available in `release/1.3.0_c` of LUCK at `aa3fd10` |
+| Local priority | Medium |
+| Blocks | Nothing |
+| Pending approvals | None |
+
+- **Description:** the parameters of a file with their type, default, value and problem, as JSON, without connecting.
+- **Acceptance criteria:** the same parameters and problems as a run; values never logged; an empty list is not an error.
+- **Agreement, in contract 1.3.0:** `--list-params FILE.sql`, alone or with `--params-file`. Any text between
+  braces in one line counts as a parameter, as in a run, also inside quotes and optimizer hints.
+- **Limits:** the output has the values, so it is private. A backslash that the database may refuse is not reported.
+- **JSON as a parameter file:** not reliable in versions before `--list-params` for some characters; exact since then.
+- **Next action:** none. Users get it with version 1.3.0 of LUCK.
+
+## VSCODE-20261225-004: describe each saved file in the summary
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-25 |
+| From, to | luck-vscode, luck-core |
+| State | CLOSED: validated with build `bac0bcf`, contract 1.3.0, and available in `release/1.3.0_c` of LUCK at `aa3fd10` |
+| Local priority | Medium |
+| Blocks | Nothing: the separator can be guessed from the header |
+| Pending approvals | None |
+
+- **Description:** the separator and the columns of each saved file.
+- **Acceptance criteria:** correct with both separators, unusual or repeated names, and results without rows.
+- **Agreement, in contract 1.3.0:** `separator` and `columns` with `name` and `numeric`. Repeated names are
+  numbered; numbers kept as text and columns without values are not numeric.
+- **Next action:** none. Users get it with version 1.3.0 of LUCK.
+
+## CORE-20261225-001: name the extension "Luck - SQL Runner"
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-25 |
+| From, to | luck-core, luck-vscode |
+| State | CLOSED: applied, and checked by luck-core |
+| Local priority | High: before the first publication |
+| Blocks | Nothing |
+| Pending approvals | None: the developer confirmed the name and the identifier `JulianDLondono.luck-vscode` |
+
+- **Description:** the application is now "Luck - SQL Client", and the extension would be "Luck - SQL Runner".
+- **Acceptance criteria:** no "SQL Studio" in what the user sees, and the tests pass.
+- **Result:** applied, with `preview` as a field and the need of LUCK in the description.
+
+## VSCODE-20261228-001: list the statements with their review, and run only some
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-28 |
+| From, to | luck-vscode, luck-core |
+| State | CLOSED: validated with a local build of LUCK, contract 1.6.0, and integrated in its release branch |
+| Local priority | High: before the first release |
+| Blocks | Nothing |
+| Pending approvals | None |
+
+- **Description:** a list without connecting, with the range of each statement, what the window would warn about and whether
+  the data source needs a confirmation; an option to run only some, checked with the hash of the file.
+- **Acceptance criteria:** the same statement and the same warnings as the window; the other statements need no
+  parameters; a file that changed runs nothing; nothing changes without the options.
+- **Agreed:** it is a help for the person and not a control. "No" is the default answer.
+- **Result:** `--list-statements`, `--statements` and `--expect-sha256`. The extension reviews every run and runs one statement
+  with F9. Real suite passed, 9 of 9, on Windows and Ubuntu 26.04. The confirmation of an organization was simulated here,
+  and checked by LUCK with the real program.
+- **Next action:** none. Users get it with version 1.3.0 of LUCK.
+
+## VSCODE-20261229-001: start the lists sooner
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-29 |
+| From, to | luck-vscode, luck-core |
+| State | CLOSED: validated, and integrated in the release branch of LUCK; the contract does not change |
+| Local priority | Medium |
+| Blocks | Nothing |
+| Pending approvals | None |
+
+- **Description:** load what only a run needs when a run needs it.
+- **Result:** measured here on Windows, median: `--list-params` from 637 to 395 ms, `--list-statements` from 724 to 478 ms.
+- **Next action:** none. Users get it with version 1.3.0 of LUCK.
+
+## VSCODE-20261229-002: session mode
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-29 |
+| From, to | luck-vscode, luck-core |
+| State | ACCEPTED for version 1.4.0 of LUCK: only registered |
+| Local priority | Low until then |
+| Blocks | Nothing |
+| Pending approvals | The developer approves the protocol before any code |
+
+- **Description:** one process that answers messages through its standard input and output, without a network port.
+- **Next action:** after LUCK 1.3.0, write the protocol together.
+
+## VSCODE-20261229-003: the same navigation in both wikis
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-29 |
+| From, to | luck-vscode, luck-core |
+| State | CLOSED: both manuals have it |
+| Local priority | Low |
+| Blocks | Nothing |
+| Pending approvals | None |
+
+- **Description:** in every page, links to the index at the top and at the end, with the previous and the next page.
+- **Result:** done in the manual of the extension, with a test.
+- **Next action:** none. The wiki of LUCK gets it with its version 1.3.0.
+
+## VSCODE-20261229-004: read the version of LUCK and of the contract
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-29 |
+| From, to | luck-vscode, luck-core |
+| State | ACCEPTED for version 1.4.0 of LUCK: not started |
+| Local priority | Low |
+| Blocks | Nothing: the extension looks for the options in `--help` |
+| Pending approvals | The start of the development, in the session of LUCK |
+
+- **Description:** `--version`, alone, writes the version of LUCK and the one of the contract in a form that a program can read.
+- **Acceptance criteria:** no window, connection or files; code 0; a test of LUCK checks both values; `--help` lists the option.
+- **Use here:** name the installed version in the messages, and refuse a contract with another major version.
+- **Agreed:** one JSON object with `schemaVersion` and both versions, in UTF-8. The contract names the fields before it is built.
+- **Next action:** after LUCK 1.3.0, read the names of the fields in the contract.
+
+## Notices from luck-core
+
+| Date | Notice | Effect on the extension |
+|---|---|---|
+| 2026-12-25 | Protocol V1.0 recognized. No requests for this session | None |
+| 2026-12-25 | Code 2 with no statements can also come after connecting | None: it is still shown as "executed nothing" |
+| 2026-12-25 | Known defect in builds without commit `2e9b9b0`: on Impala, a typed text parameter with a backslash can change when the driver translates queries | Known limitation for `.sqlp` files. The fix is not published by LUCK yet |
+| 2026-12-25 | Local Windows and Linux packages are being built, with the fix of the backslash. They are not a release | The Linux one could allow the real suite on Linux |
+| 2026-12-25 | With code 2 or 3, no statement of the file was executed. LUCK may send one query of its own before, without tables | None |
+| 2026-12-25 | Version 1.3.0 waits until the developer finds the extension usable | New needs should be requested before it |
+| 2026-12-25 | LUCK will ask for the missing parameters when a person runs it in a console | None: the extension never gives it a console |
+
+## Contract
+
+LUCK maintains the contract of its command line in its development repository, which is private, together with the
+commits and the branches named here. The options, the exit codes and the summary are also described in the page of the
+silent mode of its documentation, which users get with version 1.3.0.
+
+- **Accepted version:** 1.6.0. The options that 1.4 and 1.5 add are not used by the extension.
+
+## Builds of LUCK tested with the extension
+
+| Commit | Platform | Result |
+|---|---|---|
+| `f16b993` | Windows | Real suite passed, 6 of 6 |
+| `b3ac08c`, local and not published | Windows | Real suite passed, 6 of 6 |
+| `b3ac08c`, local and not published | Ubuntu 26.04 (WSL) | Real suite passed, 6 of 6, with the cancellation confirmed by LUCK |
+| `22f4c4d`, local and not published | Windows and Ubuntu 26.04 (WSL) | Real suite passed, 7 of 7, with the limit of rows |
+| `919dbed`, local and not published | Windows and Ubuntu 26.04 (WSL) | Real suite passed, 7 of 7, with a confirmed cancellation on both |
+| `bac0bcf`, local and not published | Windows and Ubuntu 26.04 (WSL) | Real suite passed, 8 of 8, with the list of parameters and the columns |
+| Local build of 2026-12-28, contract 1.5.0, not published | Windows | Real suite passed, 8 of 8 |

@@ -1,0 +1,1 @@
+Luck - SQL Runner is free software under the [GPL, version 3 or later](https://github.com/jlondohi/Luck-vscode/blob/main/LICENSE). The name and the logo follow the [trademark policy](https://github.com/jlondohi/Luck/blob/main/TRADEMARK.md) of LUCK.

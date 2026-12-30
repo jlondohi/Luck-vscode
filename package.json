@@ -2,30 +2,45 @@
   "name": "luck-vscode",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "0.0.1",
-  "publisher": "local-development",
+  "version": "0.1.0",
+  "preview": true,
+  "publisher": "JulianDLondono",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-or-later",
+  "icon": "images/icon.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/jlondohi/Luck-vscode.git"
+  },
+  "homepage": "https://github.com/jlondohi/Luck-vscode#readme",
+  "bugs": {
+    "url": "https://github.com/jlondohi/Luck-vscode/issues"
   },
   "engines": {
     "vscode": "^1.120.0"
   },
   "categories": [
+    "Data Science",
     "Other"
   ],
   "keywords": [
     "sql",
-    "odbc"
+    "odbc",
+    "database",
+    "query",
+    "impala",
+    "hive",
+    "csv",
+    "parquet"
   ],
   "main": "./out/src/extension.js",
   "l10n": "./l10n",
   "extensionKind": [
     "workspace"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onLanguage:sql"
+  ],
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
@@ -39,9 +54,270 @@
   "contributes": {
     "commands": [
       {
+        "command": "luck.runFile",
+        "title": "%command.runFile.title%",
+        "category": "LUCK",
+        "icon": "$(play)"
+      },
+      {
+        "command": "luck.runStatement",
+        "title": "%command.runStatement.title%",
+        "category": "LUCK",
+        "icon": "$(play-circle)"
+      },
+      {
+        "command": "luck.saveQuery",
+        "title": "%command.saveQuery.title%",
+        "category": "LUCK",
+        "icon": "$(save)"
+      },
+      {
+        "command": "luck.saveQueryAs",
+        "title": "%command.saveQueryAs.title%",
+        "category": "LUCK",
+        "icon": "$(save-as)"
+      },
+      {
+        "command": "luck.selectParameterFile",
+        "title": "%command.selectParameterFile.title%",
+        "category": "LUCK",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "luck.saveParameters",
+        "title": "%command.saveParameters.title%",
+        "category": "LUCK",
+        "icon": "$(save-as)"
+      },
+      {
+        "command": "luck.discardParameters",
+        "title": "%command.discardParameters.title%",
+        "category": "LUCK",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "luck.openResults",
+        "title": "%command.openResults.title%",
+        "category": "LUCK"
+      },
+      {
         "command": "luck.showLog",
         "title": "%command.showLog.title%",
         "category": "LUCK"
+      },
+      {
+        "command": "luck.selectExecutable",
+        "title": "%command.selectExecutable.title%",
+        "category": "LUCK"
+      },
+      {
+        "command": "luck.selectDataSource",
+        "title": "%command.selectDataSource.title%",
+        "category": "LUCK"
+      }
+    ],
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "luck",
+          "title": "LUCK",
+          "icon": "$(database)"
+        }
+      ],
+      "secondarySidebar": [
+        {
+          "id": "luckResults",
+          "title": "%view.results.container%",
+          "icon": "$(table)"
+        }
+      ]
+    },
+    "views": {
+      "luck": [
+        {
+          "type": "webview",
+          "id": "luck.parameters",
+          "name": "%view.parameters.name%",
+          "icon": "$(symbol-parameter)"
+        }
+      ],
+      "luckResults": [
+        {
+          "type": "webview",
+          "id": "luck.results",
+          "name": "%view.results.name%",
+          "icon": "$(table)"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "luck.selectParameterFile",
+          "when": "view == luck.parameters",
+          "group": "navigation@1"
+        },
+        {
+          "command": "luck.saveParameters",
+          "when": "view == luck.parameters",
+          "group": "navigation@2"
+        },
+        {
+          "command": "luck.discardParameters",
+          "when": "view == luck.parameters",
+          "group": "navigation@3"
+        }
+      ],
+      "editor/title/run": [
+        {
+          "command": "luck.runFile",
+          "when": "isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
+        },
+        {
+          "command": "luck.runStatement",
+          "when": "isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
+        },
+        {
+          "command": "luck.saveQuery",
+          "when": "isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
+        },
+        {
+          "command": "luck.saveQueryAs",
+          "when": "isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "luck.runStatement",
+          "when": "isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i",
+          "group": "navigation@9"
+        },
+        {
+          "command": "luck.saveQuery",
+          "when": "isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i",
+          "group": "navigation@10"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "luck.runFile",
+        "key": "f10",
+        "when": "editorTextFocus && !inDebugMode && isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
+      },
+      {
+        "command": "luck.runStatement",
+        "key": "f9",
+        "when": "editorTextFocus && !inDebugMode && isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
+      },
+      {
+        "command": "luck.saveQuery",
+        "key": "f5",
+        "when": "editorTextFocus && !inDebugMode && isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
+      },
+      {
+        "command": "luck.saveQueryAs",
+        "key": "shift+f5",
+        "when": "editorTextFocus && !inDebugMode && isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i"
+      }
+    ],
+    "configuration": {
+      "title": "LUCK",
+      "properties": {
+        "luck.executablePath": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "%configuration.executablePath.description%"
+        },
+        "luck.environmentVariables": {
+          "type": "array",
+          "scope": "machine",
+          "default": [],
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z_0-9]*$"
+          },
+          "description": "%configuration.environmentVariables.description%"
+        },
+        "luck.maxRows": {
+          "type": "integer",
+          "scope": "machine",
+          "default": 10000,
+          "minimum": 1,
+          "maximum": 100000,
+          "description": "%configuration.maxRows.description%"
+        }
+      }
+    },
+    "walkthroughs": [
+      {
+        "id": "start",
+        "title": "%walkthrough.title%",
+        "description": "%walkthrough.description%",
+        "icon": "images/icon.png",
+        "steps": [
+          {
+            "id": "install",
+            "title": "%walkthrough.install.title%",
+            "description": "%walkthrough.install.description%",
+            "media": {
+              "image": "images/icon.png",
+              "altText": "%walkthrough.icon.image%"
+            },
+            "completionEvents": [
+              "onLink:https://github.com/jlondohi/Luck/releases"
+            ]
+          },
+          {
+            "id": "program",
+            "title": "%walkthrough.program.title%",
+            "description": "%walkthrough.program.description%",
+            "media": {
+              "image": "images/icon.png",
+              "altText": "%walkthrough.icon.image%"
+            },
+            "completionEvents": [
+              "onSettingChanged:luck.executablePath"
+            ]
+          },
+          {
+            "id": "dataSource",
+            "title": "%walkthrough.dataSource.title%",
+            "description": "%walkthrough.dataSource.description%",
+            "media": {
+              "image": "images/results.png",
+              "altText": "%walkthrough.results.image%"
+            },
+            "completionEvents": [
+              "onCommand:luck.selectDataSource"
+            ]
+          },
+          {
+            "id": "parameters",
+            "title": "%walkthrough.parameters.title%",
+            "description": "%walkthrough.parameters.description%",
+            "media": {
+              "image": "images/parameters.png",
+              "altText": "%walkthrough.parameters.image%"
+            },
+            "completionEvents": [
+              "onView:luck.parameters"
+            ]
+          },
+          {
+            "id": "run",
+            "title": "%walkthrough.run.title%",
+            "description": "%walkthrough.run.description%",
+            "media": {
+              "image": "images/results.png",
+              "altText": "%walkthrough.results.image%"
+            },
+            "completionEvents": [
+              "onCommand:luck.runFile"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -52,7 +328,12 @@
     "watch": "tsc --watch",
     "lint": "eslint .",
     "test:unit": "mocha",
+    "setup:code": "node scripts/getCode.mjs",
     "test:extension": "node scripts/runExtensionTests.mjs",
+    "package": "vsce package --no-dependencies --out luck-vscode.vsix",
+    "wiki": "node scripts/buildWiki.mjs",
+    "test:package": "node scripts/runExtensionTests.mjs package",
+    "test:real": "node scripts/runExtensionTests.mjs real",
     "test": "npm run lint && npm run compile && npm run test:unit && npm run test:extension",
     "vscode:prepublish": "npm run compile"
   },
@@ -60,7 +341,6 @@
     "@types/mocha": "10.0.10",
     "@types/node": "22.20.8",
     "@types/vscode": "1.120.0",
-    "@vscode/test-electron": "4.0.0",
     "@vscode/vsce": "4.1.1",
     "eslint": "10.17.0",
     "mocha": "12.0.3",
