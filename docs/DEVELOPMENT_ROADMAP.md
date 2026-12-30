@@ -31,7 +31,7 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-023 | Show the results as a table inside the window | Webview approved on 2026-12-25; request VSCODE-20261225-004 | IMPLEMENTED (checked by hand by the developer on Windows; not with a screen reader) |
 | VSC-024 | Show the parameters of the active file, asking LUCK for them, and edit their values | Design approved on 2026-12-25; request VSCODE-20261225-003 | VERIFIED (Windows and Linux; checked by hand by the developer on Windows) |
 | VSC-025 | Run the file with F10, as in the window of LUCK | | VERIFIED (condition tested on Windows and Linux; the key pressed in a window of VS Code on Windows) |
-| VSC-026 | Images of the table and the parameters for the Marketplace, with invented data | Seen in the Marketplace only when `main` has them | IMPLEMENTED |
+| VSC-026 | Images of the table and the parameters for the Marketplace, with invented data | Seen in the Marketplace only when `main` has them | VERIFIED (seen in the page of version 0.1.0) |
 | VSC-027 | Ask for the values that a run needs, instead of only telling the error | VSC-024 | VERIFIED (simulated and real command line on Windows) |
 | VSC-028 | Look for the program of LUCK in the usual folders and offer it | | VERIFIED (Windows and Linux) |
 | VSC-029 | Guide of the first use, in the welcome page of VS Code | | VERIFIED (seen in English and Spanish on Windows) |
@@ -40,16 +40,17 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-032 | Form to write the parameters inside their view, up to date with the text that is not saved | VSC-024 | VERIFIED (simulated and real command line, on Windows and Linux; not with a screen reader) |
 | VSC-033 | Review the statements in the background, so that a run does not wait for it | VSC-030 | VERIFIED (simulated and real command line, on Windows and Linux) |
 | VSC-034 | Session mode: one LUCK process for the lists and the runs | Request VSCODE-20261229-002, for version 1.4.0 of LUCK | PENDING |
-| VSC-035 | Manual in English and Spanish, basic files of the repository and preparation of the wiki | | IMPLEMENTED (the wiki is not published) |
+| VSC-035 | Manual in English and Spanish, basic files of the repository and preparation of the wiki | | VERIFIED (published with version 0.1.0) |
 | VSC-036 | Run the simulated suites in GitHub Actions | | VERIFIED (first run passed on Windows and Linux, also on the lowest version of VS Code) |
-| VSC-037 | Publish version 0.1.0 together with LUCK 1.3.0 | LUCK 1.3.0, and the authorization of each step | IN PROGRESS (prepared, not published) |
+| VSC-037 | Publish version 0.1.0 together with LUCK 1.3.0 | LUCK 1.3.0, and the authorization of each step | VERIFIED (installed from the Marketplace in a normal VS Code on Windows, with LUCK 1.3.0) |
 | VSC-038 | Run the text of the editor without asking to save it | | VERIFIED (simulated and real command line, on Windows and Linux) |
 | VSC-039 | Tell the installed version of LUCK, and refuse an incompatible contract | Request VSCODE-20261229-004, for version 1.4.0 of LUCK | PENDING |
+| VSC-040 | Publish in the Marketplace from GitHub, without a stored credential | VSC-037, and the policy that the developer creates in the page of the publisher | PENDING |
 
 ## Order of the open tasks
 
-1. High: VSC-037, and VSC-026 and VSC-035 with it.
-2. Medium: VSC-023 with a screen reader, and VSC-016 on an empty computer.
+1. High: none.
+2. Medium: VSC-023 with a screen reader, and VSC-016 on an empty computer. VSC-040 before publishing the next version.
 3. Low: VSC-009. VSC-034 and VSC-039 wait for the next version of LUCK.
 
 ## Completion criteria
@@ -92,3 +93,5 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 - **VSC-038:** the text of the screen runs, the file of the user does not change, and no copy is left.
 - **VSC-039:** the messages name the installed version, another major version of the contract runs nothing, and a LUCK without the
   option works as before.
+- **VSC-040:** a job that only the developer starts or approves uploads the `.vsix` of the release, the same file, with trusted
+  publishing (`vsce publish --oidc`); no secret is stored, and no other job can ask for the permission.
