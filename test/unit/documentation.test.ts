@@ -21,12 +21,30 @@ describe('manual', () => {
   it('has every page in both languages, linked to each other and from the index', () => {
     assert.equal(inLanguage('EN').length, inLanguage('ES').length);
     for (const name of [...inLanguage('EN'), ...inLanguage('ES')]) {
-      const other = /^\[(?:English|Español)\]\(([^)]+)\)$/m.exec(read('docs', 'wiki', name))?.[1] ?? '';
+      const other = /^\[(?:Home|Inicio)\]\(Home\.md\) · \[(?:English|Español)\]\(([^)]+)\)$/m.exec(read('docs', 'wiki', name))?.[1] ?? '';
       assert.ok(existsSync(path.join(wiki, other)), name);
       assert.ok(read('docs', 'wiki', other).includes(`](${name})`), `${name} and ${other}`);
       for (const index of ['Home.md', '_Sidebar.md']) {
         assert.ok(read('docs', 'wiki', index).includes(`](${name})`), `${name} in ${index}`);
       }
+    }
+  });
+
+  it('can be read in the order of the index, and every page goes back to it', () => {
+    for (const [language, home] of [['EN', 'Home'], ['ES', 'Inicio']] as const) {
+      const order = [...read('docs', 'wiki', '_Sidebar.md').matchAll(/\]\(([\w-]+\.md)\)/g)]
+        .map((match) => match[1] ?? '')
+        .filter((name) => name.startsWith(`${language}-`));
+      const titleOf = (name: string) => /^# (.+)$/m.exec(read('docs', 'wiki', name))?.[1] ?? '';
+      order.forEach((name, index) => {
+        const [previous, next] = [order[index - 1], order[index + 1]];
+        const links = [
+          ...(previous === undefined ? [] : [`[← ${titleOf(previous)}](${previous})`]),
+          `[${home}](Home.md)`,
+          ...(next === undefined ? [] : [`[${titleOf(next)} →](${next})`])
+        ];
+        assert.equal(read('docs', 'wiki', name).trimEnd().split('\n').at(-1), links.join(' · '), name);
+      });
     }
   });
 

@@ -1,6 +1,6 @@
 # Privacy and security
 
-[Español](ES-Privacidad-y-seguridad.md)
+[Home](Home.md) · [Español](ES-Privacidad-y-seguridad.md)
 
 ## What the extension does not do
 
@@ -35,3 +35,7 @@ What you save with `F5` or `Shift+F5` is a normal file of yours.
 - If a file changes after the warnings were shown, LUCK refuses to run it.
 
 To report a vulnerability, follow the [security policy](https://github.com/jlondohi/Luck-vscode/blob/main/SECURITY.md). Do not open a public issue.
+
+---
+
+[← Troubleshooting](EN-Troubleshooting.md) · [Home](Home.md)

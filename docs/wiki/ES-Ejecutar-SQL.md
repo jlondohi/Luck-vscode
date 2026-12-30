@@ -1,6 +1,6 @@
 # Ejecutar SQL
 
-[English](EN-Running-SQL.md)
+[Inicio](Home.md) · [English](EN-Running-SQL.md)
 
 | Tecla | Comando | Qué hace |
 |---|---|---|
@@ -39,3 +39,7 @@ La marca desaparece cuando editas el archivo o lo ejecutas de nuevo.
 Elige **Cancelar** en la notificación de la ejecución. LUCK pide a la base de datos que se detenga, y después la extensión dice qué sentencias se ejecutaron.
 
 Algunas bases de datos solo responden cuando la sentencia termina, así que puede tardar. A los diez segundos puedes elegir **Forzar el final**: termina al momento, pero el resultado es desconocido y la consulta puede seguir en el servidor. Revisa la base de datos.
+
+---
+
+[← Primeros pasos](ES-Primeros-pasos.md) · [Inicio](Home.md) · [Parámetros →](ES-Parametros.md)

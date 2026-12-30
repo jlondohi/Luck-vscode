@@ -1,6 +1,6 @@
 # Solución de problemas
 
-[English](EN-Troubleshooting.md)
+[Inicio](Home.md) · [English](EN-Troubleshooting.md)
 
 | Qué ocurre | Qué hacer |
 |---|---|
@@ -25,3 +25,7 @@ Abre una [incidencia](https://github.com/jlondohi/Luck-vscode/issues) con:
 - el texto de **LUCK: Mostrar registro**. No tiene consultas, valores, nombres de fuentes de datos ni rutas.
 
 No incluyas datos reales, credenciales ni los nombres de tus servidores. Si el problema ocurre también en la ventana de LUCK, avísalo en [LUCK](https://github.com/jlondohi/Luck/issues).
+
+---
+
+[← Configuración y atajos](ES-Configuracion-y-atajos.md) · [Inicio](Home.md) · [Privacidad y seguridad →](ES-Privacidad-y-seguridad.md)

@@ -1,6 +1,6 @@
 # Parámetros
 
-[English](EN-Parameters.md)
+[Inicio](Home.md) · [English](EN-Parameters.md)
 
 Un parámetro es un nombre entre llaves en el SQL, como `{year}`. LUCK lo reemplaza por su valor antes de ejecutar, así que el mismo archivo se ejecuta con otros valores sin editarlo.
 
@@ -53,3 +53,7 @@ Los valores que escribes quedan en memoria hasta que cierras la ventana. Los bot
 | **Descartar valores escritos** | Vuelve a los valores del archivo |
 
 Un archivo `.sqlp` es texto plano y puede tener datos privados: no lo compartas por error con tu proyecto.
+
+---
+
+[← Ejecutar SQL](ES-Ejecutar-SQL.md) · [Inicio](Home.md) · [Resultados y archivos →](ES-Resultados.md)

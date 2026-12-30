@@ -1,6 +1,6 @@
 # Privacidad y seguridad
 
-[English](EN-Privacy-and-security.md)
+[Inicio](Home.md) · [English](EN-Privacy-and-security.md)
 
 ## Lo que la extensión no hace
 
@@ -35,3 +35,7 @@ Lo que guardas con `F5` o `Shift+F5` es un archivo normal tuyo.
 - Si un archivo cambia después de mostrar los avisos, LUCK se niega a ejecutarlo.
 
 Para informar de una vulnerabilidad, sigue la [política de seguridad](https://github.com/jlondohi/Luck-vscode/blob/main/SECURITY.md). No abras una incidencia pública.
+
+---
+
+[← Solución de problemas](ES-Solucion-de-problemas.md) · [Inicio](Home.md)

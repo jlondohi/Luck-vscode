@@ -1,6 +1,6 @@
 # Troubleshooting
 
-[Español](ES-Solucion-de-problemas.md)
+[Home](Home.md) · [Español](ES-Solucion-de-problemas.md)
 
 | What happens | What to do |
 |---|---|
@@ -25,3 +25,7 @@ Open an [issue](https://github.com/jlondohi/Luck-vscode/issues) with:
 - the text of **LUCK: Show Log**. It has no queries, values, names of data sources or paths.
 
 Do not include real data, credentials or the names of your servers. If the problem also happens in the LUCK window, report it to [LUCK](https://github.com/jlondohi/Luck/issues).
+
+---
+
+[← Settings and shortcuts](EN-Settings-and-shortcuts.md) · [Home](Home.md) · [Privacy and security →](EN-Privacy-and-security.md)

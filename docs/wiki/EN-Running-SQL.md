@@ -1,6 +1,6 @@
 # Running SQL
 
-[Español](ES-Ejecutar-SQL.md)
+[Home](Home.md) · [Español](ES-Ejecutar-SQL.md)
 
 | Key | Command | What it does |
 |---|---|---|
@@ -39,3 +39,7 @@ The mark disappears when you edit the file or run it again.
 Choose **Cancel** in the notification of the run. LUCK asks the database to stop, and then the extension tells which statements were executed.
 
 Some databases answer only when the statement ends, so it can take a while. After ten seconds you can choose **Force End**: it ends at once, but the result is unknown and the query may go on in the server. Check the database.
+
+---
+
+[← First steps](EN-First-steps.md) · [Home](Home.md) · [Parameters →](EN-Parameters.md)

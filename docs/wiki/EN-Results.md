@@ -1,6 +1,6 @@
 # Results and files
 
-[Español](ES-Resultados.md)
+[Home](Home.md) · [Español](ES-Resultados.md)
 
 After a run, the rows appear on the right, in **LUCK: Results**. No file is left on your disk.
 
@@ -33,3 +33,7 @@ Both run the query, save **all** its rows, whatever the limit of the table, and 
 - `F5` never replaces a file: if the name exists, it adds a number, such as `report-01 (1).csv`.
 - The CSV is separated by `;` where the system writes decimals with a comma, and by `,` otherwise.
 - LUCK reads the whole result in memory before it writes the file, so a very large one needs enough memory.
+
+---
+
+[← Parameters](EN-Parameters.md) · [Home](Home.md) · [Settings and shortcuts →](EN-Settings-and-shortcuts.md)

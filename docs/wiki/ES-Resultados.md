@@ -1,6 +1,6 @@
 # Resultados y archivos
 
-[English](EN-Results.md)
+[Inicio](Home.md) · [English](EN-Results.md)
 
 Después de ejecutar, las filas aparecen a la derecha, en **LUCK: Resultados**. No queda ningún archivo en tu disco.
 
@@ -33,3 +33,7 @@ Las dos ejecutan la consulta, guardan **todas** sus filas, sea cual sea el lími
 - `F5` nunca reemplaza un archivo: si el nombre existe, añade un número, como `informe-01 (1).csv`.
 - El CSV se separa con `;` si el sistema escribe los decimales con coma, y con `,` en otro caso.
 - LUCK lee todo el resultado en memoria antes de escribir el archivo, así que uno muy grande necesita memoria suficiente.
+
+---
+
+[← Parámetros](ES-Parametros.md) · [Inicio](Home.md) · [Configuración y atajos →](ES-Configuracion-y-atajos.md)

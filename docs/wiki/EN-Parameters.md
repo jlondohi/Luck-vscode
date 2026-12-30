@@ -1,6 +1,6 @@
 # Parameters
 
-[Español](ES-Parametros.md)
+[Home](Home.md) · [Español](ES-Parametros.md)
 
 A parameter is a name between braces in the SQL, such as `{year}`. LUCK replaces it with its value before the run, so the same file runs with other values without editing it.
 
@@ -53,3 +53,7 @@ The values that you write stay in memory until you close the window. The buttons
 | **Discard Written Values** | Goes back to the values of the file |
 
 A `.sqlp` file is plain text and can have private data: do not share it by mistake with your project.
+
+---
+
+[← Running SQL](EN-Running-SQL.md) · [Home](Home.md) · [Results and files →](EN-Results.md)

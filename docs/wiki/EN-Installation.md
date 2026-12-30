@@ -1,6 +1,6 @@
 # Installation
 
-[Español](ES-Instalacion.md)
+[Home](Home.md) · [Español](ES-Instalacion.md)
 
 The extension has no database driver of its own: it starts LUCK, and LUCK uses the ODBC data sources of your computer. You need the three pieces.
 
@@ -42,3 +42,7 @@ With WSL, SSH or a container, the extension runs there. LUCK, the driver and the
 VS Code updates the extension. LUCK is updated apart, from its own page.
 
 To remove the extension, choose **Uninstall** in the **Extensions** view. It changes nothing in LUCK or in your data sources.
+
+---
+
+[Home](Home.md) · [First steps →](EN-First-steps.md)

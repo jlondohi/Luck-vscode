@@ -1,6 +1,6 @@
 # Configuración y atajos
 
-[English](EN-Settings-and-shortcuts.md)
+[Inicio](Home.md) · [English](EN-Settings-and-shortcuts.md)
 
 ## Comandos
 
@@ -35,3 +35,7 @@ Pulsa `Ctrl+,` y busca `luck`.
 Son ajustes de tu equipo: un proyecto no puede cambiarlos, para que abrir uno nunca decida qué programa se ejecuta.
 
 Las reglas de los avisos y las demás opciones de LUCK se cambian en LUCK.
+
+---
+
+[← Resultados y archivos](ES-Resultados.md) · [Inicio](Home.md) · [Solución de problemas →](ES-Solucion-de-problemas.md)

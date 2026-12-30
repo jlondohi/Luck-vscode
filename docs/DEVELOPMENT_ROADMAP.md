@@ -41,11 +41,11 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-033 | Review the statements in the background, so that a run does not wait for it | VSC-030 | VERIFIED (simulated and real command line, on Windows and Linux) |
 | VSC-034 | Session mode: one LUCK process for the lists and the runs | Request VSCODE-20261229-002, for version 1.4.0 of LUCK | PENDING |
 | VSC-035 | Manual in English and Spanish, basic files of the repository and preparation of the wiki | | IMPLEMENTED (the wiki is not published) |
-| VSC-036 | Run the simulated suites in GitHub Actions | | IMPLEMENTED (authorized on 2026-12-29; its first run is not checked yet) |
+| VSC-036 | Run the simulated suites in GitHub Actions | | VERIFIED (first run passed on Windows and Linux, also on the lowest version of VS Code) |
 
 ## Order of the open tasks
 
-1. Medium: VSC-035 and VSC-036, VSC-023 with a screen reader, and VSC-016 on an empty computer.
+1. Medium: VSC-035, VSC-023 with a screen reader, and VSC-016 on an empty computer.
 2. Low: VSC-009. VSC-034 waits for the next version of LUCK.
 
 ## Completion criteria

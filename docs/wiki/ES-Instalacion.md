@@ -1,6 +1,6 @@
 # Instalación
 
-[English](EN-Installation.md)
+[Inicio](Home.md) · [English](EN-Installation.md)
 
 La extensión no tiene un controlador de base de datos propio: inicia LUCK, y LUCK usa las fuentes de datos ODBC de tu equipo. Necesitas las tres piezas.
 
@@ -42,3 +42,7 @@ Con WSL, SSH o un contenedor, la extensión se ejecuta allí. LUCK, el controlad
 VS Code actualiza la extensión. LUCK se actualiza aparte, desde su propia página.
 
 Para quitar la extensión, elige **Desinstalar** en la vista **Extensiones**. No cambia nada en LUCK ni en tus fuentes de datos.
+
+---
+
+[Inicio](Home.md) · [Primeros pasos →](ES-Primeros-pasos.md)

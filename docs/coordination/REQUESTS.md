@@ -144,6 +144,21 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 - **Description:** one process that answers messages through its standard input and output, without a network port.
 - **Next action:** after LUCK 1.3.0, write the protocol together.
 
+## VSCODE-20261229-003: the same navigation in both wikis
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-29 |
+| From, to | luck-vscode, luck-core |
+| State | CLOSED: both manuals have it |
+| Local priority | Low |
+| Blocks | Nothing |
+| Pending approvals | None |
+
+- **Description:** in every page, links to the index at the top and at the end, with the previous and the next page.
+- **Result:** done in the manual of the extension, with a test.
+- **Next action:** none. The wiki of LUCK gets it with its version 1.3.0.
+
 ## Notices from luck-core
 
 | Date | Notice | Effect on the extension |

@@ -1,6 +1,6 @@
 # Primeros pasos
 
-[English](EN-First-steps.md)
+[Inicio](Home.md) · [English](EN-First-steps.md)
 
 Después de [instalar](ES-Instalacion.md) la extensión, VS Code ofrece una guía con estos mismos pasos. Para abrirla más tarde, pulsa `Ctrl+Shift+P`, escribe **Walkthrough**, abre el comando de los tutoriales de bienvenida y elige **Primeros pasos con Luck - SQL Runner**.
 
@@ -24,3 +24,7 @@ Después de [instalar](ES-Instalacion.md) la extensión, VS Code ofrece una guí
 | Barra de estado | La fuente de datos y cuántos parámetros necesitan un valor |
 
 Puedes arrastrar las dos vistas a otro lado de la ventana, y VS Code lo recuerda.
+
+---
+
+[← Instalación](ES-Instalacion.md) · [Inicio](Home.md) · [Ejecutar SQL →](ES-Ejecutar-SQL.md)

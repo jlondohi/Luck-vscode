@@ -1,6 +1,6 @@
 # First steps
 
-[Español](ES-Primeros-pasos.md)
+[Home](Home.md) · [Español](ES-Primeros-pasos.md)
 
 After [installing](EN-Installation.md) the extension, VS Code offers a guide with these same steps. To open it later, press `Ctrl+Shift+P`, run **Welcome: Open Walkthrough...** and choose **Get started with Luck - SQL Runner**.
 
@@ -24,3 +24,7 @@ After [installing](EN-Installation.md) the extension, VS Code offers a guide wit
 | Status bar | The data source, and how many parameters need a value |
 
 You can drag both views to another side of the window, and VS Code remembers it.
+
+---
+
+[← Installation](EN-Installation.md) · [Home](Home.md) · [Running SQL →](EN-Running-SQL.md)

@@ -1,6 +1,6 @@
 # Settings and shortcuts
 
-[Español](ES-Configuracion-y-atajos.md)
+[Home](Home.md) · [Español](ES-Configuracion-y-atajos.md)
 
 ## Commands
 
@@ -35,3 +35,7 @@ Press `Ctrl+,` and search for `luck`.
 They are settings of your computer: a project cannot change them, so that opening one never chooses which program runs.
 
 The rules of the warnings and the other options of LUCK are changed in LUCK.
+
+---
+
+[← Results and files](EN-Results.md) · [Home](Home.md) · [Troubleshooting →](EN-Troubleshooting.md)
