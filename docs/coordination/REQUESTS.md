@@ -159,6 +159,22 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 - **Result:** done in the manual of the extension, with a test.
 - **Next action:** none. The wiki of LUCK gets it with its version 1.3.0.
 
+## VSCODE-20261229-004: read the version of LUCK and of the contract
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-29 |
+| From, to | luck-vscode, luck-core |
+| State | REQUEST, for version 1.4.0 of LUCK: without an answer yet |
+| Local priority | Low |
+| Blocks | Nothing: the extension looks for the options in `--help` |
+| Pending approvals | The change in LUCK, in its session |
+
+- **Description:** `--version`, alone, writes the version of LUCK and the one of the contract in a form that a program can read.
+- **Acceptance criteria:** no window, connection or files; code 0; a test of LUCK checks both values; `--help` lists the option.
+- **Use here:** name the installed version in the messages, and refuse a contract with another major version.
+- **Next action:** wait for the answer of luck-core.
+
 ## Notices from luck-core
 
 | Date | Notice | Effect on the extension |

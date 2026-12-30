@@ -44,12 +44,13 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-036 | Run the simulated suites in GitHub Actions | | VERIFIED (first run passed on Windows and Linux, also on the lowest version of VS Code) |
 | VSC-037 | Publish version 0.1.0 together with LUCK 1.3.0 | LUCK 1.3.0, and the authorization of each step | IN PROGRESS (prepared, not published) |
 | VSC-038 | Run the text of the editor without asking to save it | | VERIFIED (simulated and real command line, on Windows and Linux) |
+| VSC-039 | Tell the installed version of LUCK, and refuse an incompatible contract | Request VSCODE-20261229-004, for version 1.4.0 of LUCK | PENDING |
 
 ## Order of the open tasks
 
 1. High: VSC-037, and VSC-026 and VSC-035 with it.
 2. Medium: VSC-023 with a screen reader, and VSC-016 on an empty computer.
-3. Low: VSC-009. VSC-034 waits for the next version of LUCK.
+3. Low: VSC-009. VSC-034 and VSC-039 wait for the next version of LUCK.
 
 ## Completion criteria
 
@@ -89,3 +90,5 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 - **VSC-036:** each push runs lint and the simulated suites on Windows and Linux, without secrets.
 - **VSC-037:** the version is installed from the Marketplace in a normal VS Code and runs a file with the published LUCK.
 - **VSC-038:** the text of the screen runs, the file of the user does not change, and no copy is left.
+- **VSC-039:** the messages name the installed version, another major version of the contract runs nothing, and a LUCK without the
+  option works as before.
