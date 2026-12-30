@@ -34,7 +34,7 @@ describe('activation', () => {
   });
 
   // It must be the first test: an extension cannot be deactivated.
-  it('starts when a SQL file opens, without starting any program', async () => {
+  it('starts when a SQL file opens, without running anything', async () => {
     const extension = vscode.extensions.getExtension('JulianDLondono.luck-vscode');
     assert.ok(extension);
     assert.equal(extension.isActive, false);
@@ -43,11 +43,11 @@ describe('activation', () => {
     writeFileSync(executable, '');
     const settings = vscode.workspace.getConfiguration('luck');
     await settings.update('executablePath', executable, vscode.ConfigurationTarget.Global);
-    const starts: unknown[] = [];
+    const starts: unknown[][] = [];
     const original = childProcess.spawn;
     const recorded = new Proxy(original, {
       apply: (...[, , args]: [unknown, unknown, unknown[]]) => {
-        starts.push(args[0]);
+        starts.push(args);
         throw new Error('No program can start in this test');
       }
     });
@@ -56,11 +56,10 @@ describe('activation', () => {
       await vscode.window.showTextDocument(sqlFile);
       await waitFor(() => extension.isActive);
       await new Promise((resolve) => setTimeout(resolve, 300));
-      assert.ok(!starts.includes(executable));
-
-      // The same check does see a start: this command asks for the program.
-      void vscode.commands.executeCommand('luck.selectDataSource');
-      await waitFor(() => starts.includes(executable));
+      // It asks what the program can do, to read the parameters. The same check would see a run.
+      await waitFor(() => starts.some(([program]) => program === executable));
+      const options = starts.filter(([program]) => program === executable).map(([, args]) => (args as string[])[0] ?? '');
+      assert.deepEqual(options.filter((option) => !['--help', '--list-params', '--list-statements'].includes(option)), []);
     } finally {
       Object.assign(childProcess, { spawn: original });
       await settings.update('executablePath', undefined, vscode.ConfigurationTarget.Global);

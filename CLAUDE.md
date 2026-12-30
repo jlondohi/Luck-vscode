@@ -31,8 +31,8 @@ A light VS Code extension that runs SQL files through the **public command line*
 ## 4. Security and privacy
 
 - Start processes only on an explicit action and in a trusted workspace. Check trust in the code too:
-  hiding a command does not disable it. The only exception to the explicit action: LUCK can list the parameters of a
-  `.sql` file when it opens or is saved, without connecting or executing SQL.
+  hiding a command does not disable it. The only exception to the explicit action: LUCK can list the
+  parameters and the statements of a `.sql` file while it is open, without connecting or executing SQL.
 - The executable is a machine setting: a workspace must not be able to replace it.
 - Use `spawn` with separate arguments and `shell: false`.
 - Never run SQL when a file or folder opens.
@@ -44,7 +44,8 @@ A light VS Code extension that runs SQL files through the **public command line*
 - Windows and Linux: use `node:path` and `URI` APIs, and consider case sensitivity, spaces and Unicode.
 - Keep `@types/vscode` equal to the lowest version in `engines.vscode`.
 - Use native VS Code components, reachable with the keyboard and screen readers. Never give information
-  only with color or an icon. The table of results is the only exception: a webview without scripts or network access.
+  only with color or an icon. The only exceptions are two webviews without network access: the table of
+  results, without scripts, and the form of the parameters, with one script of this repository.
 
 ## 6. Tests
 

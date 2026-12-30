@@ -13,6 +13,7 @@ const allowedFiles = [
   /^package\.nls(\.es)?\.json$/,
   /^readme\.md$/i,
   /^license(\.txt)?$/i,
+  /^media\/parametersView\.js$/,
   /^images\/(icon|parameters|results)\.png$/,
   /^l10n\/bundle\.l10n\.es\.json$/,
   /^out\/src\/([a-z]+\/)?[A-Za-z]+\.js$/
@@ -37,7 +38,7 @@ describe('installed package', () => {
       .map((file) => `out/src/${file.replaceAll(path.sep, '/').replace(/\.ts$/, '.js')}`);
     assert.deepEqual(files.filter((file) => file.startsWith('out/')).sort(), sources.sort());
     assert.ok(files.some((file) => /^license/i.test(file)), 'license');
-    for (const needed of ['images/icon.png', 'images/parameters.png', 'images/results.png', 'package.json', 'package.nls.json', 'package.nls.es.json', 'l10n/bundle.l10n.es.json']) {
+    for (const needed of ['images/icon.png', 'images/parameters.png', 'images/results.png', 'media/parametersView.js', 'package.json', 'package.nls.json', 'package.nls.es.json', 'l10n/bundle.l10n.es.json']) {
       assert.ok(files.includes(needed), needed);
     }
   });

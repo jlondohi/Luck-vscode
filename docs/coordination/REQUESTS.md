@@ -115,6 +115,35 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
   and checked by LUCK with the real program.
 - **Next action:** none. Users get it with version 1.3.0 of LUCK.
 
+## VSCODE-20261229-001: start the lists sooner
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-29 |
+| From, to | luck-vscode, luck-core |
+| State | CLOSED: validated, and integrated in the release branch of LUCK; the contract does not change |
+| Local priority | Medium |
+| Blocks | Nothing |
+| Pending approvals | None |
+
+- **Description:** load what only a run needs when a run needs it.
+- **Result:** measured here on Windows, median: `--list-params` from 637 to 395 ms, `--list-statements` from 724 to 478 ms.
+- **Next action:** none. Users get it with version 1.3.0 of LUCK.
+
+## VSCODE-20261229-002: session mode
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-29 |
+| From, to | luck-vscode, luck-core |
+| State | ACCEPTED for version 1.4.0 of LUCK: only registered |
+| Local priority | Low until then |
+| Blocks | Nothing |
+| Pending approvals | The developer approves the protocol before any code |
+
+- **Description:** one process that answers messages through its standard input and output, without a network port.
+- **Next action:** after LUCK 1.3.0, write the protocol together.
+
 ## Notices from luck-core
 
 | Date | Notice | Effect on the extension |

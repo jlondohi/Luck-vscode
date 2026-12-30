@@ -1,5 +1,7 @@
 import * as assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
@@ -34,7 +36,8 @@ describe('run of the active file', () => {
     await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
     await settings().update('executablePath', undefined, vscode.ConfigurationTarget.Global);
     services.dispose();
-    rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    // Not the synchronous one: while it waits, VS Code cannot release the folder.
+    await rm(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   });
 
   async function openFile(): Promise<vscode.TextEditor> {
@@ -44,7 +47,7 @@ describe('run of the active file', () => {
   const neverAsk: SaveQuestion = () => Promise.reject(new Error('A saved file needs no question'));
 
   function createRunner(confirmSave: SaveQuestion = neverAsk): FileRunner {
-    return new FileRunner(services, path.join(folder, 'storage'), confirmSave);
+    return new FileRunner(services, path.join(folder, 'storage'), undefined, confirmSave);
   }
 
   async function waitForRun(): Promise<void> {
@@ -177,6 +180,41 @@ describe('run of the active file', () => {
     assert.match(changes.detail, /^Your organization.*\n\nLine 2: it may change data\.\nLine 3: it may change data\.$/);
     luck.review = { askFindings: false, confirmChanges: false, dataSourceName: null };
     assert.deepEqual((({ asked, runs }) => [asked, runs])(await ask(undefined, file)), [0, 1]);
+  });
+
+  it('reviews a file once while it does not change, and again when it does', async () => {
+    let lists = 0;
+    luck.onStart = ([option]) => {
+      lists += option === '--list-statements' ? 1 : 0;
+    };
+    // The hash is the one of the file, as LUCK gives it.
+    const useHash = (): void => {
+      luck.hash = createHash('sha256').update(readFileSync(sqlFile)).digest('hex');
+    };
+    useHash();
+    const { document } = await openFile();
+    const runner = createRunner();
+    await runner.reviews.warm(document);
+    assert.deepEqual([lists, luck.runs.length], [1, 0]);
+    await runner.runActiveFile();
+    await runner.runActiveFile();
+    assert.equal(lists, 1);
+    assert.equal(valueOf(luck.runs[1]?.args ?? [], '--expect-sha256'), luck.hash);
+
+    writeFileSync(sqlFile, 'select 2;\n');
+    useHash();
+    await runner.runActiveFile();
+    assert.equal(lists, 2);
+    // Another data source can need a confirmation that the first one did not.
+    await services.dataSource.set('LUCK_OTHER');
+    await runner.runActiveFile();
+    assert.equal(lists, 3);
+    // An answer about another content is never kept.
+    luck.hash = fileHash;
+    await services.dataSource.set('LUCK_THIRD');
+    await runner.runActiveFile();
+    await runner.runActiveFile();
+    assert.equal(lists, 5);
   });
 
   it('asks before a run that LUCK could not review', async () => {

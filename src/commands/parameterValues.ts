@@ -1,9 +1,9 @@
-import { rm, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import * as path from 'node:path';
 import { buildParameterArguments, type StatementChoice } from '../cli/cliArguments';
 import { decodeConsole } from '../cli/cliOutput';
 import type { CliProcess } from '../cli/cliRunner';
-import { createRunFolder } from '../cli/runFolder';
+import { createRunFolder, removeRunFolder } from '../cli/runFolder';
 import { parseParameterList, type SqlParameter } from '../summary/parameterList';
 import type { LuckProgram } from './executableCommands';
 import type { CommandServices } from './services';
@@ -13,6 +13,8 @@ const listTimeoutMs = 30_000;
 export interface ParameterQuery {
   /** Only the parameters of these statements. */
   readonly choice?: StatementChoice | undefined;
+  /** The text of the editor, when it is not the one of the file. */
+  readonly text?: string | undefined;
   /** Receives each program that is started, so that the caller can end it. */
   readonly onStart?: (process: CliProcess) => void;
 }
@@ -67,24 +69,41 @@ export async function writeValues(file: string, values: ReadonlyMap<string, stri
   await writeFile(file, toParameterText(values), { flag: 'wx', mode: 0o600 });
 }
 
-/** Asks LUCK for the parameters of a file with their current values; it also checks their types. */
+/**
+ * Asks LUCK for the parameters of a file with their current values; it also checks their types. The
+ * text that is not saved and the values that the user wrote go in private files, deleted at the end.
+ */
 export async function readParameters(
   program: LuckProgram, services: CommandServices, sqlFile: string, storageFolder: string,
   query: ParameterQuery = {}
 ): Promise<SqlParameter[] | undefined> {
-  if (services.edits.get(sqlFile).size === 0) {
-    return listParameters(program, services, sqlFile, services.parameters.get(sqlFile), query);
-  }
-  const values = await readValues(program, services, sqlFile, query);
-  if (values === undefined) {
-    return undefined;
+  const edits = services.edits.get(sqlFile);
+  const chosen = services.parameters.get(sqlFile);
+  if (edits.size === 0 && query.text === undefined) {
+    return listParameters(program, services, sqlFile, chosen, query);
   }
   const { folder } = await createRunFolder(storageFolder);
   try {
+    let source = sqlFile;
+    if (query.text !== undefined) {
+      source = path.join(folder, 'text.sql');
+      await writeFile(source, query.text, { flag: 'wx', mode: 0o600 });
+    }
+    if (edits.size === 0) {
+      return await listParameters(program, services, source, chosen, query);
+    }
+    let values: ReadonlyMap<string, string> = edits;
+    if (chosen !== undefined) {
+      const saved = await listParameters(program, services, source, chosen, query);
+      if (saved === undefined) {
+        return undefined;
+      }
+      values = mergeValues(saved, edits);
+    }
     const file = path.join(folder, 'values.sqlp');
     await writeValues(file, values);
-    return await listParameters(program, services, sqlFile, file, query);
+    return await listParameters(program, services, source, file, query);
   } finally {
-    await rm(folder, { recursive: true, force: true });
+    await removeRunFolder(folder);
   }
 }

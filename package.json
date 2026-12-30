@@ -85,12 +85,6 @@
         "icon": "$(discard)"
       },
       {
-        "command": "luck.editParameter",
-        "title": "%command.editParameter.title%",
-        "category": "LUCK",
-        "icon": "$(edit)"
-      },
-      {
         "command": "luck.openResults",
         "title": "%command.openResults.title%",
         "category": "LUCK"
@@ -130,6 +124,7 @@
     "views": {
       "luck": [
         {
+          "type": "webview",
           "id": "luck.parameters",
           "name": "%view.parameters.name%",
           "icon": "$(symbol-parameter)"
@@ -145,12 +140,6 @@
       ]
     },
     "menus": {
-      "commandPalette": [
-        {
-          "command": "luck.editParameter",
-          "when": "false"
-        }
-      ],
       "view/title": [
         {
           "command": "luck.selectParameterFile",
@@ -166,13 +155,6 @@
           "command": "luck.discardParameters",
           "when": "view == luck.parameters",
           "group": "navigation@3"
-        }
-      ],
-      "view/item/context": [
-        {
-          "command": "luck.editParameter",
-          "when": "view == luck.parameters",
-          "group": "inline"
         }
       ],
       "editor/title/run": [

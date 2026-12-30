@@ -79,8 +79,8 @@ The code is compiled with `tsc` and not bundled: the extension has no runtime de
 
 ## How a program starts
 
-- Opening a SQL file activates the extension, so that the status bar shows the data source before a run. Only the view of
-  the parameters can start LUCK by itself, and only while it is visible. The event depends on the language `sql`: if
+- Opening a SQL file activates the extension, so that the status bar shows the data source before a run. Only the
+  parameters and the review of the statements start LUCK without an action of the user, and they execute nothing. The event depends on the language `sql`: if
   another extension gives `.sql` files its own language, the status bar appears after the first command.
 - `GuardedRunner` checks the trust of the workspace before every start, besides the check of each command.
 - The path of the program comes only from the settings of the user. Its name must be the one of the command line of LUCK
@@ -94,32 +94,37 @@ The code is compiled with `tsc` and not bundled: the extension has no runtime de
 
 - `FileRunner` runs the `.sql` file of the button, or the active one from the palette or the keyboard, only when the user
   asks and one at a time in each window. LUCK reads the file on the disk, so changes must be saved first.
-- Each run has a new folder in the private storage of the extension, with its summary and its rows in CSV. The last ten
-  runs are kept, and older ones are deleted when another run starts.
+- Each run has a new folder in the private storage of the extension, deleted when it ends. A window that closed in the
+  middle of a run leaves its folder, which a later run deletes after one day.
 - A parameter file (`.sqlp`) is used only after the user chooses it for that `.sql` file. A file with the same name is
   offered, never used by itself. Only its path is kept, in the private storage; LUCK reads its content.
-- `ParametersView` asks LUCK for the parameters (`--list-params`) when the active `.sql` file changes or is saved, and only
-  while it is visible. The written values are kept in memory (`ParameterEdits`). They replace the ones of the chosen file
-  in a temporary file in JSON, never in the arguments, which other programs can see. The file is deleted after its use.
+- `ParametersView` is a webview, because VS Code has no native form. Its only script, `media/parametersView.js`, draws what
+  the extension sends and sends back what is written; the extension accepts only a text for a parameter that it showed.
+  LUCK lists the parameters (`--list-params`) when the person stops writing, also of a text that is not saved and while the
+  view is closed: it opens the first time that a file has parameters, and the status bar tells how many are missing. The values are kept in memory (`ParameterEdits`) and go to LUCK in a temporary file in JSON, never in the
+  arguments, which other programs can see.
 - Before each run, LUCK lists the statements (`--list-statements`) with what its window would ask. `statementReview` asks it,
   with "do not run" as the default answer. When LUCK cannot give the list, the user decides. The run receives the hash of
   the file that was reviewed, so that another one is refused, and the number of the statement when only one was asked.
-- When LUCK refuses a run, which executes nothing, the values that are missing or not valid are asked, and the file runs once
-  more. The list is read only then, so that the other runs do not start LUCK twice.
+- `StatementReviews` asks for that list in the background when a file opens or is saved, and keeps it for five minutes by the
+  hash of the file, so that a run does not wait for it.
+- When LUCK refuses a run, which executes nothing, the form gets the focus on the first value that is missing or not valid.
 - Cancelling asks LUCK to stop, through its standard input when it has the option `--stop-on-stdin`. Older versions get
   SIGINT: on Windows they end at once and write no summary, so the result is unknown. LUCK stops when the driver answers,
   and after ten seconds the user can force the end. Running the file again while it
   does not stop shows that offer again.
 - The files that a summary names are opened only when they are CSV files inside the folder of their run, also after
   following links. The path is checked before the disk is touched.
-- `luck.maxRows` limits the rows that each statement saves, with the option `--limit` of LUCK. The check of the program
-  tells whether it has the option; without it, the file runs without a limit and the user is told once.
-- LUCK saves some columns of numbers as text to keep their exact values. The final message counts them, and the list of
-  results names each one with its reason.
+- `RunResults` keeps the rows of the last run in memory, up to `luck.maxRows` for each statement and 128 MB in total. The
+  folder of the run is deleted when they are read, also after a failure. The program tells whether it has `--limit`;
+  without it, LUCK reads every row and the user is told once.
+- `luck.saveQuery` and `luck.saveQueryAs` run one statement without a limit and move its file to where the user wants it.
+  A file of the user is never replaced unless VS Code asked for it.
+- LUCK gives some columns of numbers as text to keep their exact values. The final message counts them, and the view of
+  the results names each one with its reason.
 - `ResultsView` shows the rows in a webview, because VS Code has no native table. The page has no scripts and loads
-  nothing: the extension writes the HTML with every text escaped, and its links can only run two commands. It reads
-  only files that passed the same check of the path, up to 10,000 rows and 32 MB. LUCK tells the separator and the
-  numeric columns; for older versions, the separator is found by reading the first records.
+  nothing: the extension writes the HTML with every text escaped, and its links can only run two commands. LUCK tells the
+  separator and the numeric columns; for older versions, the separator is found by reading the first records.
 - The statement that failed is marked in the editor until the text changes, the document closes or the file runs again.
 - The log has the outcome, the exit code and the number of statements, never names, queries or messages.
 

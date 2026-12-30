@@ -36,11 +36,15 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-028 | Look for the program of LUCK in the usual folders and offer it | | VERIFIED (Windows and Linux) |
 | VSC-029 | Guide of the first use, in the welcome page of VS Code | | IMPLEMENTED (seen in English on Windows; the Spanish texts are complete and were not seen in VS Code) |
 | VSC-030 | Run one statement, and ask before risky queries or on a data source that needs a confirmation, as the window of LUCK | An option of LUCK: request VSCODE-20261228-001 | VERIFIED (simulated and real command line, on Windows and Linux; the confirmation of an organization, only simulated) |
+| VSC-031 | Show the results without leaving files, on the right, and save a query only when asked (F5 and Shift+F5) | | VERIFIED (simulated and real command line, on Windows and Linux) |
+| VSC-032 | Form to write the parameters inside their view, up to date with the text that is not saved | VSC-024 | VERIFIED (simulated and real command line, on Windows and Linux; not with a screen reader) |
+| VSC-033 | Review the statements in the background, so that a run does not wait for it | VSC-030 | VERIFIED (simulated and real command line, on Windows and Linux) |
+| VSC-034 | Session mode: one LUCK process for the lists and the runs | Request VSCODE-20261229-002, for version 1.4.0 of LUCK | PENDING |
 
 ## Order of the open tasks
 
 1. Medium: VSC-023 with a screen reader, and VSC-016 on an empty computer.
-2. Low: VSC-009.
+2. Low: VSC-009. VSC-034 waits for the next version of LUCK.
 
 ## Completion criteria
 
@@ -72,3 +76,7 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 - **VSC-028:** the programs found are offered, none is started or saved before the user chooses it, and none is of the project.
 - **VSC-029:** the guide opens in English and Spanish, and its buttons run commands that exist.
 - **VSC-030:** the statement of the cursor is the one that the window would run, and the same warnings are asked, with "No" as the default answer.
+- **VSC-031:** no file of a run is left, also after a failure or a forced end; a saved query has every row and replaces no file without asking.
+- **VSC-032:** a value is written in the view, which follows the text while it is written and leaves no copy of it.
+- **VSC-033:** the second run of a file that did not change starts LUCK only once.
+- **VSC-034:** a run costs little more than the query, and no process is left when the window closes.

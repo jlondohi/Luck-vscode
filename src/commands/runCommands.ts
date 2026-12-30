@@ -14,11 +14,11 @@ import { readSummary, type StatementResult } from '../summary/runSummary';
 import { statementAt, type ListedStatement } from '../summary/statementList';
 import { selectDataSource } from './dataSourceCommands';
 import { ensureTrusted, requireExecutable, type LuckProgram } from './executableCommands';
-import { askForValue } from './parameterInput';
 import { readParameters, readValues, writeValues } from './parameterValues';
 import type { CommandServices } from './services';
 import { requireSqlDocument } from './sqlDocument';
-import { confirmReview, confirmWithoutReview, readStatements } from './statementReview';
+import { confirmReview, confirmWithoutReview } from './statementReview';
+import { StatementReviews } from './statementReviews';
 
 /** A driver can take long to obey; after this time the user can force the end. */
 const forcedEndDelayMs = 10_000;
@@ -26,6 +26,9 @@ const maxDetailLength = 300;
 
 /** Asks whether to save the file before the run. */
 export type SaveQuestion = (fileName: string) => Promise<boolean>;
+
+/** Shows where the value of a parameter is written. */
+export type ParameterRequest = (document: vscode.TextDocument, key: string) => Promise<void>;
 
 async function askToSave(fileName: string): Promise<boolean> {
   const save = vscode.l10n.t('Save and Run');
@@ -189,6 +192,7 @@ interface EndedRun {
 
 /** Runs the active .sql file, one at a time in each window: a repeated key must not run it twice. */
 export class FileRunner implements vscode.Disposable {
+  readonly reviews: StatementReviews;
   private busy = false;
   private active: CliProcess | undefined;
   private cancelled = false;
@@ -198,8 +202,11 @@ export class FileRunner implements vscode.Disposable {
   constructor(
     private readonly services: CommandServices,
     private readonly storageFolder: string,
+    private readonly showParameter: ParameterRequest = () => Promise.resolve(),
     private readonly confirmSave: SaveQuestion = askToSave
-  ) {}
+  ) {
+    this.reviews = new StatementReviews(services);
+  }
 
   /**
    * Runs the file that the button of an editor gives, or the active one. Returns how the run ended,
@@ -265,6 +272,7 @@ export class FileRunner implements vscode.Disposable {
   /** No program outlives the window that started it. */
   dispose(): void {
     clearTimeout(this.forcedEndTimer);
+    this.reviews.dispose();
     this.active?.terminate();
   }
 
@@ -302,12 +310,11 @@ export class FileRunner implements vscode.Disposable {
       }
     }
     const request = { document, program, dataSource, parameterFile, ...reviewed, save };
-    let ended = await this.runWithProgress(request);
-    // Nothing ran: the usual reason is a parameter without a value, so it is asked and tried once more.
-    if (ended?.outcome.kind === 'refused' && program.canListParameters && (await this.askForValues(request))) {
-      ended = await this.runWithProgress(request);
+    const ended = await this.runWithProgress(request);
+    // Nothing ran: the usual reason is a parameter without a value, which is written in its view.
+    if (ended?.outcome.kind !== 'refused' || !program.canListParameters || !(await this.askForValues(request))) {
+      ended?.tell();
     }
-    ended?.tell();
     return ended?.outcome;
   }
 
@@ -354,7 +361,7 @@ export class FileRunner implements vscode.Disposable {
     const names = [toDetail(path.basename(sqlFile)), toDetail(dataSource)] as const;
     const list = await vscode.window.withProgress(
       { location: vscode.ProgressLocation.Window, title: vscode.l10n.t('LUCK: reviewing the statements') },
-      () => readStatements(program, this.services, sqlFile, dataSource)
+      () => this.reviews.get(program, sqlFile, dataSource)
     );
     if (list === undefined) {
       if (onlyStatement) {
@@ -381,25 +388,25 @@ export class FileRunner implements vscode.Disposable {
     return { choice: { sha256: list.sha256, numbers: statement && [statement.number] }, statement };
   }
 
-  /** Asks for the values that are missing or not valid. Returns whether the user gave all of them. */
+  /** Takes the user to the values that are missing or not valid. Returns whether there are any. */
   private async askForValues({ document, program, choice }: RunRequest): Promise<boolean> {
-    const sqlFile = document.uri.fsPath;
     let parameters: SqlParameter[] | undefined;
     try {
-      parameters = await readParameters(program, this.services, sqlFile, this.storageFolder, { choice });
+      parameters = await readParameters(program, this.services, document.uri.fsPath, this.storageFolder, { choice });
     } catch {
       // The message of the refused run is shown instead.
       this.services.log.warn('Run: the parameters could not be read');
     }
-    const pending = (parameters ?? []).filter(({ missing, problem }) => missing || problem !== null);
-    for (const parameter of pending) {
-      const value = await askForValue(parameter);
-      if (value === undefined) {
-        return false;
-      }
-      this.services.edits.set(sqlFile, parameter.key, value);
+    const pending = (parameters ?? []).filter(({ missing, problem }) => missing || problem !== null).map(({ key }) => key);
+    const [first] = pending;
+    if (first === undefined) {
+      return false;
     }
-    return pending.length > 0;
+    await this.showParameter(document, first);
+    void vscode.window.showWarningMessage(
+      vscode.l10n.t('Nothing was executed. Write these values in the LUCK panel and run again: {0}', toDetail(pending.join(', ')))
+    );
+    return true;
   }
 
   private runWithProgress(request: RunRequest): Thenable<EndedRun | undefined> {

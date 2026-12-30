@@ -8,7 +8,6 @@
   "command.selectParameterFile.title": "Seleccionar archivo de parámetros",
   "command.saveParameters.title": "Guardar parámetros como...",
   "command.discardParameters.title": "Descartar valores escritos",
-  "command.editParameter.title": "Editar valor",
   "command.openResults.title": "Mostrar resultados de la última ejecución",
   "command.showLog.title": "Mostrar registro",
   "command.selectExecutable.title": "Seleccionar programa",
@@ -31,9 +30,9 @@
   "walkthrough.run.title": "Ejecuta un archivo",
   "walkthrough.run.description": "Abre un archivo .sql y pulsa F10, o el botón de ejecutar de su editor. Se ejecuta el archivo completo, y lo que cambie en la base de datos no se deshace.\n[Abrir un archivo](command:workbench.action.files.openFile)",
   "walkthrough.icon.image": "El logo de LUCK: un lobo que aúlla a la luna.",
-  "walkthrough.parameters.image": "El panel LUCK con un parámetro sin valor y el cuadro para escribirlo.",
-  "walkthrough.results.image": "Un archivo SQL con la tabla de sus resultados en el panel LUCK.",
+  "walkthrough.parameters.image": "El panel LUCK con un campo para cada parámetro y los que faltan marcados.",
+  "walkthrough.results.image": "Un archivo SQL con sus parámetros abajo y la tabla de sus resultados a la derecha.",
   "command.saveQuery.title": "Guardar la consulta en un archivo",
   "command.saveQueryAs.title": "Guardar la consulta en un archivo como...",
-  "view.results.container": "Resultados de LUCK"
+  "view.results.container": "LUCK"
 }

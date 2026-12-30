@@ -8,7 +8,6 @@
   "command.selectParameterFile.title": "Select Parameter File",
   "command.saveParameters.title": "Save Parameters As...",
   "command.discardParameters.title": "Discard Written Values",
-  "command.editParameter.title": "Edit Value",
   "command.openResults.title": "Show Results of the Last Run",
   "command.showLog.title": "Show Log",
   "command.selectExecutable.title": "Select Program",
@@ -31,9 +30,9 @@
   "walkthrough.run.title": "Run a file",
   "walkthrough.run.description": "Open a .sql file and press F10, or the run button of its editor. The whole file runs, and what it changes in the database is not undone.\n[Open a File](command:workbench.action.files.openFile)",
   "walkthrough.icon.image": "The logo of LUCK: a wolf that howls at the moon.",
-  "walkthrough.parameters.image": "The LUCK panel with a parameter without a value and the box to write it.",
-  "walkthrough.results.image": "A SQL file with the table of its results in the LUCK panel.",
+  "walkthrough.parameters.image": "The LUCK panel with a field for each parameter, and the missing ones marked.",
+  "walkthrough.results.image": "A SQL file with its parameters below and the table of its results on the right.",
   "command.saveQuery.title": "Save Query to a File",
   "command.saveQueryAs.title": "Save Query to a File As...",
-  "view.results.container": "LUCK Results"
+  "view.results.container": "LUCK"
 }

@@ -50,7 +50,7 @@ describe('real command line of LUCK', () => {
     services = createTestServices(runner);
     await services.dataSource.set(dataSource);
     storageFolder = path.join(folder, 'storage');
-    fileRunner = new FileRunner(services, storageFolder, () => Promise.resolve(false));
+    fileRunner = new FileRunner(services, storageFolder, undefined, () => Promise.resolve(false));
   });
 
   afterEach(async () => {
@@ -99,14 +99,24 @@ describe('real command line of LUCK', () => {
 
   it('needs the parameter file that the user chose', async () => {
     const uri = await openFile('parametros.sql', 'select {year} as year_value;\n');
-    // The question about the missing value is closed, and then answered.
-    await withWindow({ showInputBox: answerWith(undefined).dialog }, async () => {
-      assert.equal((await fileRunner.runActiveFile())?.kind, 'refused');
-    });
-    if ((await requireExecutable(services))?.canListParameters === true) {
-      await withWindow({ showInputBox: answerWith('2025').dialog }, async () => {
-        assert.equal((await fileRunner.runActiveFile())?.kind, 'completed');
+    assert.equal((await fileRunner.runActiveFile())?.kind, 'refused');
+    const program = await requireExecutable(services);
+    if (program?.canListParameters === true) {
+      const asked: string[] = [];
+      const runnerWithView = new FileRunner(services, storageFolder, (...[, key]) => {
+        asked.push(key);
+        return Promise.resolve();
       });
+      assert.equal((await runnerWithView.runActiveFile())?.kind, 'refused');
+      assert.deepEqual(asked, ['{year}']);
+      // A value for a parameter that is no longer in the text does not matter.
+      services.edits.set(uri.fsPath, '{gone}', 'x');
+      services.edits.set(uri.fsPath, '{year}', '2025');
+      const listed = await readParameters(program, services, uri.fsPath, storageFolder, {
+        text: 'select {year}, {other};'
+      });
+      assert.deepEqual(listed?.map(({ key, missing }) => [key, missing]), [['{year}', false], ['{other}', true]]);
+      assert.equal((await runnerWithView.runActiveFile())?.kind, 'completed');
       services.edits.clear(uri.fsPath);
     }
     const parameterFile = path.join(folder, 'parametros.sqlp');
@@ -171,7 +181,7 @@ describe('real command line of LUCK', () => {
     const downloads = path.join(folder, 'downloads');
     mkdirSync(downloads);
     await settings().update('maxRows', 2, vscode.ConfigurationTarget.Global);
-    const saver = new FileRunner({ ...services, downloadsFolder: () => downloads }, storageFolder, () => Promise.resolve(false));
+    const saver = new FileRunner({ ...services, downloadsFolder: () => downloads }, storageFolder, undefined, () => Promise.resolve(false));
     await openFile('guardar.sql', 'select 1 as n union all select 2 union all select 3;\n');
     assert.equal((await saver.saveStatement(undefined, false))?.kind, 'completed');
     await settings().update('maxRows', undefined, vscode.ConfigurationTarget.Global);
@@ -190,8 +200,8 @@ describe('real command line of LUCK', () => {
       });
       assert.match((warnings.calls[0]?.[1] as vscode.MessageOptions).detail ?? '', /^Line 3: UPDATE or DELETE without WHERE/);
     }
-    // Only the two lists of statements.
-    assert.equal(runner.starts, starts + 2);
+    // Nothing started: the review of the file was already known.
+    assert.equal(runner.starts, starts);
   });
 
   it('tells a data source that does not exist', async () => {

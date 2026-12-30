@@ -32,6 +32,7 @@ export class SimulatedLuck implements CliRunner {
   parameters: string[] = [];
   /** What it finds in any file, and what its window would ask. */
   statements: ListedStatement[] = [listed(1, 1)];
+  hash = fileHash;
   review = { askFindings: true, confirmChanges: false, dataSourceName: null as string | null };
   /** How many times it was asked for the parameters. */
   lists = 0;
@@ -40,7 +41,11 @@ export class SimulatedLuck implements CliRunner {
     end(0);
   };
 
+  /** Sees every start, before it is answered. */
+  onStart: (args: readonly string[]) => void = () => undefined;
+
   start(invocation: CliInvocation): CliProcess {
+    this.onStart(invocation.args);
     let resolve: (exit: CliExit) => void = () => undefined;
     const finished = new Promise<CliExit>((settle) => {
       resolve = settle;
@@ -57,7 +62,7 @@ export class SimulatedLuck implements CliRunner {
       end(0, this.listParameters(invocation.args));
     } else if (invocation.args[0] === '--list-statements') {
       const statements = this.statements.map((item) => ({ ...item, findings: item.findings.map((rule) => ({ rule, risky: true })) }));
-      end(0, JSON.stringify({ schemaVersion: 1, sha256: fileHash, review: this.review, statements }));
+      end(0, JSON.stringify({ schemaVersion: 1, sha256: this.hash, review: this.review, statements }));
     } else {
       this.runs.push(invocation);
       this.onRun(invocation.args, end);

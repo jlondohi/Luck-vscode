@@ -23,8 +23,8 @@ export default tseslint.config(
     }
   },
   {
-    // The scripts are not part of the TypeScript project, so only the rules without types apply.
-    files: ['scripts/**/*.mjs'],
+    // The scripts and the one of the form are not part of the TypeScript project, so only the rules without types apply.
+    files: ['scripts/**/*.mjs', 'media/**/*.js'],
     extends: [...tseslint.configs.strict, ...tseslint.configs.stylistic],
     rules: { eqeqeq: 'error' }
   },

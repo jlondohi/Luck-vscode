@@ -10,10 +10,12 @@ import type { CommandServices } from './services';
 /** Registers every command of the extension; VS Code disposes of them with the context. */
 export function registerCommands(context: vscode.ExtensionContext, services: CommandServices): void {
   const storageFolder = (context.storageUri ?? context.globalStorageUri).fsPath;
-  const fileRunner = new FileRunner(services, storageFolder);
+  const parametersView = new ParametersView(services, storageFolder, vscode.Uri.joinPath(context.extensionUri, 'media'));
+  const fileRunner = new FileRunner(services, storageFolder, (document, key) => parametersView.ask(document, key));
+  fileRunner.reviews.watch();
   context.subscriptions.push(
     fileRunner,
-    new ParametersView(services, storageFolder),
+    parametersView,
     vscode.commands.registerCommand('luck.runFile', (target: unknown) => fileRunner.runActiveFile(target)),
     vscode.commands.registerCommand('luck.runStatement', (target: unknown) => fileRunner.runStatement(target)),
     vscode.commands.registerCommand('luck.saveQuery', (target: unknown) => fileRunner.saveStatement(target, false)),
