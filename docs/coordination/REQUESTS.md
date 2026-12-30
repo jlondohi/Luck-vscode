@@ -165,15 +165,16 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 |---|---|
 | Date | 2026-12-29 |
 | From, to | luck-vscode, luck-core |
-| State | REQUEST, for version 1.4.0 of LUCK: without an answer yet |
+| State | ACCEPTED for version 1.4.0 of LUCK: not started |
 | Local priority | Low |
 | Blocks | Nothing: the extension looks for the options in `--help` |
-| Pending approvals | The change in LUCK, in its session |
+| Pending approvals | The start of the development, in the session of LUCK |
 
 - **Description:** `--version`, alone, writes the version of LUCK and the one of the contract in a form that a program can read.
 - **Acceptance criteria:** no window, connection or files; code 0; a test of LUCK checks both values; `--help` lists the option.
 - **Use here:** name the installed version in the messages, and refuse a contract with another major version.
-- **Next action:** wait for the answer of luck-core.
+- **Agreed:** one JSON object with `schemaVersion` and both versions, in UTF-8. The contract names the fields before it is built.
+- **Next action:** after LUCK 1.3.0, read the names of the fields in the contract.
 
 ## Notices from luck-core
 
