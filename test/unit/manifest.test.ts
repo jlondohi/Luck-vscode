@@ -85,6 +85,11 @@ describe('extension manifest', () => {
     }
   });
 
+  it('has the version of the last changes', () => {
+    const [, latest] = /^## (\S+)/m.exec(readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8')) ?? [];
+    assert.equal(readJson('package.json')['version'], latest);
+  });
+
   it('activates by itself only to show the data source of a SQL file', () => {
     assert.deepEqual(readJson('package.json')['activationEvents'], ['onLanguage:sql']);
   });

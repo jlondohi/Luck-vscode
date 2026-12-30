@@ -140,6 +140,20 @@ The wiki of GitHub is a copy. To publish it, only with authorization: run `npm r
 `https://github.com/jlondohi/Luck-vscode.wiki.git`, review the changes, and push them. GitHub creates that repository when
 the first page is written by hand in the **Wiki** tab.
 
+## Publishing a version
+
+Each step needs the authorization of the developer. LUCK is published first, because the manual links to its download.
+
+1. Set the version in `package.json` and `package-lock.json`, and write its changes in `CHANGELOG.md`: a test checks that both
+   agree.
+2. Run every suite: `npm test`, also with `LUCK_TEST_CODE_VERSION=1.120.0`, `npm run package`, `npm run test:package` and
+   `npm run test:real`, on Windows and Linux. Install the `.vsix` in a normal VS Code and use it.
+3. Push the `release/` branch and wait for its tests in GitHub. Then integrate it in `main` with `git merge --ff-only`, and push.
+4. Create the tag `v<version>` on that commit, and a release in GitHub with the changes and the `.vsix` that was tested.
+5. Upload the same `.vsix` in the [page of the publisher](https://marketplace.visualstudio.com/manage). No token is needed.
+6. Publish the wiki: see [Manual and wiki](#manual-and-wiki).
+7. Install the extension from the Marketplace, and check its page, its images and its links.
+
 ## Common problems
 
 | Message or symptom | Cause |

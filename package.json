@@ -2,7 +2,7 @@
   "name": "luck-vscode",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "preview": true,
   "publisher": "JulianDLondono",
   "private": true,

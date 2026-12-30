@@ -2,9 +2,9 @@
 
 All notable changes of this extension. The versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 0.1.0
 
-First version. It needs LUCK 1.3.0 or later.
+First version, published as a preview. It needs LUCK 1.3.0 or later.
 
 - Run a SQL file (`F10`) or the statement where the cursor is (`F9`) on an ODBC data source, and see the rows in a table on
   the right, without leaving files.

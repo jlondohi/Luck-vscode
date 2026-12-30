@@ -42,11 +42,13 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-034 | Session mode: one LUCK process for the lists and the runs | Request VSCODE-20261229-002, for version 1.4.0 of LUCK | PENDING |
 | VSC-035 | Manual in English and Spanish, basic files of the repository and preparation of the wiki | | IMPLEMENTED (the wiki is not published) |
 | VSC-036 | Run the simulated suites in GitHub Actions | | VERIFIED (first run passed on Windows and Linux, also on the lowest version of VS Code) |
+| VSC-037 | Publish version 0.1.0 together with LUCK 1.3.0 | LUCK 1.3.0, and the authorization of each step | IN PROGRESS (prepared, not published) |
 
 ## Order of the open tasks
 
-1. Medium: VSC-035, VSC-023 with a screen reader, and VSC-016 on an empty computer.
-2. Low: VSC-009. VSC-034 waits for the next version of LUCK.
+1. High: VSC-037, and VSC-026 and VSC-035 with it.
+2. Medium: VSC-023 with a screen reader, and VSC-016 on an empty computer.
+3. Low: VSC-009. VSC-034 waits for the next version of LUCK.
 
 ## Completion criteria
 
@@ -84,3 +86,4 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 - **VSC-034:** a run costs little more than the query, and no process is left when the window closes.
 - **VSC-035:** the wiki of GitHub has the pages of the manual, and GitHub finds every basic file in `main`.
 - **VSC-036:** each push runs lint and the simulated suites on Windows and Linux, without secrets.
+- **VSC-037:** the version is installed from the Marketplace in a normal VS Code and runs a file with the published LUCK.

@@ -3,7 +3,8 @@
 Runs SQL files on ODBC data sources from Visual Studio Code, with the [LUCK](https://github.com/jlondohi/Luck) desktop
 application. [Manual en español](docs/wiki/ES-Primeros-pasos.md).
 
-**Status:** in development, not published yet.
+This is its first version, published as a preview. Tell what you miss in the
+[issues](https://github.com/jlondohi/Luck-vscode/issues).
 
 ![A SQL file with the form of its parameters below and the table of its results on the right](images/results.png)
 
