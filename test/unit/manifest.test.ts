@@ -29,7 +29,12 @@ describe('extension manifest', () => {
       .flatMap((name) => [...readFileSync(path.join(root, 'src', name), 'utf8').matchAll(/l10n\.t\(\s*'([^']+)'/g)])
       .map((match) => match[1] ?? '');
     assert.ok(messages.length > 0);
-    assert.deepEqual(Object.keys(readJson('l10n/bundle.l10n.es.json')).sort(), [...new Set(messages)].sort());
+    const sorted = [...new Set(messages)].sort();
+    assert.deepEqual(Object.keys(readJson('l10n/bundle.l10n.es.json')).sort(), sorted);
+    // The English one is the base for other languages: each text is its own key.
+    const base = readJson('l10n/bundle.l10n.json');
+    assert.deepEqual(Object.keys(base).sort(), sorted);
+    assert.ok(Object.entries(base).every(([key, text]) => key === text));
   });
 
   it('lets only the user choose the program and its variables', () => {

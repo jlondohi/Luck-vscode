@@ -12,10 +12,11 @@ const allowedFiles = [
   /^package\.json$/,
   /^package\.nls(\.es)?\.json$/,
   /^readme\.md$/i,
+  /^(changelog|support)\.md$/i,
   /^license(\.txt)?$/i,
   /^media\/parametersView\.js$/,
   /^images\/(icon|parameters|results)\.png$/,
-  /^l10n\/bundle\.l10n\.es\.json$/,
+  /^l10n\/bundle\.l10n(\.es)?\.json$/,
   /^out\/src\/([a-z]+\/)?[A-Za-z]+\.js$/
 ];
 
