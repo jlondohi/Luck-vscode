@@ -11,11 +11,7 @@ Run every command from the root of the repository.
 ## New computer
 
 1. Clone the repository, check out the latest `release/` branch and run `npm ci`.
-2. Get VS Code 1.151.1 for the extension tests. `<platform>` is `win32-x64-archive` or `linux-x64`:
-   - `https://update.code.visualstudio.com/api/versions/1.151.1/<platform>/stable` gives its address and its `sha256hash`.
-     Compare the hash of the downloaded file with it.
-   - Extract it so that the program is `.vscode-test/vscode-win32-x64-archive-1.151.1/Code.exe` on Windows, or
-     `.vscode-test/vscode-linux-x64-1.151.1/code` on Linux.
+2. Run `npm run setup:code`. It downloads VS Code 1.151.1 from its official site to `.vscode-test/` and checks its hash.
 3. On Ubuntu, a display is needed, or `xvfb`, and the libraries of VS Code. The missing ones are listed by
    `ldd <path of code> | grep "not found"`.
 4. Run `npm test`.
@@ -28,11 +24,13 @@ No environment variable is needed. The command line of LUCK is needed only for `
 | Command | What it does |
 |---|---|
 | `npm ci` | Installs the exact versions of `package-lock.json`. Installation scripts are disabled in `.npmrc` |
+| `npm run setup:code` | Downloads the VS Code of the extension tests, and checks its hash |
 | `npm run compile` | Checks the types and writes `out/` |
 | `npm run lint` | ESLint, with the naming conventions |
 | `npm run test:unit` | Tests that need only Node.js (compile first) |
 | `npm run test:extension` | Tests in the Extension Development Host (compile first) |
 | `npm test` | All of the above |
+| `npm run wiki` | Writes the pages of the wiki in `dist/wiki`, which Git ignores. It publishes nothing |
 | `npm run package` | Compiles and writes `luck-vscode.vsix`, which Git ignores. It publishes nothing |
 | `npm run test:package` | Installs the package in a temporary profile, checks its files and activates it |
 | `npm run test:real` | Optional: tests with the real command line of LUCK (compile first) |
@@ -58,7 +56,11 @@ Each suite checks the version and the trust of its window, and fails when they a
 
 npm hooks such as `pretest` do not run, because `ignore-scripts` disables them: chain the steps explicitly.
 
-To check the lowest version of `engines.vscode`, extract it in the same way and set `LUCK_TEST_CODE_VERSION=1.120.0`.
+To check the lowest version of `engines.vscode`, set `LUCK_TEST_CODE_VERSION=1.120.0` for `npm run setup:code` and for the
+tests.
+
+GitHub runs lint and the simulated suites on Windows and Linux for each push to `main` or to a `release/` branch, and for each
+pull request (`.github/workflows/ci.yml`). It never runs the real command line.
 
 To debug, press `F5` (**Run Extension**).
 
@@ -73,7 +75,7 @@ To debug, press `F5` (**Run Extension**).
 | `src/summary/` | Parser of the summary of a run | No |
 | `src/diagnostics/` | Problems shown in the editor | Yes |
 | `src/results/` | Outcome of a run and its files | Yes |
-| `l10n/`, `package.nls*.json` | Texts, in English and Spanish | |
+| `l10n/`, `package.nls*.json` | Texts, in English and Spanish. The English ones are in the code; `bundle.l10n.json` repeats them as the base for other languages | |
 
 The code is compiled with `tsc` and not bundled: the extension has no runtime dependencies.
 
@@ -127,6 +129,16 @@ The code is compiled with `tsc` and not bundled: the extension has no runtime de
   separator and the numeric columns; for older versions, the separator is found by reading the first records.
 - The statement that failed is marked in the editor until the text changes, the document closes or the file runs again.
 - The log has the outcome, the exit code and the number of statements, never names, queries or messages.
+
+## Manual and wiki
+
+The manual is in `docs/wiki`, with a page for each language, and its images in `docs/wiki/images`. A unit test checks that both
+languages have the same pages, that no link is broken, and that the commands, keys and settings that it names exist.
+The images have invented data: never take them with a real data source.
+
+The wiki of GitHub is a copy. To publish it, only with authorization: run `npm run wiki`, copy `dist/wiki` over a clone of
+`https://github.com/jlondohi/Luck-vscode.wiki.git`, review the changes, and push them. GitHub creates that repository when
+the first page is written by hand in the **Wiki** tab.
 
 ## Common problems
 

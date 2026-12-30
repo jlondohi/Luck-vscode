@@ -328,6 +328,7 @@
     "watch": "tsc --watch",
     "lint": "eslint .",
     "test:unit": "mocha",
+    "setup:code": "node scripts/getCode.mjs",
     "test:extension": "node scripts/runExtensionTests.mjs",
     "package": "vsce package --no-dependencies --out luck-vscode.vsix",
     "wiki": "node scripts/buildWiki.mjs",
