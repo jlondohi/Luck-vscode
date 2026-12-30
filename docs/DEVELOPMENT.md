@@ -150,11 +150,18 @@ Each step needs the authorization of the developer. LUCK is published first, bec
    agree.
 2. Run every suite: `npm test`, also with `LUCK_TEST_CODE_VERSION=1.120.0`, `npm run package`, `npm run test:package` and
    `npm run test:real`, on Windows and Linux. Install the `.vsix` in a normal VS Code and use it.
-3. Push the `release/` branch and wait for its tests in GitHub. Then integrate it in `main` with `git merge --ff-only`, and push.
-4. Create the tag `v<version>` on that commit, and a release in GitHub with the changes and the `.vsix` that was tested.
+3. Push the `release/` branch and open a pull request from it to `main`, which does not accept direct pushes. When its tests
+   pass, merge it with squash: the version is one commit in `main`. Check that `git diff origin/main origin/release/<version>`
+   is empty, and that the code analysis of `main` in GitHub finds nothing.
+4. Create a draft release in GitHub for the tag `v<version>` on that commit of `main`, with the changes. Attach the `.vsix`
+   that was tested, check it, and only then publish the draft: a published release and its tag cannot be changed.
 5. Upload the same `.vsix` in the [page of the publisher](https://marketplace.visualstudio.com/manage). No token is needed.
 6. Publish the wiki: see [Manual and wiki](#manual-and-wiki).
 7. Install the extension from the Marketplace, and check its page, its images and its links.
+8. Create the next `release/` branch from `main`, not from the previous one: after the squash their histories differ.
+
+The rule that protects `main` in GitHub requires the tests by name, and the names include the version of VS Code. When those
+versions change in `.github/workflows/ci.yml`, change the rule too.
 
 ## Common problems
 

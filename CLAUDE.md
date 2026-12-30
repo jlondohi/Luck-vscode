@@ -73,18 +73,20 @@ configuration, elevated privileges, costs, credentials, real data, and changes o
 
 ## 8. Git
 
-- `main`: stable foundation. It receives a release only by decision of the developer.
-- `release/<version>`: integration branch of the next version.
+- `main`: stable foundation. It receives a release only by decision of the developer, with a pull request from its
+  `release/` branch that is squash merged. GitHub refuses direct pushes.
+- `release/<version>`: integration branch of the next version, created from `main` after the previous release.
 - `feat/`, `fix/`, `test/`, `docs/`, `refactor/`, `chore/`: local task branches, created one at a time from the latest
   release branch. They are never pushed.
-- Integrate with a clean tree, passing tests and `git merge --ff-only`. If the base diverged, keep both and ask.
+- Integrate task branches in the release branch with a clean tree, passing tests and `git merge --ff-only`. If the base
+  diverged, keep both and ask.
 - Conventional Commits in English, one coherent task per commit, without task identifiers.
 - Before each commit: check the branch and `git status`, stage explicit files, and review the staged diff for secrets and
   unrelated files. Never stash or overwrite the work of others.
 
 ### Publication controls
 
-Only `main` and `release/*` can be pushed, and only when authorized. Before a push:
+Only `release/*` can be pushed, and only when authorized. Before a push:
 
 1. Check the owner and the URL of `origin`, and fetch.
 2. Check that the remote branch is an ancestor of the local one. If not, stop and ask.
