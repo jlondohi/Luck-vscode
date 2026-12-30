@@ -12,15 +12,26 @@
     "type": "git",
     "url": "https://github.com/jlondohi/Luck-vscode.git"
   },
+  "homepage": "https://github.com/jlondohi/Luck-vscode#readme",
+  "bugs": {
+    "url": "https://github.com/jlondohi/Luck-vscode/issues"
+  },
   "engines": {
     "vscode": "^1.120.0"
   },
   "categories": [
+    "Data Science",
     "Other"
   ],
   "keywords": [
     "sql",
-    "odbc"
+    "odbc",
+    "database",
+    "query",
+    "impala",
+    "hive",
+    "csv",
+    "parquet"
   ],
   "main": "./out/src/extension.js",
   "l10n": "./l10n",
@@ -319,6 +330,7 @@
     "test:unit": "mocha",
     "test:extension": "node scripts/runExtensionTests.mjs",
     "package": "vsce package --no-dependencies --out luck-vscode.vsix",
+    "wiki": "node scripts/buildWiki.mjs",
     "test:package": "node scripts/runExtensionTests.mjs package",
     "test:real": "node scripts/runExtensionTests.mjs real",
     "test": "npm run lint && npm run compile && npm run test:unit && npm run test:extension",
