@@ -1,13 +1,16 @@
 import { realpath, stat } from 'node:fs/promises';
 import * as path from 'node:path';
-import { probeArguments } from './cliArguments';
-import { decodeConsole, hasLimitOption, hasParameterOption, hasRequiredOptions, hasStatementOptions, hasStopOption } from './cliOutput';
-import type { CliRunner } from './cliRunner';
+import { parseProgramVersion, type ProgramVersion } from '../summary/programVersion';
+import { probeArguments, versionArguments } from './cliArguments';
+import {
+  decodeConsole, hasLimitOption, hasParameterOption, hasRequiredOptions, hasStatementOptions, hasStopOption, hasVersionOption
+} from './cliOutput';
+import type { CliExit, CliRunner } from './cliRunner';
 
 /** Problems found without starting the program. */
 export type LocationProblem = 'not-set' | 'not-absolute' | 'not-luck' | 'not-found' | 'in-workspace';
 /** Problems found by starting it. */
-export type ProbeProblem = 'not-started' | 'not-supported';
+export type ProbeProblem = 'not-started' | 'not-supported' | 'other-contract';
 export type ExecutableProblem = LocationProblem | ProbeProblem;
 
 /** Options that only the newer versions of LUCK have. */
@@ -22,11 +25,16 @@ export interface ProgramFeatures {
   readonly canChooseStatements: boolean;
 }
 
-/** What the help of a program tells about it. */
+/** What a program tells about itself. */
 export interface ProgramProbe {
   readonly problem: ProbeProblem | undefined;
   readonly features: ProgramFeatures;
+  /** Without it, the program is older than the option, or its answer is not the agreed one. */
+  readonly version: ProgramVersion | undefined;
 }
+
+/** The contract that this version of the extension knows. Another major number changes what it already has. */
+const contractMajor = 1;
 
 const noFeatures: ProgramFeatures = { canLimit: false, canStop: false, canListParameters: false, canChooseStatements: false };
 
@@ -84,23 +92,31 @@ export async function checkLocation(
   return undefined;
 }
 
-/** Starts the program with `--help` and checks that it has the options that the extension uses. */
+/**
+ * Asks the program for its help and, when it has the option, for its version. It checks that the contract is
+ * the known one and that the program has the options that the extension uses.
+ */
 export async function probeExecutable(executable: string, runner: CliRunner): Promise<ProgramProbe> {
+  const ask = (args: readonly string[]): Promise<CliExit> =>
+    runner.start({ executable, args, cwd: path.dirname(executable), timeoutMs: probeTimeoutMs }).finished;
   try {
-    const exit = await runner.start({
-      executable,
-      args: probeArguments,
-      cwd: path.dirname(executable),
-      timeoutMs: probeTimeoutMs
-    }).finished;
+    const exit = await ask(probeArguments);
     const help = decodeConsole(exit.stdout);
+    let version: ProgramVersion | undefined;
+    if (exit.code === 0 && hasVersionOption(help)) {
+      const answer = await ask(versionArguments);
+      version = answer.code === 0 ? parseProgramVersion(decodeConsole(answer.stdout)) : undefined;
+      if (version?.contract[0] !== contractMajor) {
+        return { problem: 'other-contract', features: noFeatures, version };
+      }
+    }
     const problem = exit.code === 0 && hasRequiredOptions(help) ? undefined : 'not-supported';
     const features = {
       canLimit: hasLimitOption(help), canStop: hasStopOption(help), canListParameters: hasParameterOption(help),
       canChooseStatements: hasStatementOptions(help)
     };
-    return { problem, features };
+    return { problem, features, version };
   } catch {
-    return { problem: 'not-started', features: noFeatures };
+    return { problem: 'not-started', features: noFeatures, version: undefined };
   }
 }

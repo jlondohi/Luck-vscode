@@ -3,7 +3,7 @@ import type { CliExit, CliInvocation, CliProcess, CliRunner } from '../../src/cl
 import type { ListedStatement } from '../../src/summary/statementList';
 import { statement, summaryText } from '../fixtures';
 
-const help = '--silent --path --dsn --summary --params-file --output --format --limit --stop-on-stdin --list-params --list-statements --statements --expect-sha256 --list-dsn';
+const help = '--silent --path --dsn --summary --params-file --output --format --limit --stop-on-stdin --list-params --list-statements --statements --expect-sha256 --list-dsn --version';
 
 /** The value of an option in the arguments of a run. */
 export function valueOf(args: readonly string[], option: string): string {
@@ -28,6 +28,8 @@ export class SimulatedLuck implements CliRunner {
   /** A driver that does not answer: only the forced end works. */
   ignoresInterrupt = false;
   help = help;
+  /** The version that it tells, when its help has the option. */
+  version = '{"schemaVersion": 1, "luck": "1.4.0", "contract": "1.7.0"}';
   /** The parameters that it finds in any file. */
   parameters: string[] = [];
   /** What it finds in any file, and what its window would ask. */
@@ -55,6 +57,8 @@ export class SimulatedLuck implements CliRunner {
     };
     if (invocation.args[0] === '--help') {
       end(0, this.help);
+    } else if (invocation.args[0] === '--version') {
+      end(0, this.version);
     } else if (invocation.args[0] === '--list-dsn') {
       end(0, 'LUCK_DEMO\tSimulated\nLUCK_OTHER\tSimulated\n');
     } else if (invocation.args[0] === '--list-params') {

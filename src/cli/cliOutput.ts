@@ -41,6 +41,11 @@ export function hasRequiredOptions(helpText: string): boolean {
   return requiredOptions.every((option) => hasOption(helpText, option));
 }
 
+/** Tells whether a program can tell its version and the one of its contract. */
+export function hasVersionOption(helpText: string): boolean {
+  return hasOption(helpText, '--version');
+}
+
 /** Tells whether a program can limit the rows that it saves: older versions cannot. */
 export function hasLimitOption(helpText: string): boolean {
   return hasOption(helpText, '--limit');

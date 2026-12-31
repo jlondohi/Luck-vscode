@@ -62,7 +62,8 @@ describe('probeExecutable', () => {
   it('asks only for the help', async () => {
     const runner = new FakeRunner({ stdout: help });
     assert.deepEqual(await probeExecutable(executable, runner), {
-      problem: undefined, features: { canLimit: false, canStop: false, canListParameters: false, canChooseStatements: false }
+      problem: undefined, version: undefined,
+      features: { canLimit: false, canStop: false, canListParameters: false, canChooseStatements: false }
     });
     assert.deepEqual(runner.invocations.map(({ args }) => args), [['--help']]);
   });
@@ -70,8 +71,27 @@ describe('probeExecutable', () => {
   it('finds out which optional features the program has', async () => {
     const newer = new FakeRunner({ stdout: `${help} --limit N --stop-on-stdin --list-params FILE --list-statements FILE --statements N --expect-sha256 HASH` });
     assert.deepEqual(await probeExecutable(executable, newer), {
-      problem: undefined, features: { canLimit: true, canStop: true, canListParameters: true, canChooseStatements: true }
+      problem: undefined, version: undefined, features: { canLimit: true, canStop: true, canListParameters: true, canChooseStatements: true }
     });
+  });
+
+  it('asks for the version only when the program can tell it', async () => {
+    const version = '{"schemaVersion": 1, "luck": "1.4.0", "contract": "1.7.0"}\r\n';
+    const runner = new FakeRunner({ stdout: `${help} --version` }, { '--version': version });
+    const probe = await probeExecutable(executable, runner);
+    assert.equal(probe.problem, undefined);
+    assert.deepEqual(probe.version, { luck: '1.4.0', contract: [1, 7, 0] });
+    assert.deepEqual(runner.invocations.map(({ args }) => args), [['--help'], ['--version']]);
+  });
+
+  it('refuses another contract, although the options have the same names', async () => {
+    const probeOf = (version: string) => probeExecutable(executable, new FakeRunner({ stdout: `${help} --version` }, { '--version': version }));
+    const later = await probeOf('{"schemaVersion": 1, "luck": "3.0.0", "contract": "2.0.0"}');
+    assert.equal(later.problem, 'other-contract');
+    assert.equal(later.version?.luck, '3.0.0');
+    assert.equal(later.features.canLimit, false);
+    assert.equal((await probeOf('{"schemaVersion": 2}')).problem, 'other-contract');
+    assert.equal((await probeOf('')).problem, 'other-contract');
   });
 
   it('refuses other programs and older versions', async () => {

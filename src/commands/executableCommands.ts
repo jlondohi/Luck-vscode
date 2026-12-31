@@ -16,7 +16,13 @@ export function ensureTrusted(): boolean {
   return true;
 }
 
-function describeProblem(problem: ExecutableProblem): string {
+/** Why a program cannot be used, and its version when it told it. */
+interface RefusedProgram {
+  readonly problem: ExecutableProblem;
+  readonly version?: string | undefined;
+}
+
+function describeProblem({ problem, version }: RefusedProgram): string {
   switch (problem) {
     case 'not-set':
       return vscode.l10n.t('Select the command line program of LUCK first.');
@@ -31,13 +37,21 @@ function describeProblem(problem: ExecutableProblem): string {
     case 'not-started':
       return vscode.l10n.t('The LUCK program could not be started. Check its permissions and the policies of the system.');
     case 'not-supported':
-      return vscode.l10n.t('This version of LUCK does not have the options that the extension needs.');
+      return version === undefined
+        ? vscode.l10n.t('This version of LUCK does not have the options that the extension needs.')
+        : vscode.l10n.t('LUCK {0} does not have the options that the extension needs.', version);
+    case 'other-contract':
+      return version === undefined
+        ? vscode.l10n.t('This version of LUCK does not work with this version of the extension. Update both.')
+        : vscode.l10n.t('LUCK {0} does not work with this version of the extension. Update the extension.', version);
   }
 }
 
 /** A program that was checked. */
 export interface LuckProgram extends ProgramFeatures {
   readonly executable: string;
+  /** The version of LUCK; the older ones do not tell it. */
+  readonly version: string | undefined;
 }
 
 /** Programs that answered the probe in this session, by path, with the state of their file. */
@@ -48,26 +62,27 @@ function workspaceFolders(): string[] {
 }
 
 /** Checks the program. Its location is checked every time; it is probed again when its file changes. */
-async function checkProgram(executable: string, services: CommandServices): Promise<LuckProgram | ExecutableProblem> {
+async function checkProgram(executable: string, services: CommandServices): Promise<LuckProgram | RefusedProgram> {
   const locationProblem = await checkLocation(executable, workspaceFolders());
   if (locationProblem !== undefined) {
-    return locationProblem;
+    return { problem: locationProblem };
   }
   const fileState = await stat(executable).then(({ mtimeMs, size }) => `${mtimeMs}:${size}`, () => undefined);
   const known = probed.get(executable);
   if (known !== undefined && known.fileState === fileState) {
     return known.program;
   }
-  const { problem, features } = await vscode.window.withProgress(
+  const { problem, features, version } = await vscode.window.withProgress(
     { location: vscode.ProgressLocation.Window, title: vscode.l10n.t('LUCK: checking the program') },
     () => probeExecutable(executable, services.runner)
   );
   // The path is not logged: it can hold the name of the user.
-  services.log.info(`Program check: ${problem ?? 'valid'}`);
+  const told = version === undefined ? 'version not told' : `LUCK ${version.luck}, contract ${version.contract.join('.')}`;
+  services.log.info(`Program check: ${problem ?? 'valid'}, ${told}`);
   if (problem !== undefined) {
-    return problem;
+    return { problem, version: version?.luck };
   }
-  const program = { executable, ...features };
+  const program = { executable, version: version?.luck, ...features };
   if (fileState !== undefined) {
     probed.set(executable, { fileState, program });
   }
@@ -80,7 +95,7 @@ export async function findExecutable(services: CommandServices): Promise<LuckPro
     return undefined;
   }
   const program = await checkProgram(readExecutablePath(), services);
-  return typeof program === 'string' ? undefined : program;
+  return 'problem' in program ? undefined : program;
 }
 
 /** Returns the program of the user once it is valid; otherwise offers to select one. */
@@ -89,7 +104,7 @@ export async function requireExecutable(services: CommandServices): Promise<Luck
     return undefined;
   }
   const program = await checkProgram(readExecutablePath(), services);
-  if (typeof program !== 'string') {
+  if (!('problem' in program)) {
     return program;
   }
   const select = vscode.l10n.t('Select Program');
@@ -142,10 +157,13 @@ export async function selectExecutable(services: CommandServices): Promise<LuckP
     return undefined;
   }
   const program = await checkProgram(selected, services);
-  if (typeof program === 'string') {
+  if ('problem' in program) {
     void vscode.window.showErrorMessage(describeProblem(program));
     return undefined;
   }
   await saveExecutablePath(selected);
+  if (program.version !== undefined) {
+    void vscode.window.showInformationMessage(vscode.l10n.t('LUCK {0} is ready to use.', program.version));
+  }
   return program;
 }

@@ -121,11 +121,30 @@ describe('dialogs', () => {
       },
       async () => {
         assert.deepEqual(await requireExecutable(services), {
-          executable, canLimit: true, canStop: true, canListParameters: true, canChooseStatements: true
+          executable, version: '1.4.0', canLimit: true, canStop: true, canListParameters: true, canChooseStatements: true
         });
       }
     );
     assert.equal(readExecutablePath(), executable);
+  });
+
+  it('names the version of LUCK, and refuses the one of another contract', async () => {
+    await saveExecutablePath('');
+    const choose = { showOpenDialog: answerWith([vscode.Uri.file(executable)]).dialog };
+    luck.version = '{"schemaVersion": 1, "luck": "3.0.0", "contract": "2.0.0"}';
+    const errors = answerWith(undefined);
+    await withWindow({ ...choose, showErrorMessage: errors.dialog }, async () => {
+      assert.equal(await selectExecutable(services), undefined);
+    });
+    assert.match(String(errors.calls[0]?.[0]), /^LUCK 3\.0\.0 does not work/);
+    assert.equal(readExecutablePath(), '');
+
+    luck.version = '{"schemaVersion": 1, "luck": "1.4.0", "contract": "1.9.2"}';
+    const messages = answerWith(undefined);
+    await withWindow({ ...choose, showInformationMessage: messages.dialog }, async () => {
+      assert.equal((await selectExecutable(services))?.version, '1.4.0');
+    });
+    assert.deepEqual(messages.calls, [['LUCK 1.4.0 is ready to use.']]);
   });
 
   it('offers the programs that it finds, and uses one only when it is chosen', async () => {

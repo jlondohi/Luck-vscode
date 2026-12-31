@@ -120,5 +120,9 @@
   "LUCK parameters": "Parámetros de LUCK",
   "Parameters: {0}": "Parámetros: {0}",
   "Parameters to complete: {0}": "Parámetros por completar: {0}",
-  "Show the parameters of this file": "Mostrar los parámetros de este archivo"
+  "Show the parameters of this file": "Mostrar los parámetros de este archivo",
+  "LUCK {0} does not have the options that the extension needs.": "LUCK {0} no tiene las opciones que la extensión necesita.",
+  "This version of LUCK does not work with this version of the extension. Update both.": "Esta versión de LUCK no funciona con esta versión de la extensión. Actualiza las dos.",
+  "LUCK {0} does not work with this version of the extension. Update the extension.": "LUCK {0} no funciona con esta versión de la extensión. Actualiza la extensión.",
+  "LUCK {0} is ready to use.": "LUCK {0} está listo para usarse."
 }
