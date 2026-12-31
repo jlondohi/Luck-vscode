@@ -136,13 +136,13 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 |---|---|
 | Date | 2026-12-29 |
 | From, to | luck-vscode, luck-core |
-| State | ACCEPTED for version 1.4.0 of LUCK: only registered |
+| State | ACCEPTED for version 1.5.0 of LUCK: the protocol waits for approval |
 | Local priority | Low until then |
 | Blocks | Nothing |
 | Pending approvals | The developer approves the protocol before any code |
 
 - **Description:** one process that answers messages through its standard input and output, without a network port.
-- **Next action:** after LUCK 1.3.0, write the protocol together.
+- **Next action:** the developer approves or corrects draft 2 of the protocol.
 
 ## VSCODE-20261229-003: the same navigation in both wikis
 

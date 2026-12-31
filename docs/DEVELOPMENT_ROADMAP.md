@@ -39,7 +39,7 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-031 | Show the results without leaving files, on the right, and save a query only when asked (F5 and Shift+F5) | | VERIFIED (simulated and real command line, on Windows and Linux) |
 | VSC-032 | Form to write the parameters inside their view, up to date with the text that is not saved | VSC-024 | VERIFIED (simulated and real command line, on Windows and Linux; not with a screen reader) |
 | VSC-033 | Review the statements in the background, so that a run does not wait for it | VSC-030 | VERIFIED (simulated and real command line, on Windows and Linux) |
-| VSC-034 | Session mode: one LUCK process for the lists and the runs | Request VSCODE-20261229-002, for version 1.4.0 of LUCK | PENDING |
+| VSC-034 | Session mode: one LUCK process for the lists and the runs | Request VSCODE-20261229-002, for version 1.5.0 of LUCK | PENDING |
 | VSC-035 | Manual in English and Spanish, basic files of the repository and preparation of the wiki | | VERIFIED (published with version 0.1.0) |
 | VSC-036 | Run the simulated suites in GitHub Actions | | VERIFIED (first run passed on Windows and Linux, also on the lowest version of VS Code) |
 | VSC-037 | Publish version 0.1.0 together with LUCK 1.3.0 | LUCK 1.3.0, and the authorization of each step | VERIFIED (installed from the Marketplace in a normal VS Code on Windows, with LUCK 1.3.0) |
@@ -55,7 +55,7 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 
 1. High: none.
 2. Before publishing 0.2.0: VSC-016, with the final check below. VSC-040 is completed with that publication.
-3. Low: VSC-009. VSC-034 waits for the next version of LUCK.
+3. Low: VSC-009. VSC-034 waits for version 1.5.0 of LUCK.
 
 ## Final check of 0.2.0
 
