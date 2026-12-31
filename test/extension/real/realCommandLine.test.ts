@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
-import { ProcessRunner, type CliInvocation, type CliProcess, type CliRunner } from '../../../src/cli/cliRunner';
+import { ProcessRunner, type CliInvocation, type CliProcess, type CliRunner, type WindowInvocation, type WindowStart } from '../../../src/cli/cliRunner';
 import { GuardedRunner } from '../../../src/cli/guardedRunner';
 import { requireExecutable } from '../../../src/commands/executableCommands';
 import { listDataSources } from '../../../src/commands/dataSourceCommands';
@@ -27,6 +27,10 @@ class CountingRunner implements CliRunner {
   start(invocation: CliInvocation): CliProcess {
     this.starts += 1;
     return this.inner.start(invocation);
+  }
+
+  open(invocation: WindowInvocation): Promise<WindowStart> {
+    return this.inner.open(invocation);
   }
 }
 
@@ -188,6 +192,13 @@ describe('real command line of LUCK', () => {
     const [saved = ''] = readdirSync(downloads);
     assert.match(saved, /^\d{8}-\d{6}\.csv$/);
     assert.equal(readFileSync(path.join(downloads, saved), 'utf8').trim().split(/\r?\n/).length, 4);
+    if ((await requireExecutable(services))?.canProtectFormulas === true) {
+      rmSync(path.join(downloads, saved));
+      await openFile('formulas.sql', "select '=1+1' as t, '-5' as n;\n");
+      assert.equal((await saver.saveStatement(undefined, false))?.kind, 'completed');
+      const [protectedFile = ''] = readdirSync(downloads);
+      assert.match(readFileSync(path.join(downloads, protectedFile), 'utf8'), /^t[,;]n\r?\n'=1\+1[,;]-5\r?\n$/);
+    }
     assert.deepEqual(readdirSync(path.join(storageFolder, 'runs')), []);
     await vscode.window.showTextDocument(uri);
 

@@ -34,6 +34,15 @@ The run stops there: the statements before it were executed, and the ones after 
 
 The mark disappears when you edit the file or run it again.
 
+## Opening the file in LUCK
+
+Press the right button of the mouse in the editor and choose **LUCK**, **Open File in LUCK**. The file opens in a new tab of the LUCK window, which starts if it was closed. It needs LUCK 1.4.0 or later.
+
+- Nothing runs. The window uses its own data source, not the one of this folder.
+- LUCK reads the file on the disk. If it has changes that are not saved, the extension asks you before saving it.
+- The values that you wrote in the parameters form are not passed. LUCK loads the `.sqlp` file with the same name as the `.sql` file, if there is one.
+- The window is yours: it stays open when you close VS Code.
+
 ## Cancelling
 
 Choose **Cancel** in the notification of the run. LUCK asks the database to stop, and then the extension tells which statements were executed.

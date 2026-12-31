@@ -2,7 +2,7 @@ import * as assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
-import { checkLocation, isInside, probeExecutable } from '../../src/cli/executable';
+import { checkLocation, findWindowProgram, isInside, probeExecutable } from '../../src/cli/executable';
 import { FakeRunner } from '../fakeRunner';
 
 const programName = process.platform === 'win32' ? 'Luck-cli.exe' : 'Luck';
@@ -46,6 +46,26 @@ describe('checkLocation', () => {
   });
 });
 
+describe('findWindowProgram', () => {
+  let folder = '';
+  beforeEach(() => {
+    folder = mkdtempSync(path.join(tmpdir(), 'luck window ñ '));
+  });
+  afterEach(() => {
+    rmSync(folder, { recursive: true });
+  });
+
+  it('is the one with a window when Windows has both, and never one of the project', async () => {
+    const program = path.join(folder, programName);
+    // As in the Microsoft Store: only the command line can be started.
+    assert.equal(await findWindowProgram(program, []), program);
+    writeFileSync(path.join(folder, 'Luck.exe'), '');
+    const expected = process.platform === 'win32' ? path.join(folder, 'Luck.exe') : program;
+    assert.equal(await findWindowProgram(program, []), expected);
+    assert.equal(await findWindowProgram(program, [folder]), program);
+  });
+});
+
 describe('isInside', () => {
   it('does not confuse names that start the same', () => {
     const folder = path.resolve('/work/project');
@@ -63,7 +83,7 @@ describe('probeExecutable', () => {
     const runner = new FakeRunner({ stdout: help });
     assert.deepEqual(await probeExecutable(executable, runner), {
       problem: undefined, version: undefined,
-      features: { canLimit: false, canStop: false, canListParameters: false, canChooseStatements: false, canProtectFormulas: false }
+      features: { canLimit: false, canStop: false, canListParameters: false, canChooseStatements: false, canProtectFormulas: false, canOpenFiles: false }
     });
     assert.deepEqual(runner.invocations.map(({ args }) => args), [['--help']]);
   });
@@ -72,7 +92,7 @@ describe('probeExecutable', () => {
     const newer = new FakeRunner({ stdout: `${help} --limit N --stop-on-stdin --list-params FILE --list-statements FILE --statements N --expect-sha256 HASH --protect-formulas` });
     assert.deepEqual(await probeExecutable(executable, newer), {
       problem: undefined, version: undefined,
-      features: { canLimit: true, canStop: true, canListParameters: true, canChooseStatements: true, canProtectFormulas: true }
+      features: { canLimit: true, canStop: true, canListParameters: true, canChooseStatements: true, canProtectFormulas: true, canOpenFiles: false }
     });
   });
 
@@ -83,6 +103,9 @@ describe('probeExecutable', () => {
     assert.equal(probe.problem, undefined);
     assert.deepEqual(probe.version, { luck: '1.4.0', contract: [1, 7, 0] });
     assert.deepEqual(runner.invocations.map(({ args }) => args), [['--help'], ['--version']]);
+    assert.equal(probe.features.canOpenFiles, true);
+    const earlier = new FakeRunner({ stdout: `${help} --version` }, { '--version': version.replace('1.7.0', '1.6.9') });
+    assert.equal((await probeExecutable(executable, earlier)).features.canOpenFiles, false);
   });
 
   it('refuses another contract, although the options have the same names', async () => {

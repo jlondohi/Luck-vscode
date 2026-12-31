@@ -44,10 +44,10 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-036 | Run the simulated suites in GitHub Actions | | VERIFIED (first run passed on Windows and Linux, also on the lowest version of VS Code) |
 | VSC-037 | Publish version 0.1.0 together with LUCK 1.3.0 | LUCK 1.3.0, and the authorization of each step | VERIFIED (installed from the Marketplace in a normal VS Code on Windows, with LUCK 1.3.0) |
 | VSC-038 | Run the text of the editor without asking to save it | | VERIFIED (simulated and real command line, on Windows and Linux) |
-| VSC-039 | Tell the installed version of LUCK, and refuse an incompatible contract | Request VSCODE-20261229-004, for version 1.4.0 of LUCK | PENDING |
+| VSC-039 | Tell the installed version of LUCK, and refuse an incompatible contract | Request VSCODE-20261229-004, for version 1.4.0 of LUCK | VERIFIED (simulated, and with a local build of LUCK, on Windows and Linux) |
 | VSC-040 | Publish in the Marketplace from GitHub, without a stored credential | VSC-037, and the policy that the developer creates in the page of the publisher | IMPLEMENTED (checked with the release 0.1.0 without uploading; its first upload is the next version) |
-| VSC-041 | Save a query (F5) with the same format as LUCK: name, separator and content of the file | Request VSCODE-20261231-002, for version 1.4.0 of LUCK; the name does not depend on it | IN PROGRESS (the name is done and verified on Windows and Linux; the protection of the texts and the opening are pending) |
-| VSC-042 | Menu of LUCK in the editor, with more options: open the file in LUCK, and open the query in LUCK | Requests VSCODE-20261231-001 and 003, for version 1.4.0 of LUCK | PENDING |
+| VSC-041 | Save a query (F5) with the same format as LUCK: name, separator and content of the file | Request VSCODE-20261231-002, for version 1.4.0 of LUCK; the name does not depend on it | VERIFIED (on Windows and Linux with a local build of LUCK; the file opened in Excel on Windows) |
+| VSC-042 | Menu of LUCK in the editor, with more options: open the file in LUCK, and open the query in LUCK | Requests VSCODE-20261231-001 and 003, for version 1.4.0 of LUCK | IN PROGRESS (the file opens, on Windows and Linux with a local build of LUCK; the query waits for request 003) |
 | VSC-043 | Templates of LUCK in that menu | VSC-042, and request VSCODE-20261231-004, for version 1.4.0 of LUCK | PENDING |
 | VSC-044 | Assistants of LUCK in that menu | VSC-042, and request VSCODE-20261231-004, for version 1.4.0 of LUCK | PENDING |
 
@@ -55,15 +55,15 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 
 1. High: none.
 2. Before publishing 0.2.0: VSC-016, with the final check below. VSC-040 is completed with that publication.
-3. Low: VSC-009. VSC-034, VSC-039, VSC-041, VSC-042, VSC-043 and VSC-044 wait for the next version of LUCK.
+3. Low: VSC-009. VSC-034, the query of VSC-042, VSC-043 and VSC-044 wait for the next version of LUCK.
 
 ## Final check of 0.2.0
 
 The developer does it once, on an empty computer, with the package that is going to be published and the published LUCK. Each
-change that needs a person adds its line here when it is integrated.
+check that only a person can do adds its line here when its change is integrated; the rest is verified with each change.
 
 - [ ] VSC-016: install LUCK, the driver and the extension, and run the first file, only with the manual.
-- [ ] VSC-041: `F5` and `Shift+F5` name the file with the date and the time, and the file opens well in a spreadsheet.
+- [ ] VSC-042: with LUCK of the Microsoft Store, the menu **LUCK** opens the file, with LUCK closed and open.
 - [ ] The form of the parameters is filled only with the keyboard and Narrator.
 
 ## Completion criteria

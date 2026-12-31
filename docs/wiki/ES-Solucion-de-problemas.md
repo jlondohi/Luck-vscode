@@ -6,6 +6,7 @@
 |---|---|
 | **LUCK solo se ejecuta en un área de trabajo de confianza** | Confía en la carpeta: pulsa `Ctrl+Shift+P`, escribe **Workspace Trust** y abre el comando de administración de confianza |
 | **Esta versión de LUCK no tiene las opciones que la extensión necesita** | Instala LUCK 1.3.0 o posterior y elígelo con **LUCK: Seleccionar programa** |
+| **LUCK ... no funciona con esta versión de la extensión** | Una de las dos es mucho más nueva. Actualiza la extensión, y también LUCK si el mensaje pide las dos |
 | **No se pudo iniciar el programa de LUCK** | En Windows, SmartScreen o Smart App Control pueden bloquear LUCK: abre `Luck.exe` una vez a mano para ver el motivo. En Linux, comprueba que `Luck` tiene permiso de ejecución |
 | **El programa de LUCK no puede estar dentro del área de trabajo abierta** | Mueve la carpeta `Luck` fuera del proyecto |
 | **LUCK no pudo conectarse a la fuente de datos** | Pruébala en la ventana de LUCK. Si allí también falla, el problema es el controlador, la fuente o el servidor, que puede estar arrancando. Si allí funciona, mira la fila siguiente |

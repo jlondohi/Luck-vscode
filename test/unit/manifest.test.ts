@@ -60,6 +60,25 @@ describe('extension manifest', () => {
     }
   });
 
+  it('has a menu of LUCK, only for a .sql file of a trusted workspace', () => {
+    const { contributes } = readJson('package.json') as {
+      contributes: {
+        commands: { command: string }[];
+        submenus: { id: string }[];
+        menus: Record<string, { command?: string; submenu?: string; when?: string }[]>;
+      };
+    };
+    const { commands, submenus, menus } = contributes;
+    assert.deepEqual(submenus.map(({ id }) => id), ['luck.menu']);
+    const items = menus['luck.menu'] ?? [];
+    assert.ok(items.length > 0);
+    assert.ok(items.every((item) => commands.some(({ command }) => command === item.command)));
+    const shown = menus['editor/context']?.find(({ submenu }) => submenu === 'luck.menu');
+    for (const condition of ['isWorkspaceTrusted', 'resourceScheme == file', '.sql$/i']) {
+      assert.ok(shown?.when?.includes(condition), condition);
+    }
+  });
+
   it('guides the first use with commands and images that exist', () => {
     const { contributes } = readJson('package.json') as {
       contributes: {

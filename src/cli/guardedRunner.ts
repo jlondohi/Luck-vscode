@@ -1,4 +1,4 @@
-import type { CliInvocation, CliProcess, CliRunner } from './cliRunner';
+import type { CliInvocation, CliProcess, CliRunner, WindowInvocation, WindowStart } from './cliRunner';
 
 /** Raised when something tries to start a program in a workspace that is not trusted. */
 export class UntrustedWorkspaceError extends Error {
@@ -23,5 +23,12 @@ export class GuardedRunner implements CliRunner {
       throw new UntrustedWorkspaceError();
     }
     return this.inner.start(invocation);
+  }
+
+  open(invocation: WindowInvocation): Promise<WindowStart> {
+    if (!this.isTrusted()) {
+      return Promise.reject(new UntrustedWorkspaceError());
+    }
+    return this.inner.open(invocation);
   }
 }

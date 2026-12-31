@@ -57,7 +57,7 @@ export interface LuckProgram extends ProgramFeatures {
 /** Programs that answered the probe in this session, by path, with the state of their file. */
 const probed = new Map<string, { readonly fileState: string; readonly program: LuckProgram }>();
 
-function workspaceFolders(): string[] {
+export function workspaceFolders(): string[] {
   return (vscode.workspace.workspaceFolders ?? []).filter(({ uri }) => uri.scheme === 'file').map(({ uri }) => uri.fsPath);
 }
 

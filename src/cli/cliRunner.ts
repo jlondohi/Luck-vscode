@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { childEnvironment } from './childEnvironment';
+import { childEnvironment, windowEnvironment } from './childEnvironment';
 
 /** A program to start: the arguments are always separate and never go through a shell. */
 export interface CliInvocation {
@@ -35,9 +35,23 @@ export interface CliProcess {
   terminate(): void;
 }
 
+/** A program with a window, which outlives the one that starts it. */
+export interface WindowInvocation {
+  readonly executable: string;
+  readonly args: readonly string[];
+  readonly cwd: string;
+  /** After this time without an end, the window is considered open. */
+  readonly waitMs: number;
+}
+
+/** What is known of a program with a window soon after it started. */
+export type WindowStart = { readonly isOpen: true } | { readonly isOpen: false; readonly code: number | null };
+
 /** Boundary with the public command line of LUCK; the tests replace it. */
 export interface CliRunner {
   start(invocation: CliInvocation): CliProcess;
+  /** Starts a program that belongs to the user from then on. Rejects only when it could not be started. */
+  open(invocation: WindowInvocation): Promise<WindowStart>;
 }
 
 /** The end of the output holds the error, so the beginning is what is dropped. */
@@ -119,5 +133,26 @@ export class ProcessRunner implements CliRunner {
         child.kill('SIGKILL');
       }
     };
+  }
+
+  open({ executable, args, cwd, waitMs }: WindowInvocation): Promise<WindowStart> {
+    // Without "windowsHide", which can hide the window too: a detached program gets no console.
+    const child = spawn(executable, args, {
+      cwd, env: windowEnvironment(process.env, process.platform, this.extraVariables()), shell: false, detached: true, stdio: 'ignore'
+    });
+    child.unref();
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        resolve({ isOpen: true });
+      }, waitMs);
+      child.once('error', (error) => {
+        clearTimeout(timer);
+        reject(error);
+      });
+      child.once('exit', (code) => {
+        clearTimeout(timer);
+        resolve({ isOpen: false, code });
+      });
+    });
   }
 }

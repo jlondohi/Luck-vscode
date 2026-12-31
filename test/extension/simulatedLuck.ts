@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import type { CliExit, CliInvocation, CliProcess, CliRunner } from '../../src/cli/cliRunner';
+import type { CliExit, CliInvocation, CliProcess, CliRunner, WindowInvocation, WindowStart } from '../../src/cli/cliRunner';
 import type { ListedStatement } from '../../src/summary/statementList';
 import { statement, summaryText } from '../fixtures';
 
@@ -25,6 +25,9 @@ export function listed(number: number, line: number, values: Partial<ListedState
 export class SimulatedLuck implements CliRunner {
   readonly runs: CliInvocation[] = [];
   readonly calls: string[] = [];
+  /** The windows that it was asked to open, and what happens with them. */
+  readonly windows: WindowInvocation[] = [];
+  onOpen: () => Promise<WindowStart> = () => Promise.resolve({ isOpen: true });
   /** A driver that does not answer: only the forced end works. */
   ignoresInterrupt = false;
   help = help;
@@ -78,6 +81,11 @@ export class SimulatedLuck implements CliRunner {
       }
     };
     return { finished, interrupt: stop('interrupt'), terminate: stop('terminate') };
+  }
+
+  open(invocation: WindowInvocation): Promise<WindowStart> {
+    this.windows.push(invocation);
+    return this.onOpen();
   }
 
   /** Answers as LUCK: a value that starts with "bad" does not fit, and "x=1" has a default. */

@@ -87,6 +87,18 @@ describe('ProcessRunner', () => {
     assert.equal((await child.finished).signal, 'SIGKILL');
   });
 
+  it('opens a program that outlives the wait, and tells how one that ends did it', async () => {
+    const open = (script: string, waitMs: number) =>
+      runner.open({ executable: process.execPath, args: ['-e', script], cwd, waitMs });
+    // It ends by itself soon after: nothing is left behind.
+    assert.deepEqual(await open('setTimeout(() => {}, 1500)', 200), { isOpen: true });
+    assert.deepEqual(await open('process.exitCode = 2', 20_000), { isOpen: false, code: 2 });
+    assert.deepEqual(await open('', 20_000), { isOpen: false, code: 0 });
+    await assert.rejects(
+      runner.open({ executable: path.join(cwd, 'luck-does-not-exist'), args: [], cwd, waitMs: 20_000 }), { code: 'ENOENT' }
+    );
+  });
+
   it('does not pass the other variables of the environment', async () => {
     process.env['LUCK_TEST_SECRET'] = 'synthetic';
     try {

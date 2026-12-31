@@ -121,7 +121,8 @@ describe('dialogs', () => {
       },
       async () => {
         assert.deepEqual(await requireExecutable(services), {
-          executable, version: '1.4.0', canLimit: true, canStop: true, canListParameters: true, canChooseStatements: true, canProtectFormulas: true
+          executable, version: '1.4.0', canLimit: true, canStop: true, canListParameters: true, canChooseStatements: true, canProtectFormulas: true,
+          canOpenFiles: true
         });
       }
     );

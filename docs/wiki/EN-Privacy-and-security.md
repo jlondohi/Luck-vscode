@@ -24,14 +24,14 @@ What you save with `F5` or `Shift+F5` is a normal file of yours.
 
 ## When LUCK starts
 
-- When you run, save, or list the data sources.
+- When you run, save, list the data sources, or open a file in LUCK.
 - By itself, only while a `.sql` file is open: to find its parameters and to review its statements. It does not connect and executes nothing.
 
 ## Protections
 
 - Nothing starts in a folder that you do not trust.
 - A project cannot choose the program, and a program inside the project is refused.
-- LUCK receives only the environment variables that it needs, not the ones that can hold tokens or keys.
+- LUCK receives only the environment variables that it needs, also when its window opens, not the ones that can hold tokens or keys.
 - If a file changes after the warnings were shown, LUCK refuses to run it.
 
 To report a vulnerability, follow the [security policy](https://github.com/jlondohi/Luck-vscode/blob/main/SECURITY.md). Do not open a public issue.

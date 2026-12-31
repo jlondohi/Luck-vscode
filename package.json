@@ -78,6 +78,11 @@
         "icon": "$(save-as)"
       },
       {
+        "command": "luck.openInLuck",
+        "title": "%command.openInLuck.title%",
+        "category": "LUCK"
+      },
+      {
         "command": "luck.selectParameterFile",
         "title": "%command.selectParameterFile.title%",
         "category": "LUCK",
@@ -150,7 +155,19 @@
         }
       ]
     },
+    "submenus": [
+      {
+        "id": "luck.menu",
+        "label": "LUCK"
+      }
+    ],
     "menus": {
+      "luck.menu": [
+        {
+          "command": "luck.openInLuck",
+          "group": "1_open@1"
+        }
+      ],
       "view/title": [
         {
           "command": "luck.selectParameterFile",
@@ -196,6 +213,11 @@
           "command": "luck.saveQuery",
           "when": "isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i",
           "group": "navigation@10"
+        },
+        {
+          "submenu": "luck.menu",
+          "when": "isWorkspaceTrusted && resourceScheme == file && resourceExtname =~ /^\\.sql$/i",
+          "group": "navigation@11"
         }
       ]
     },

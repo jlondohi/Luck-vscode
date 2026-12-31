@@ -24,14 +24,14 @@ Lo que guardas con `F5` o `Shift+F5` es un archivo normal tuyo.
 
 ## Cuándo se inicia LUCK
 
-- Cuando ejecutas, guardas o listas las fuentes de datos.
+- Cuando ejecutas, guardas, listas las fuentes de datos o abres un archivo en LUCK.
 - Por sí solo, únicamente mientras hay un archivo `.sql` abierto: para encontrar sus parámetros y revisar sus sentencias. No se conecta ni ejecuta nada.
 
 ## Protecciones
 
 - Nada se inicia en una carpeta en la que no confías.
 - Un proyecto no puede elegir el programa, y se rechaza un programa que esté dentro del proyecto.
-- LUCK recibe solo las variables de entorno que necesita, no las que pueden tener tokens o claves.
+- LUCK recibe solo las variables de entorno que necesita, también al abrir su ventana, no las que pueden tener tokens o claves.
 - Si un archivo cambia después de mostrar los avisos, LUCK se niega a ejecutarlo.
 
 Para informar de una vulnerabilidad, sigue la [política de seguridad](https://github.com/jlondohi/Luck-vscode/blob/main/SECURITY.md). No abras una incidencia pública.

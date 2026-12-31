@@ -124,5 +124,11 @@
   "LUCK {0} does not have the options that the extension needs.": "LUCK {0} no tiene las opciones que la extensión necesita.",
   "This version of LUCK does not work with this version of the extension. Update both.": "Esta versión de LUCK no funciona con esta versión de la extensión. Actualiza las dos.",
   "LUCK {0} does not work with this version of the extension. Update the extension.": "LUCK {0} no funciona con esta versión de la extensión. Actualiza la extensión.",
-  "LUCK {0} is ready to use.": "LUCK {0} está listo para usarse."
+  "LUCK {0} is ready to use.": "LUCK {0} está listo para usarse.",
+  "Save and Open": "Guardar y abrir",
+  "The file could not be saved, so it was not opened in LUCK.": "No se pudo guardar el archivo, así que no se abrió en LUCK.",
+  "To open files in LUCK from here, update LUCK to version 1.4.0 or later.": "Para abrir archivos en LUCK desde aquí, actualiza LUCK a la versión 1.4.0 o posterior.",
+  "LUCK: opening {0}": "LUCK: abriendo {0}",
+  "LUCK could not be started, so {0} was not opened.": "No se pudo iniciar LUCK, así que {0} no se abrió.",
+  "LUCK ended without opening {0} (exit code {1}).": "LUCK terminó sin abrir {0} (código de salida {1})."
 }

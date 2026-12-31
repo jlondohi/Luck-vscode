@@ -6,6 +6,7 @@
 |---|---|
 | **LUCK runs only in a trusted workspace** | Trust the folder: `Ctrl+Shift+P`, **Workspaces: Manage Workspace Trust** |
 | **This version of LUCK does not have the options that the extension needs** | Install LUCK 1.3.0 or later and choose it with **LUCK: Select Program** |
+| **LUCK ... does not work with this version of the extension** | One of them is much newer. Update the extension, and LUCK if the message asks for both |
 | **The LUCK program could not be started** | On Windows, SmartScreen or Smart App Control can block LUCK: start `Luck.exe` once by hand to see the reason. On Linux, check that `Luck` has permission to run |
 | **The LUCK program cannot be inside the open workspace** | Move the `Luck` folder out of the project |
 | **LUCK could not connect to the data source** | Try it in the LUCK window. If it fails there too, the problem is the driver, the data source or the server, which can be starting. If it works there, see the next row |

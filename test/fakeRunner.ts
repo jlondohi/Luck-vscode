@@ -1,8 +1,9 @@
-import type { CliExit, CliInvocation, CliProcess, CliRunner } from '../src/cli/cliRunner';
+import type { CliExit, CliInvocation, CliProcess, CliRunner, WindowInvocation, WindowStart } from '../src/cli/cliRunner';
 
 /** A simulated command line: it records every start and never creates a process. */
 export class FakeRunner implements CliRunner {
   readonly invocations: CliInvocation[] = [];
+  readonly windows: WindowInvocation[] = [];
 
   /** `answers` has another output for the calls whose first argument is its key. */
   constructor(
@@ -13,6 +14,11 @@ export class FakeRunner implements CliRunner {
   start(invocation: CliInvocation): CliProcess {
     this.invocations.push(invocation);
     return { finished: this.finish(invocation.args[0] ?? ''), interrupt: () => undefined, terminate: () => undefined };
+  }
+
+  open(invocation: WindowInvocation): Promise<WindowStart> {
+    this.windows.push(invocation);
+    return Promise.resolve({ isOpen: true });
   }
 
   private async finish(option: string): Promise<CliExit> {

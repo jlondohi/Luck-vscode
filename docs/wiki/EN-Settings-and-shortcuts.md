@@ -12,6 +12,7 @@ Press `Ctrl+Shift+P` and type **LUCK**.
 | **LUCK: Run Statement at Cursor** | `F9` |
 | **LUCK: Save Query to a File** | `F5` |
 | **LUCK: Save Query to a File As...** | `Shift+F5` |
+| **LUCK: Open File in LUCK** | |
 | **LUCK: Show Results of the Last Run** | |
 | **LUCK: Select Data Source** | |
 | **LUCK: Select Parameter File** | |

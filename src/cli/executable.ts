@@ -26,6 +26,8 @@ export interface ProgramFeatures {
   readonly canChooseStatements: boolean;
   /** Whether it can protect the texts of a CSV that a spreadsheet would run as a formula. */
   readonly canProtectFormulas: boolean;
+  /** Whether its contract describes how to open files in its window. */
+  readonly canOpenFiles: boolean;
 }
 
 /** What a program tells about itself. */
@@ -38,9 +40,12 @@ export interface ProgramProbe {
 
 /** The contract that this version of the extension knows. Another major number changes what it already has. */
 const contractMajor = 1;
+/** The first minor number that describes how to open files. */
+const openFilesMinor = 7;
 
 const noFeatures: ProgramFeatures = {
-  canLimit: false, canStop: false, canListParameters: false, canChooseStatements: false, canProtectFormulas: false
+  canLimit: false, canStop: false, canListParameters: false, canChooseStatements: false, canProtectFormulas: false,
+  canOpenFiles: false
 };
 
 const probeTimeoutMs = 60_000;
@@ -78,6 +83,13 @@ export async function checkLocation(
   if (!hasLuckName(executable)) {
     return 'not-luck';
   }
+  return checkFile(executable, workspaceFolders);
+}
+
+/** The same for the file alone, whatever its name is. */
+async function checkFile(
+  executable: string, workspaceFolders: readonly string[]
+): Promise<'not-found' | 'in-workspace' | undefined> {
   let target: string;
   try {
     target = await realpath(executable);
@@ -95,6 +107,18 @@ export async function checkLocation(
     }
   }
   return undefined;
+}
+
+/**
+ * The program that shows the window. On Windows it is next to the command line; the version of the Microsoft
+ * Store lets other programs start only the command line, which opens the same window.
+ */
+export async function findWindowProgram(executable: string, workspaceFolders: readonly string[]): Promise<string> {
+  if (process.platform !== 'win32') {
+    return executable;
+  }
+  const window = path.join(path.dirname(executable), 'Luck.exe');
+  return (await checkFile(window, workspaceFolders)) === undefined ? window : executable;
 }
 
 /**
@@ -118,7 +142,8 @@ export async function probeExecutable(executable: string, runner: CliRunner): Pr
     const problem = exit.code === 0 && hasRequiredOptions(help) ? undefined : 'not-supported';
     const features = {
       canLimit: hasLimitOption(help), canStop: hasStopOption(help), canListParameters: hasParameterOption(help),
-      canChooseStatements: hasStatementOptions(help), canProtectFormulas: hasProtectOption(help)
+      canChooseStatements: hasStatementOptions(help), canProtectFormulas: hasProtectOption(help),
+      canOpenFiles: version !== undefined && version.contract[1] >= openFilesMinor
     };
     return { problem, features, version };
   } catch {

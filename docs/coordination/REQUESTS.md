@@ -165,16 +165,17 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 |---|---|
 | Date | 2026-12-29 |
 | From, to | luck-vscode, luck-core |
-| State | ACCEPTED for version 1.4.0 of LUCK: not started |
+| State | VALIDATED on Windows and Linux with a local build of LUCK, contract 1.7.0 |
 | Local priority | Low |
 | Blocks | Nothing: the extension looks for the options in `--help` |
-| Pending approvals | The start of the development, in the session of LUCK |
+| Pending approvals | None |
 
 - **Description:** `--version`, alone, writes the version of LUCK and the one of the contract in a form that a program can read.
 - **Acceptance criteria:** no window, connection or files; code 0; a test of LUCK checks both values; `--help` lists the option.
 - **Use here:** name the installed version in the messages, and refuse a contract with another major version.
 - **Agreed:** one JSON object with `schemaVersion` and both versions, in UTF-8. The contract names the fields before it is built.
-- **Next action:** after LUCK 1.3.0, read the names of the fields in the contract.
+- **Result:** `--version`, alone, gives `schemaVersion`, `luck` and `contract`. Older versions end with code 2.
+- **Next action:** none. The extension uses it; users get it with version 1.4.0 of LUCK.
 
 ## VSCODE-20261231-001: open files in LUCK, in the contract
 
@@ -182,15 +183,16 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 |---|---|
 | Date | 2026-12-31 |
 | From, to | luck-vscode, luck-core |
-| State | ACCEPTED for version 1.4.0 of LUCK: not started |
+| State | VALIDATED on Windows and Linux with a local build of LUCK, contract 1.7.0 |
 | Local priority | Medium |
 | Blocks | The option "open the file in LUCK" |
-| Pending approvals | The start of the development, in the session of LUCK |
+| Pending approvals | None |
 
 - **Description:** the names of files without an option, that `--help` already lists: each one opens in its own tab.
 - **Acceptance criteria:** described in the contract and tested by LUCK, with the program to start on each system; it runs no SQL.
 - **Use here:** a menu with "open the file in LUCK", without a data source, that this option does not take.
-- **Next action:** read its exact form in the contract, before the code.
+- **Result:** the files go to the window that is open; without one, the process is the window. `Luck.exe` on Windows and `Luck` on Linux.
+- **Next action:** none. The extension uses it; users get it with version 1.4.0 of LUCK.
 
 ## VSCODE-20261231-002: save the CSV with the protection of the window
 
@@ -198,15 +200,16 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 |---|---|
 | Date | 2026-12-31 |
 | From, to | luck-vscode, luck-core |
-| State | ACCEPTED for version 1.4.0 of LUCK: not started |
+| State | VALIDATED on Windows and Linux with a local build of LUCK, contract 1.7.0 |
 | Local priority | Medium |
 | Blocks | Opening the saved file at once |
-| Pending approvals | The start of the development, in the session of LUCK |
+| Pending approvals | None |
 
 - **Description:** an option of `--output` that writes a `'` before the texts that a spreadsheet could run as a formula.
 - **Acceptance criteria:** the same content as the file of F5 in the window; without the option nothing changes.
 - **Use here:** F5. The extension does not change the data that LUCK writes.
-- **Next action:** read its exact form in the contract, before the code.
+- **Result:** `--protect-formulas`, only with `--output` and CSV; in another case, code 2 and nothing runs.
+- **Next action:** none. The extension uses it; users get it with version 1.4.0 of LUCK.
 
 ## VSCODE-20261231-003: open a query in a new tab, without a file
 
@@ -258,7 +261,7 @@ LUCK maintains the contract of its command line in its development repository, w
 commits and the branches named here. The options, the exit codes and the summary are also described in the page of the
 silent mode of its documentation, which users get with version 1.3.0.
 
-- **Accepted version:** 1.6.0. The options that 1.4 and 1.5 add are not used by the extension.
+- **Accepted version:** 1.7.0. The options that 1.4 and 1.5 add are not used by the extension.
 
 ## Builds of LUCK tested with the extension
 
@@ -271,3 +274,4 @@ silent mode of its documentation, which users get with version 1.3.0.
 | `919dbed`, local and not published | Windows and Ubuntu 26.04 (WSL) | Real suite passed, 7 of 7, with a confirmed cancellation on both |
 | `bac0bcf`, local and not published | Windows and Ubuntu 26.04 (WSL) | Real suite passed, 8 of 8, with the list of parameters and the columns |
 | Local build of 2026-12-28, contract 1.5.0, not published | Windows | Real suite passed, 8 of 8 |
+| `529382a`, contract 1.7.0, local and not published | Windows and Ubuntu 26.04 (WSL) | Real suite passed, 10 of 10, with the protected CSV; the window tried apart |
