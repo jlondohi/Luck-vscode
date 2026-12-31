@@ -30,7 +30,8 @@ When a column has numbers with too many digits, or values that are not numbers, 
 
 Both run the query, save **all** its rows, whatever the limit of the table, and do not show them. A message tells where the file is, with buttons to open it or to show its folder.
 
-- `F5` never replaces a file: if the name exists, it adds a number, such as `report-01 (1).csv`.
+- The name is the date and the time, as in LUCK: `20260102-030405.csv`. `Shift+F5` proposes it, and you can change it.
+- `F5` never replaces a file: if the name exists, it adds a number, such as `20260102-030405-2.csv`.
 - The CSV is separated by `;` where the system writes decimals with a comma, and by `,` otherwise.
 - LUCK reads the whole result in memory before it writes the file, so a very large one needs enough memory.
 

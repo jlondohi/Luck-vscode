@@ -6,7 +6,7 @@ import { decodeConsole } from '../cli/cliOutput';
 import type { CliExit, CliProcess } from '../cli/cliRunner';
 import { fileKey, isParameterFile } from '../cli/parameterFile';
 import { createRunFolder, isSavedOutput, pruneRunFolders, removeRunFolder, type RunFolder } from '../cli/runFolder';
-import { moveFile, moveToFreeName } from '../cli/savedFile';
+import { moveFile, moveToFreeName, savedFileName } from '../cli/savedFile';
 import { readMaxRows } from '../configuration/extensionSettings';
 import type { SqlParameter } from '../summary/parameterList';
 import { interpretRun, type RunOutcome } from '../summary/runOutcome';
@@ -340,7 +340,7 @@ export class FileRunner implements vscode.Disposable {
     }
     let save: SaveRequest | undefined;
     if (mode === 'save' || mode === 'save-as') {
-      save = await this.chooseTarget(document, reviewed.statement, mode === 'save-as');
+      save = await this.chooseTarget(document, mode === 'save-as');
       if (save === undefined) {
         return undefined;
       }
@@ -355,20 +355,17 @@ export class FileRunner implements vscode.Disposable {
   }
 
   /** Decides where the rows go. Without a folder of downloads, the user chooses. */
-  private async chooseTarget(
-    document: vscode.TextDocument, statement: ListedStatement | undefined, ask: boolean
-  ): Promise<SaveRequest | undefined> {
+  private async chooseTarget(document: vscode.TextDocument, ask: boolean): Promise<SaveRequest | undefined> {
     const downloads = this.services.downloadsFolder();
     const hasDownloads = await stat(downloads).then((info) => info.isDirectory(), () => false);
     if (!ask && hasDownloads) {
       return { format: 'csv' };
     }
-    const { dir, name } = path.parse(document.uri.fsPath);
-    const fileName = `${name}-${(statement?.number ?? 1).toString().padStart(2, '0')}.csv`;
+    const fileName = `${savedFileName(new Date())}.csv`;
     // VS Code asks before a file is replaced.
     const chosen = await vscode.window.showSaveDialog({
       title: vscode.l10n.t('Save every row of the query'),
-      defaultUri: vscode.Uri.file(path.join(hasDownloads ? downloads : dir, fileName)),
+      defaultUri: vscode.Uri.file(path.join(hasDownloads ? downloads : path.dirname(document.uri.fsPath), fileName)),
       filters: { CSV: ['csv'], Parquet: ['parquet'], NDJSON: ['ndjson'] }
     });
     if (chosen === undefined) {
@@ -608,7 +605,7 @@ export class FileRunner implements vscode.Disposable {
       }
       const rows = statement?.rows ?? null;
       if (target === undefined) {
-        return { file: await moveToFreeName(output, this.services.downloadsFolder()), rows };
+        return { file: await moveToFreeName(output, this.services.downloadsFolder(), savedFileName(new Date())), rows };
       }
       await moveFile(output, target);
       return { file: target, rows };

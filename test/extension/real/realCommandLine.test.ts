@@ -185,7 +185,9 @@ describe('real command line of LUCK', () => {
     await openFile('guardar.sql', 'select 1 as n union all select 2 union all select 3;\n');
     assert.equal((await saver.saveStatement(undefined, false))?.kind, 'completed');
     await settings().update('maxRows', undefined, vscode.ConfigurationTarget.Global);
-    assert.equal(readFileSync(path.join(downloads, 'guardar-01.csv'), 'utf8').trim().split(/\r?\n/).length, 4);
+    const [saved = ''] = readdirSync(downloads);
+    assert.match(saved, /^\d{8}-\d{6}\.csv$/);
+    assert.equal(readFileSync(path.join(downloads, saved), 'utf8').trim().split(/\r?\n/).length, 4);
     assert.deepEqual(readdirSync(path.join(storageFolder, 'runs')), []);
     await vscode.window.showTextDocument(uri);
 

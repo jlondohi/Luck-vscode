@@ -468,7 +468,6 @@ describe('run of the active file', () => {
     editor.selection = new vscode.Selection(0, 0, 0, 0);
     const downloads = path.join(folder, 'Downloads');
     mkdirSync(downloads);
-    writeFileSync(path.join(downloads, 'rows-01.csv'), 'of the user');
     services = { ...services, downloadsFolder: () => downloads };
     finishWith(0, [{ output: 'rows-01.csv', rows: 1 }]);
     const messages = answerWith(undefined);
@@ -479,11 +478,13 @@ describe('run of the active file', () => {
     assert.ok(run);
     assert.equal(run.args.includes('--limit'), false);
     assert.equal(valueOf(run.args, '--statements'), '1');
-    assert.equal(readFileSync(path.join(downloads, 'rows-01 (1).csv'), 'utf8'), 'id\n1\n');
-    assert.equal(readFileSync(path.join(downloads, 'rows-01.csv'), 'utf8'), 'of the user');
+    const [name = '', ...others] = readdirSync(downloads);
+    assert.match(name, /^\d{8}-\d{6}\.csv$/);
+    assert.deepEqual(others, []);
+    assert.equal(readFileSync(path.join(downloads, name), 'utf8'), 'id\n1\n');
     assert.equal(services.results.shown, undefined);
     const [text, ...buttons] = messages.calls[0] ?? [];
-    assert.match(String(text), /^Saved 1 rows in .*rows-01 \(1\)\.csv$/);
+    assert.match(String(text), /^Saved 1 rows in .*\d{8}-\d{6}\.csv$/);
     assert.deepEqual(buttons, ['Open', 'Show in Folder']);
     assert.deepEqual(leftFiles(), []);
   });
@@ -502,9 +503,12 @@ describe('run of the active file', () => {
     finishWith(0, [{ output: 'rows-01.parquet', rows: 1 }]);
     const messages = answerWith(undefined);
     // Without a folder of downloads, F5 also asks.
-    await withWindow({ showSaveDialog: answerWith(vscode.Uri.file(target)).dialog, showInformationMessage: messages.dialog }, async () => {
+    const places = answerWith(vscode.Uri.file(target));
+    await withWindow({ showSaveDialog: places.dialog, showInformationMessage: messages.dialog }, async () => {
       assert.equal((await runner.saveStatement(undefined, false))?.kind, 'completed');
     });
+    const { defaultUri } = places.calls[0]?.[0] as vscode.SaveDialogOptions;
+    assert.match(path.basename(defaultUri?.fsPath ?? ''), /^\d{8}-\d{6}\.csv$/);
     assert.equal(valueOf(luck.runs[0]?.args ?? [], '--format'), 'parquet');
     assert.ok(existsSync(target));
     assert.deepEqual(messages.calls[0]?.slice(1), ['Show in Folder']);

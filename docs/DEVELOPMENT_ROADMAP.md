@@ -46,7 +46,7 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-038 | Run the text of the editor without asking to save it | | VERIFIED (simulated and real command line, on Windows and Linux) |
 | VSC-039 | Tell the installed version of LUCK, and refuse an incompatible contract | Request VSCODE-20261229-004, for version 1.4.0 of LUCK | PENDING |
 | VSC-040 | Publish in the Marketplace from GitHub, without a stored credential | VSC-037, and the policy that the developer creates in the page of the publisher | IMPLEMENTED (checked with the release 0.1.0 without uploading; its first upload is the next version) |
-| VSC-041 | Save a query (F5) with the same format as LUCK: name, separator and content of the file | Request VSCODE-20261231-002, for version 1.4.0 of LUCK; the name does not depend on it | PENDING |
+| VSC-041 | Save a query (F5) with the same format as LUCK: name, separator and content of the file | Request VSCODE-20261231-002, for version 1.4.0 of LUCK; the name does not depend on it | IN PROGRESS (the name is done and verified on Windows and Linux; the protection of the texts and the opening are pending) |
 | VSC-042 | Menu of LUCK in the editor, with more options: open the file in LUCK, and open the query in LUCK | Requests VSCODE-20261231-001 and 003, for version 1.4.0 of LUCK | PENDING |
 | VSC-043 | Templates of LUCK in that menu | VSC-042, and request VSCODE-20261231-004, for version 1.4.0 of LUCK | PENDING |
 | VSC-044 | Assistants of LUCK in that menu | VSC-042, and request VSCODE-20261231-004, for version 1.4.0 of LUCK | PENDING |
