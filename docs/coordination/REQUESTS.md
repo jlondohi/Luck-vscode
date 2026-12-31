@@ -217,7 +217,7 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 |---|---|
 | Date | 2026-12-31 |
 | From, to | luck-vscode, luck-core |
-| State | VALIDATED on Windows with a local build of LUCK, contract 1.8.0; Linux pending |
+| State | VALIDATED on Windows and Linux with a local build of LUCK, contract 1.8.0 |
 | Local priority | Low |
 | Blocks | The option "open the query in LUCK" |
 | Pending approvals | None |
@@ -226,7 +226,7 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 - **Acceptance criteria:** no temporary file stays, the text is in no argument or log, and nothing runs.
 - **Use here:** the same menu, with the statement of the cursor.
 - **Result:** `--new-tab-from-stdin`, up to 1 MiB of UTF-8. Code 1 when the LUCK that is open is an earlier version.
-- **Next action:** try the Linux build. Users get it with version 1.4.0 of LUCK.
+- **Next action:** none. Users get it with version 1.4.0 of LUCK.
 
 ## VSCODE-20261231-004: list the templates and the assistants
 
@@ -234,7 +234,7 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 |---|---|
 | Date | 2026-12-31 |
 | From, to | luck-vscode, luck-core |
-| State | VALIDATED on Windows with a local build of LUCK, contract 1.8.0; Linux pending |
+| State | VALIDATED on Windows and Linux with a local build of LUCK, contract 1.8.0 |
 | Local priority | Low |
 | Blocks | The templates and the assistants in the menu |
 | Pending approvals | None |
@@ -243,7 +243,7 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 - **Acceptance criteria:** the same items as the menus of the window, without connecting; an empty list is not an error.
 - **Use here:** the same menu. An assistant has the same review as any other run.
 - **Result:** `--list-snippets`. The extension runs the assistants of kind `query`; the special ones stay in LUCK.
-- **Next action:** try the Linux build. Users get it with version 1.4.0 of LUCK.
+- **Next action:** none. Users get it with version 1.4.0 of LUCK.
 
 ## Notices from luck-core
 
@@ -277,4 +277,4 @@ silent mode of its documentation, which users get with version 1.3.0.
 | `bac0bcf`, local and not published | Windows and Ubuntu 26.04 (WSL) | Real suite passed, 8 of 8, with the list of parameters and the columns |
 | Local build of 2026-12-28, contract 1.5.0, not published | Windows | Real suite passed, 8 of 8 |
 | `529382a`, contract 1.7.0, local and not published | Windows and Ubuntu 26.04 (WSL) | Real suite passed, 10 of 10, with the protected CSV; the window tried apart |
-| `3367636`, contract 1.8.0, local and not published | Windows | Real suite passed, 11 of 11, with the assistants; the new tab tried apart |
+| `3367636`, contract 1.8.0, local and not published | Windows and Ubuntu 26.04 (WSL) | Real suite passed, 11 of 11, with the assistants; the new tab tried apart |
