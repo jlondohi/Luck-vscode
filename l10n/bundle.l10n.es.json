@@ -135,5 +135,9 @@
   "LUCK: reading the templates and the assistants": "LUCK: leyendo las plantillas y los asistentes",
   "LUCK could not give its templates and assistants.": "LUCK no pudo dar sus plantillas y asistentes.",
   "There is nothing to choose. The list is changed in the settings of LUCK.": "No hay nada que elegir. La lista se cambia en la configuración de LUCK.",
-  "Insert a template of LUCK": "Insertar una plantilla de LUCK"
+  "Insert a template of LUCK": "Insertar una plantilla de LUCK",
+  "Run an assistant of LUCK": "Ejecutar un asistente de LUCK",
+  "Put the cursor on the name of a table, and choose the assistant again.": "Pon el cursor sobre el nombre de una tabla y elige el asistente de nuevo.",
+  "Value of {0}": "Valor de {0}",
+  "Write a value.": "Escribe un valor."
 }

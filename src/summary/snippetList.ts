@@ -21,6 +21,23 @@ export interface SnippetList {
   readonly assistants: readonly Assistant[];
 }
 
+/**
+ * The word that {table} takes, as in the window of LUCK: from the last space or ";" before the cursor to the
+ * next one, in its line. Dots, quotes and parentheses are part of it.
+ */
+export function wordAt(line: string, character: number): string {
+  const before = line.slice(0, character);
+  const start = Math.max(before.lastIndexOf(' '), before.lastIndexOf(';')) + 1;
+  const length = line.slice(character).search(/[ ;]/);
+  return line.slice(start, length === -1 ? undefined : character + length).trim();
+}
+
+/** Puts the word and the statement of the cursor in the text of an assistant. */
+export function fillAssistant(text: string, values: { readonly table: string; readonly query: string }): string {
+  // Once for all: a brace inside a value is not replaced again.
+  return text.replace(/\{(table|query)\}/g, (...[, name]) => (name === 'table' ? values.table : values.query));
+}
+
 function readTemplate(value: unknown): Template {
   const data = asObject(value);
   return { name: asText(data['name']), text: asText(data['text']) };

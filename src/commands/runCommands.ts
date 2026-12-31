@@ -1,4 +1,4 @@
-import { stat, writeFile } from 'node:fs/promises';
+import { stat } from 'node:fs/promises';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { buildRunArguments, isValidDataSource, savedFormats, type SavedFormat, type StatementChoice } from '../cli/cliArguments';
@@ -12,17 +12,21 @@ import type { SqlParameter } from '../summary/parameterList';
 import { interpretRun, type RunOutcome } from '../summary/runOutcome';
 import { readSummary, type StatementResult } from '../summary/runSummary';
 import { statementAt, type ListedStatement } from '../summary/statementList';
+import { fillAssistant, wordAt } from '../summary/snippetList';
 import { selectDataSource } from './dataSourceCommands';
+import { withDocumentText, withTextFile } from './documentText';
 import { ensureTrusted, requireExecutable, type LuckProgram } from './executableCommands';
+import { toDetail } from './notificationText';
 import { readParameters, readValues, writeValues } from './parameterValues';
 import type { CommandServices } from './services';
+import { chooseAssistant, ensureSnippets } from './snippetCommands';
 import { requireSqlDocument } from './sqlDocument';
 import { confirmReview, confirmWithoutReview } from './statementReview';
 import { StatementReviews } from './statementReviews';
+import { cursorOf, readStatementText } from './statementText';
 
 /** A driver can take long to obey; after this time the user can force the end. */
 const forcedEndDelayMs = 10_000;
-const maxDetailLength = 300;
 
 /** Asks whether to save the file before the run. */
 export type SaveQuestion = (fileName: string) => Promise<boolean>;
@@ -44,12 +48,6 @@ function isUnsaved(document: vscode.TextDocument): boolean {
   return document.isDirty;
 }
 
-/** Makes a text of LUCK, a driver or a file name fit for a notification, where "[a](b)" would be a link. */
-export function toDetail(text: string): string {
-  const line = text.replace(/\s+/g, ' ').trim().replaceAll('](', '] (');
-  return line.length > maxDetailLength ? `${line.slice(0, maxDetailLength)}...` : line;
-}
-
 function lastLine(bytes: Uint8Array): string {
   return toDetail(decodeConsole(bytes).trimEnd().split(/\r?\n/).at(-1) ?? '');
 }
@@ -58,8 +56,18 @@ function lineOf(statement: StatementResult | undefined): string {
   return statement?.line?.toString() ?? vscode.l10n.t('unknown');
 }
 
-/** What runs, for the messages: a file, or one of its statements. */
-function runName(document: vscode.TextDocument, statement: ListedStatement | undefined): string {
+/** An assistant of LUCK that runs in place of the text of the file. */
+interface AssistantRun {
+  readonly title: string;
+  /** The values of its parameters. */
+  readonly values: ReadonlyMap<string, string>;
+}
+
+/** What runs, for the messages: a file, one of its statements or an assistant. */
+function runName(document: vscode.TextDocument, statement: ListedStatement | undefined, assistant?: AssistantRun): string {
+  if (assistant !== undefined) {
+    return toDetail(assistant.title);
+  }
   const file = toDetail(path.basename(document.uri.fsPath));
   return statement === undefined
     ? file
@@ -76,7 +84,7 @@ interface SaveRequest {
 }
 
 /** What the user asked for. */
-type RunMode = 'file' | 'statement' | 'save' | 'save-as';
+type RunMode = 'file' | 'statement' | 'save' | 'save-as' | 'assistant';
 
 /** What a run uses, once everything was checked. */
 interface RunRequest {
@@ -93,6 +101,7 @@ interface RunRequest {
   /** The only statement that runs, when it is not the whole file. */
   readonly statement: ListedStatement | undefined;
   readonly save?: SaveRequest | undefined;
+  readonly assistant?: AssistantRun | undefined;
 }
 
 /** Everything that the message about the end of a run needs. */
@@ -233,6 +242,11 @@ export class FileRunner implements vscode.Disposable {
     return this.start(target, chooseFile ? 'save-as' : 'save');
   }
 
+  /** Runs an assistant of LUCK that the user chooses, on the table or the statement of the cursor. */
+  async runAssistant(target?: unknown): Promise<RunOutcome | undefined> {
+    return this.start(target, 'assistant');
+  }
+
   private async start(target: unknown, mode: RunMode): Promise<RunOutcome | undefined> {
     if (!ensureTrusted()) {
       return undefined;
@@ -284,7 +298,7 @@ export class FileRunner implements vscode.Disposable {
   }
 
   private async run(document: vscode.TextDocument, mode: RunMode): Promise<RunOutcome | undefined> {
-    const onlyStatement = mode !== 'file';
+    const onlyStatement = mode !== 'file' && mode !== 'assistant';
     const program = await requireExecutable(this.services);
     if (program === undefined) {
       return undefined;
@@ -293,6 +307,9 @@ export class FileRunner implements vscode.Disposable {
       void vscode.window.showWarningMessage(
         vscode.l10n.t('This version of LUCK cannot run only one statement. Update LUCK, or run the whole file.')
       );
+      return undefined;
+    }
+    if (mode === 'assistant' && !ensureSnippets(program)) {
       return undefined;
     }
     const stored = this.services.dataSource.get();
@@ -306,31 +323,77 @@ export class FileRunner implements vscode.Disposable {
       return undefined;
     }
     // What is on the screen now is what runs, although it changes later. The editor has the cursor.
-    const { version } = document;
-    const editor = [vscode.window.activeTextEditor, ...vscode.window.visibleTextEditors].find((item) => item?.document === document);
-    const cursor = editor?.selection.active;
-    if (!document.isDirty) {
-      return this.runText({ document, source: document.uri.fsPath, version, program, dataSource, parameterFile }, mode, cursor);
-    }
-    // As the window of LUCK: the text runs without saving the file of the user.
-    let copy: RunFolder | undefined;
+    const text = { document, version: document.version, program, dataSource, parameterFile };
+    const cursor = cursorOf(document);
     try {
-      copy = await createRunFolder(this.storageFolder);
-      const source = path.join(copy.folder, path.basename(document.uri.fsPath));
-      await writeFile(source, document.getText(), { flag: 'wx', mode: 0o600 });
-      return await this.runText({ document, source, version, program, dataSource, parameterFile }, mode, cursor);
+      if (mode === 'assistant') {
+        return await this.runChosen(text, cursor);
+      }
+      // As the window of LUCK: a text with changes runs without saving the file of the user.
+      return await withDocumentText(document, this.storageFolder, this.services, (source) => this.runText({ ...text, source }, mode, cursor));
     } catch {
       // The error is not logged: its text can hold the paths.
-      this.services.log.error('Run: the text that is not saved could not be prepared');
+      this.services.log.error('Run: the text could not be prepared');
       void vscode.window.showErrorMessage(vscode.l10n.t('The run could not be started. Nothing was executed.'));
       return undefined;
-    } finally {
-      if (copy !== undefined) {
-        await removeRunFolder(copy.folder).catch(() => {
-          this.services.log.warn('Run: its temporary files could not be deleted yet');
-        });
+    }
+  }
+
+  /** Asks for the assistant and for the values that it needs, and runs its text as any other one. */
+  private async runChosen(
+    text: Omit<RunRequest, 'source' | 'choice' | 'statement' | 'save' | 'assistant'>, cursor: vscode.Position | undefined
+  ): Promise<RunOutcome | undefined> {
+    const { document, program, dataSource } = text;
+    const chosen = await chooseAssistant(program, this.services);
+    if (chosen === undefined) {
+      return undefined;
+    }
+    const usesTable = chosen.text.includes('{table}');
+    const table = cursor === undefined ? '' : wordAt(document.lineAt(cursor.line).text, cursor.character);
+    if (usesTable && table === '') {
+      void vscode.window.showInformationMessage(vscode.l10n.t('Put the cursor on the name of a table, and choose the assistant again.'));
+      return undefined;
+    }
+    let query: string | undefined = '';
+    if (chosen.text.includes('{query}')) {
+      query = await readStatementText({ program, document, dataSource, storageFolder: this.storageFolder }, this.services, this.reviews);
+      if (query === undefined) {
+        return undefined;
       }
     }
+    const title = usesTable ? `${chosen.name}: ${table}` : chosen.name;
+    return withTextFile(fillAssistant(chosen.text, { table, query }), 'assistant.sql', this.storageFolder, this.services, async (source) => {
+      const values = await this.askAssistantValues(text, source, title);
+      return values && this.runText({ ...text, source, parameterFile: undefined, assistant: { title, values } }, 'file', undefined);
+    });
+  }
+
+  /** The values that the file already has for the parameters of an assistant; the user writes the other ones. */
+  private async askAssistantValues(
+    { document, program }: Pick<RunRequest, 'document' | 'program'>, source: string, title: string
+  ): Promise<ReadonlyMap<string, string> | undefined> {
+    const parameters = await readParameters(program, this.services, document.uri.fsPath, this.storageFolder, { source });
+    if (parameters === undefined) {
+      throw new Error('The parameters of the assistant are not known');
+    }
+    const values = new Map<string, string>();
+    for (const { key, value, origin, missing, problem } of parameters) {
+      if (!missing && problem === null) {
+        if (value !== null && origin !== 'default') {
+          values.set(key, value);
+        }
+        continue;
+      }
+      const written = await vscode.window.showInputBox({
+        title: toDetail(title), prompt: vscode.l10n.t('Value of {0}', toDetail(key)), ignoreFocusOut: true,
+        validateInput: (input) => (input.trim() === '' ? vscode.l10n.t('Write a value.') : undefined)
+      });
+      if (written === undefined) {
+        return undefined;
+      }
+      values.set(key, written);
+    }
+    return values;
   }
 
   private async runText(
@@ -350,8 +413,10 @@ export class FileRunner implements vscode.Disposable {
     }
     const request = { ...text, ...reviewed, save };
     const ended = await this.runWithProgress(request);
-    // Nothing ran: the usual reason is a parameter without a value, which is written in its view.
-    if (ended?.outcome.kind !== 'refused' || !program.canListParameters || !(await this.askForValues(request))) {
+    // Nothing ran: the usual reason is a parameter without a value, which is written in its view. The ones of
+    // an assistant are not there.
+    const canAsk = program.canListParameters && request.assistant === undefined;
+    if (ended?.outcome.kind !== 'refused' || !canAsk || !(await this.askForValues(request))) {
       ended?.tell();
     }
     return ended?.outcome;
@@ -391,13 +456,13 @@ export class FileRunner implements vscode.Disposable {
    * LUCK refuse a file that changed since then. Returns undefined when nothing has to run.
    */
   private async review(
-    { document, source, program, dataSource }: Pick<RunRequest, 'document' | 'source' | 'program' | 'dataSource'>,
+    { document, source, program, dataSource, assistant }: Pick<RunRequest, 'document' | 'source' | 'program' | 'dataSource' | 'assistant'>,
     only: { readonly cursor: vscode.Position | undefined } | undefined
   ): Promise<Pick<RunRequest, 'choice' | 'statement'> | undefined> {
     if (!program.canChooseStatements) {
       return { choice: undefined, statement: undefined };
     }
-    const names = [toDetail(path.basename(source)), toDetail(dataSource)] as const;
+    const names = [assistant === undefined ? toDetail(path.basename(source)) : runName(document, undefined, assistant), toDetail(dataSource)] as const;
     const list = await vscode.window.withProgress(
       { location: vscode.ProgressLocation.Window, title: vscode.l10n.t('LUCK: reviewing the statements') },
       () => this.reviews.get(program, source, dataSource)
@@ -419,7 +484,7 @@ export class FileRunner implements vscode.Disposable {
       }
     }
     const sourceName = list.dataSourceName === null ? names[1] : toDetail(list.dataSourceName);
-    if (!(await confirmReview(list, statement === undefined ? list.statements : [statement], runName(document, statement), sourceName))) {
+    if (!(await confirmReview(list, statement === undefined ? list.statements : [statement], runName(document, statement, assistant), sourceName))) {
       return undefined;
     }
     return { choice: { sha256: list.sha256, numbers: statement && [statement.number] }, statement };
@@ -447,8 +512,8 @@ export class FileRunner implements vscode.Disposable {
   }
 
   private runWithProgress(request: RunRequest): Thenable<EndedRun | undefined> {
-    const { document, dataSource, parameterFile, statement } = request;
-    const fileName = runName(document, statement);
+    const { document, dataSource, parameterFile, statement, assistant } = request;
+    const fileName = runName(document, statement, assistant);
     const sourceName = toDetail(dataSource);
     return vscode.window.withProgress(
       {
@@ -505,7 +570,7 @@ export class FileRunner implements vscode.Disposable {
   }
 
   private async execute(
-    { document, source, version, program, dataSource, parameterFile, choice, statement, save }: RunRequest,
+    { document, source, version, program, dataSource, parameterFile, choice, statement, save, assistant }: RunRequest,
     token: vscode.CancellationToken
   ): Promise<EndedRun | undefined> {
     const { log, runner, results, diagnostics, edits } = this.services;
@@ -521,8 +586,8 @@ export class FileRunner implements vscode.Disposable {
     try {
       files = await createRunFolder(this.storageFolder);
       let usedFile = parameterFile;
-      if (program.canListParameters && edits.get(sqlFile).size > 0) {
-        const values = await readValues(program, this.services, sqlFile, { choice, source });
+      if (assistant !== undefined ? assistant.values.size > 0 : program.canListParameters && edits.get(sqlFile).size > 0) {
+        const values = assistant?.values ?? (await readValues(program, this.services, sqlFile, { choice, source }));
         if (values === undefined) {
           throw new Error('The values of the parameters are not known');
         }
@@ -556,10 +621,11 @@ export class FileRunner implements vscode.Disposable {
       const outcome = interpretRun(exit.code, await readSummary(files.summaryFile));
       // Neither the file, the data source nor the messages of LUCK: they can hold private data.
       log.info(`Run: ${outcome.kind}, exit code ${exit.code ?? 'none'}, statements ${outcome.statements.length}`);
-      if (outcome.kind === 'statement-failed' || outcome.kind === 'assertion-failed') {
+      // The lines of an assistant are not the ones of the file.
+      if (assistant === undefined && (outcome.kind === 'statement-failed' || outcome.kind === 'assertion-failed')) {
         diagnostics.show(document, version, outcome.statements);
       }
-      const finished = { outcome, exit, fileName: toDetail(path.basename(sqlFile)), dataSource, cancelled: this.cancelled };
+      const finished = { outcome, exit, fileName: assistant === undefined ? toDetail(path.basename(sqlFile)) : runName(document, undefined, assistant), dataSource, cancelled: this.cancelled };
       if (save !== undefined && outcome.kind === 'completed') {
         const saved = await this.keepFile(files, outcome.statements, save);
         return {
@@ -570,7 +636,7 @@ export class FileRunner implements vscode.Disposable {
         };
       }
       if (save === undefined) {
-        await results.load(files, outcome.statements, readMaxRows());
+        await results.load(files, outcome.statements, readMaxRows(), assistant?.title);
       }
       return {
         outcome,

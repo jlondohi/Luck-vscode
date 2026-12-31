@@ -14,6 +14,7 @@ Press `Ctrl+Shift+P` and type **LUCK**.
 | **LUCK: Save Query to a File As...** | `Shift+F5` |
 | **LUCK: Open File in LUCK** | |
 | **LUCK: Insert Template...** | |
+| **LUCK: Run Assistant...** | |
 | **LUCK: Show Results of the Last Run** | |
 | **LUCK: Select Data Source** | |
 | **LUCK: Select Parameter File** | |

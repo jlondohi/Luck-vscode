@@ -88,6 +88,11 @@
         "category": "LUCK"
       },
       {
+        "command": "luck.runAssistant",
+        "title": "%command.runAssistant.title%",
+        "category": "LUCK"
+      },
+      {
         "command": "luck.selectParameterFile",
         "title": "%command.selectParameterFile.title%",
         "category": "LUCK",
@@ -175,6 +180,10 @@
         {
           "command": "luck.insertTemplate",
           "group": "2_snippets@1"
+        },
+        {
+          "command": "luck.runAssistant",
+          "group": "2_snippets@2"
         }
       ],
       "view/title": [

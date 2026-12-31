@@ -45,8 +45,8 @@ export class RunResults implements vscode.Disposable {
 
   constructor(private readonly log: vscode.LogOutputChannel) {}
 
-  /** Reads the rows of a run. Its files are not needed after this. */
-  async load({ outputFolder }: RunFolder, statements: readonly StatementResult[], limit: number): Promise<void> {
+  /** Reads the rows of a run. Its files are not needed after this. A name takes the place of the one of its only statement. */
+  async load({ outputFolder }: RunFolder, statements: readonly StatementResult[], limit: number, name?: string): Promise<void> {
     const shown: ShownResult[] = [];
     let bytes = maxRunBytes;
     for (const statement of statements) {
@@ -66,7 +66,9 @@ export class RunResults implements vscode.Disposable {
       } else {
         this.log.warn('Results: a file is missing or is not safe to open');
       }
-      const title = vscode.l10n.t('Statement {0} (line {1})', number, line ?? vscode.l10n.t('unknown'));
+      const title = name !== undefined && statements.length === 1
+        ? name
+        : vscode.l10n.t('Statement {0} (line {1})', number, line ?? vscode.l10n.t('unknown'));
       shown.push({ statement, title, table, isPartial: truncated || table?.hasMore === true });
     }
     this.shown = shown;

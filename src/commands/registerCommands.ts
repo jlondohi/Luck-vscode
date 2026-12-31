@@ -24,6 +24,7 @@ export function registerCommands(context: vscode.ExtensionContext, services: Com
     vscode.commands.registerCommand('luck.saveQueryAs', (target: unknown) => fileRunner.saveStatement(target, true)),
     vscode.commands.registerCommand('luck.openInLuck', (target: unknown) => openInLuck(services, target)),
     vscode.commands.registerCommand('luck.insertTemplate', (target: unknown) => insertTemplate(services, target)),
+    vscode.commands.registerCommand('luck.runAssistant', (target: unknown) => fileRunner.runAssistant(target)),
     vscode.commands.registerCommand('luck.openResults', () => vscode.commands.executeCommand(`${resultsViewId}.focus`)),
     vscode.commands.registerCommand('luck.showLog', () => {
       services.log.show();

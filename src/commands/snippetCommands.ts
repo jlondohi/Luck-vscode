@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 import { snippetArguments } from '../cli/cliArguments';
 import { decodeConsole } from '../cli/cliOutput';
 import { toLabel } from '../results/runResults';
-import { parseSnippetList, type SnippetList, type Template } from '../summary/snippetList';
+import { parseSnippetList, type Assistant, type SnippetList, type Template } from '../summary/snippetList';
 import { ensureTrusted, requireExecutable, type LuckProgram } from './executableCommands';
 import type { CommandServices } from './services';
 import { requireSqlDocument } from './sqlDocument';
@@ -57,6 +57,13 @@ export async function chooseSnippet<T extends Template>(
     return undefined;
   }
   return (await vscode.window.showQuickPick(items, { title, matchOnDetail: true }))?.snippet;
+}
+
+/** Lets the user choose an assistant whose text runs as it is; the special ones only work in LUCK. */
+export async function chooseAssistant(program: LuckProgram, services: CommandServices): Promise<Assistant | undefined> {
+  return chooseSnippet(program, services, vscode.l10n.t('Run an assistant of LUCK'), ({ assistants }) =>
+    assistants.filter(({ kind }) => kind === 'query')
+  );
 }
 
 /** Writes a template of LUCK at the cursor, in place of the selection. Returns whether it was written. */

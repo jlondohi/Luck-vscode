@@ -10,6 +10,7 @@
   "command.discardParameters.title": "Descartar valores escritos",
   "command.openInLuck.title": "Abrir el archivo en LUCK",
   "command.insertTemplate.title": "Insertar plantilla...",
+  "command.runAssistant.title": "Ejecutar asistente...",
   "command.openResults.title": "Mostrar resultados de la última ejecución",
   "command.showLog.title": "Mostrar registro",
   "command.selectExecutable.title": "Seleccionar programa",

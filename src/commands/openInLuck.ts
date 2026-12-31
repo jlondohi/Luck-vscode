@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 import type { WindowStart } from '../cli/cliRunner';
 import { findWindowProgram } from '../cli/executable';
 import { ensureTrusted, requireExecutable, workspaceFolders } from './executableCommands';
-import { toDetail } from './runCommands';
+import { toDetail } from './notificationText';
 import type { CommandServices } from './services';
 import { requireSqlDocument } from './sqlDocument';
 

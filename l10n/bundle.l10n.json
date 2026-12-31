@@ -135,5 +135,9 @@
   "LUCK: reading the templates and the assistants": "LUCK: reading the templates and the assistants",
   "LUCK could not give its templates and assistants.": "LUCK could not give its templates and assistants.",
   "There is nothing to choose. The list is changed in the settings of LUCK.": "There is nothing to choose. The list is changed in the settings of LUCK.",
-  "Insert a template of LUCK": "Insert a template of LUCK"
+  "Insert a template of LUCK": "Insert a template of LUCK",
+  "Run an assistant of LUCK": "Run an assistant of LUCK",
+  "Put the cursor on the name of a table, and choose the assistant again.": "Put the cursor on the name of a table, and choose the assistant again.",
+  "Value of {0}": "Value of {0}",
+  "Write a value.": "Write a value."
 }
