@@ -139,5 +139,9 @@
   "Run an assistant of LUCK": "Ejecutar un asistente de LUCK",
   "Put the cursor on the name of a table, and choose the assistant again.": "Pon el cursor sobre el nombre de una tabla y elige el asistente de nuevo.",
   "Value of {0}": "Valor de {0}",
-  "Write a value.": "Escribe un valor."
+  "Write a value.": "Escribe un valor.",
+  "To open a query in LUCK from here, update LUCK to version 1.4.0 or later.": "Para abrir una consulta en LUCK desde aquí, actualiza LUCK a la versión 1.4.0 o posterior.",
+  "the query of {0}": "la consulta de {0}",
+  "The query is too long for a new tab. Open the whole file in LUCK.": "La consulta es demasiado larga para una pestaña nueva. Abre el archivo completo en LUCK.",
+  "The LUCK that is open is an earlier version and cannot receive the query. Close it and try again.": "El LUCK que está abierto es una versión anterior y no puede recibir la consulta. Ciérralo e inténtalo de nuevo."
 }

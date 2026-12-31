@@ -34,14 +34,32 @@ The run stops there: the statements before it were executed, and the ones after 
 
 The mark disappears when you edit the file or run it again.
 
-## Opening the file in LUCK
+## The LUCK menu
 
-Press the right button of the mouse in the editor and choose **LUCK**, **Open File in LUCK**. The file opens in a new tab of the LUCK window, which starts if it was closed. It needs LUCK 1.4.0 or later.
+Press the right button of the mouse in the editor and choose **LUCK**. Its options need LUCK 1.4.0 or later.
 
-- Nothing runs. The window uses its own data source, not the one of this folder.
-- LUCK reads the file on the disk. If it has changes that are not saved, the extension asks you before saving it.
-- The values that you wrote in the parameters form are not passed. LUCK loads the `.sqlp` file with the same name as the `.sql` file, if there is one.
+| Option | What it does |
+|---|---|
+| **Open File in LUCK** | Opens the file in a new tab of the LUCK window. LUCK reads the file on the disk: if it has changes, the extension asks you before saving it |
+| **Open Query in LUCK** | Opens the statement of the cursor in a new tab without a name, also when it is not saved |
+| **Insert Template...** | Writes one of your LUCK templates at the cursor, in place of the selection |
+| **Run Assistant...** | Runs one of your LUCK assistants on the table where the cursor is |
+
+The templates and the assistants are the ones that you have in LUCK, where you change them.
+
+### In the LUCK window
+
+- Nothing runs when a file or a query opens. The window starts if it was closed, and it uses its own data source.
+- The values that you wrote in the parameters form are not passed. With a file, LUCK loads the `.sqlp` file with the same name, if there is one.
 - The window is yours: it stays open when you close VS Code.
+
+### Assistants
+
+Put the cursor on the name of a table, such as `sales.orders`, and choose an assistant. The name goes from one space or `;` to the next, so leave a space between a table and a parenthesis.
+
+- It runs on the data source of the status bar, with the same [warnings](#warnings-before-a-run) as `F9`, and its rows appear in the table of results. Your file does not change.
+- If it needs another value, the extension asks for it, unless the parameters of the file already have it.
+- The ones that need the LUCK window are not in the list: **Explain**, **Copy columns**, **Describe** and **Count by ingestion**.
 
 ## Cancelling
 

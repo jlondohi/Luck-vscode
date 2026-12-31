@@ -11,6 +11,7 @@
   "command.openInLuck.title": "Open File in LUCK",
   "command.insertTemplate.title": "Insert Template...",
   "command.runAssistant.title": "Run Assistant...",
+  "command.openQueryInLuck.title": "Open Query in LUCK",
   "command.openResults.title": "Show Results of the Last Run",
   "command.showLog.title": "Show Log",
   "command.selectExecutable.title": "Select Program",

@@ -83,6 +83,11 @@
         "category": "LUCK"
       },
       {
+        "command": "luck.openQueryInLuck",
+        "title": "%command.openQueryInLuck.title%",
+        "category": "LUCK"
+      },
+      {
         "command": "luck.insertTemplate",
         "title": "%command.insertTemplate.title%",
         "category": "LUCK"
@@ -176,6 +181,10 @@
         {
           "command": "luck.openInLuck",
           "group": "1_open@1"
+        },
+        {
+          "command": "luck.openQueryInLuck",
+          "group": "1_open@2"
         },
         {
           "command": "luck.insertTemplate",

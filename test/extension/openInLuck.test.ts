@@ -4,12 +4,13 @@ import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
-import { openInLuck } from '../../src/commands/openInLuck';
-import { SimulatedLuck } from './simulatedLuck';
+import { openInLuck, openQueryInLuck } from '../../src/commands/openInLuck';
+import { StatementReviews } from '../../src/commands/statementReviews';
+import { listed, SimulatedLuck } from './simulatedLuck';
 import { createTestServices, type TestServices } from './testServices';
 import { answerWith, withWindow } from './windowAnswers';
 
-describe('file in the window of LUCK', () => {
+describe('files and queries in the window of LUCK', () => {
   let folder: string;
   let sqlFile: string;
   let luck: SimulatedLuck;
@@ -94,5 +95,37 @@ describe('file in the window of LUCK', () => {
     });
     assert.match(String(warnings.calls[0]?.[0]), /1\.4\.0 or later/);
     assert.equal(luck.windows.length, 2);
+  });
+
+  it('gives the statement of the screen to a new tab, without a file and without saving', async () => {
+    await services.dataSource.set('LUCK_DEMO');
+    const editor = await openFile();
+    await editor.edit((edit) => {
+      edit.insert(new vscode.Position(0, 0), "select 'niño 😀';\n");
+    });
+    editor.selection = new vscode.Selection(0, 3, 0, 3);
+    luck.statements = [{ ...listed(1, 1), rangeEnd: { line: 1, column: 17 } }, listed(2, 2)];
+    const reviews = new StatementReviews(services);
+    const open = () => openQueryInLuck(services, path.join(folder, 'storage'), reviews);
+    assert.equal(await open(), true);
+    assert.equal(editor.document.isDirty, true);
+    const [window] = luck.windows;
+    assert.deepEqual([window?.args, window?.input], [['--new-tab-from-stdin'], "select 'niño 😀'"]);
+
+    const warnings = answerWith(undefined);
+    await withWindow({ showWarningMessage: warnings.dialog, showInformationMessage: warnings.dialog }, async () => {
+      luck.onOpen = () => Promise.resolve({ isOpen: false, code: 1 });
+      assert.equal(await open(), false);
+      editor.selection = new vscode.Selection(2, 0, 2, 0);
+      assert.equal(await open(), false);
+      luck.help = luck.help.replace(' --new-tab-from-stdin', '');
+      writeFileSync(path.join(folder, process.platform === 'win32' ? 'Luck-cli.exe' : 'Luck'), 'older');
+      assert.equal(await open(), false);
+    });
+    assert.deepEqual(warnings.calls.map(([text]) => String(text).slice(0, 26)), [
+      'The LUCK that is open is a', 'There is no statement wher', 'To open a query in LUCK fr'
+    ]);
+    assert.equal(luck.windows.length, 2);
+    reviews.dispose();
   });
 });

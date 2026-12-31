@@ -24,7 +24,7 @@ What you save with `F5` or `Shift+F5` is a normal file of yours.
 
 ## When LUCK starts
 
-- When you run, save, list the data sources, or open a file in LUCK.
+- When you run, save, list the data sources, or use the **LUCK** menu.
 - By itself, only while a `.sql` file is open: to find its parameters and to review its statements. It does not connect and executes nothing.
 
 ## Protections

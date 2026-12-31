@@ -139,5 +139,9 @@
   "Run an assistant of LUCK": "Run an assistant of LUCK",
   "Put the cursor on the name of a table, and choose the assistant again.": "Put the cursor on the name of a table, and choose the assistant again.",
   "Value of {0}": "Value of {0}",
-  "Write a value.": "Write a value."
+  "Write a value.": "Write a value.",
+  "To open a query in LUCK from here, update LUCK to version 1.4.0 or later.": "To open a query in LUCK from here, update LUCK to version 1.4.0 or later.",
+  "the query of {0}": "the query of {0}",
+  "The query is too long for a new tab. Open the whole file in LUCK.": "The query is too long for a new tab. Open the whole file in LUCK.",
+  "The LUCK that is open is an earlier version and cannot receive the query. Close it and try again.": "The LUCK that is open is an earlier version and cannot receive the query. Close it and try again."
 }

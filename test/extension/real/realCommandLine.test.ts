@@ -166,6 +166,41 @@ describe('real command line of LUCK', () => {
     assert.deepEqual(shown.table?.rows, [[text, '5']]);
   });
 
+  it('runs an assistant of LUCK on the table of the cursor, and asks for its other values', async function () {
+    if ((await requireExecutable(services))?.canListSnippets !== true) {
+      this.skip();
+    }
+    // The assistants that LUCK brings, and not the ones of the developer.
+    const variable = process.platform === 'win32' ? 'LOCALAPPDATA' : 'XDG_DATA_HOME';
+    const previous = process.env[variable];
+    process.env[variable] = path.join(folder, 'luck data');
+    mkdirSync(path.join(folder, 'luck data'));
+    try {
+      // In place of a table, a query without one, written without spaces.
+      await openFile('asistente.sql', "select * from (select/**/'a'/**/as/**/x/**/union/**/all/**/select/**/'b')t ;\n");
+      const editor = vscode.window.activeTextEditor;
+      assert.ok(editor);
+      editor.selection = new vscode.Selection(0, 20, 0, 20);
+      const run = async (label: string, value?: string) => {
+        const list = answerWith((items: vscode.QuickPickItem[]) => items.find((item) => item.label === label));
+        const input = answerWith(value);
+        await withWindow({ showQuickPick: list.dialog, showInputBox: input.dialog }, async () => {
+          assert.equal((await fileRunner.runAssistant())?.kind, 'completed', label);
+        });
+        return { asked: input.calls.length, rows: services.results.shown?.map(({ title, table }) => [title.split(':')[0], table?.rows]) };
+      };
+      assert.deepEqual(await run('Count'), { asked: 0, rows: [['Count', [['2']]]] });
+      assert.deepEqual(await run('Count by {input}', 'x'), { asked: 1, rows: [['Count by {input}', [['b', '1'], ['a', '1']]]] });
+      assert.deepEqual(readdirSync(path.join(storageFolder, 'runs')), []);
+    } finally {
+      if (previous === undefined) {
+        Reflect.deleteProperty(process.env, variable);
+      } else {
+        process.env[variable] = previous;
+      }
+    }
+  });
+
   it('runs only the statement of the cursor, and asks before a risky one', async function () {
     if ((await requireExecutable(services))?.canChooseStatements !== true) {
       this.skip();

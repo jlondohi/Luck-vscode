@@ -52,6 +52,9 @@ export interface RunOptions {
 export const probeArguments: readonly string[] = ['--help'];
 export const versionArguments: readonly string[] = ['--version'];
 export const snippetArguments: readonly string[] = ['--list-snippets'];
+export const newTabArguments: readonly string[] = ['--new-tab-from-stdin'];
+/** The longest text that a new tab accepts, in bytes of UTF-8. */
+export const maxNewTabBytes = 1_048_576;
 export const listArguments: readonly string[] = ['--list-dsn'];
 
 /** Builds the arguments that ask for the parameters of a file: nothing is connected or executed. */

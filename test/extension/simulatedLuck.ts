@@ -3,7 +3,7 @@ import type { CliExit, CliInvocation, CliProcess, CliRunner, WindowInvocation, W
 import type { ListedStatement } from '../../src/summary/statementList';
 import { statement, summaryText } from '../fixtures';
 
-const help = '--silent --path --dsn --summary --params-file --output --format --limit --stop-on-stdin --list-params --list-statements --statements --expect-sha256 --list-dsn --version --protect-formulas --list-snippets';
+const help = '--silent --path --dsn --summary --params-file --output --format --limit --stop-on-stdin --list-params --list-statements --statements --expect-sha256 --list-dsn --version --protect-formulas --list-snippets --new-tab-from-stdin';
 
 /** The value of an option in the arguments of a run. */
 export function valueOf(args: readonly string[], option: string): string {

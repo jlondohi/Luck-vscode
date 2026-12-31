@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { resultsViewId } from '../results/resultsView';
 import { createDataSourceStatus, selectDataSource } from './dataSourceCommands';
 import { selectExecutable } from './executableCommands';
-import { openInLuck } from './openInLuck';
+import { openInLuck, openQueryInLuck } from './openInLuck';
 import { selectParameterFile } from './parameterCommands';
 import { ParametersView } from './parametersView';
 import { FileRunner } from './runCommands';
@@ -23,6 +23,9 @@ export function registerCommands(context: vscode.ExtensionContext, services: Com
     vscode.commands.registerCommand('luck.saveQuery', (target: unknown) => fileRunner.saveStatement(target, false)),
     vscode.commands.registerCommand('luck.saveQueryAs', (target: unknown) => fileRunner.saveStatement(target, true)),
     vscode.commands.registerCommand('luck.openInLuck', (target: unknown) => openInLuck(services, target)),
+    vscode.commands.registerCommand('luck.openQueryInLuck', (target: unknown) =>
+      openQueryInLuck(services, storageFolder, fileRunner.reviews, target)
+    ),
     vscode.commands.registerCommand('luck.insertTemplate', (target: unknown) => insertTemplate(services, target)),
     vscode.commands.registerCommand('luck.runAssistant', (target: unknown) => fileRunner.runAssistant(target)),
     vscode.commands.registerCommand('luck.openResults', () => vscode.commands.executeCommand(`${resultsViewId}.focus`)),

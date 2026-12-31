@@ -94,6 +94,12 @@ describe('ProcessRunner', () => {
     assert.deepEqual(await open('setTimeout(() => {}, 1500)', 200), { isOpen: true });
     assert.deepEqual(await open('process.exitCode = 2', 20_000), { isOpen: false, code: 2 });
     assert.deepEqual(await open('', 20_000), { isOpen: false, code: 0 });
+    // A text longer than what a pipe holds arrives complete.
+    const input = 'año 😀;'.repeat(50_000);
+    const reader = `let n = 0; process.stdin.on('data', (part) => { n += part.length; }).on('end', () => { process.exitCode = n === ${Buffer.byteLength(input)} ? 7 : 1; })`;
+    assert.deepEqual(
+      await runner.open({ executable: process.execPath, args: ['-e', reader], cwd, waitMs: 20_000, input }), { isOpen: false, code: 7 }
+    );
     await assert.rejects(
       runner.open({ executable: path.join(cwd, 'luck-does-not-exist'), args: [], cwd, waitMs: 20_000 }), { code: 'ENOENT' }
     );

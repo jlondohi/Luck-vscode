@@ -13,6 +13,7 @@ Pulsa `Ctrl+Shift+P` y escribe **LUCK**.
 | **LUCK: Guardar la consulta en un archivo** | `F5` |
 | **LUCK: Guardar la consulta en un archivo como...** | `Shift+F5` |
 | **LUCK: Abrir el archivo en LUCK** | |
+| **LUCK: Abrir la consulta en LUCK** | |
 | **LUCK: Insertar plantilla...** | |
 | **LUCK: Ejecutar asistente...** | |
 | **LUCK: Mostrar resultados de la última ejecución** | |

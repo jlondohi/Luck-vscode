@@ -34,14 +34,32 @@ La ejecución se detiene ahí: las sentencias anteriores se ejecutaron y las pos
 
 La marca desaparece cuando editas el archivo o lo ejecutas de nuevo.
 
-## Abrir el archivo en LUCK
+## El menú LUCK
 
-Pulsa el botón derecho del ratón en el editor y elige **LUCK**, **Abrir el archivo en LUCK**. El archivo se abre en una pestaña nueva de la ventana de LUCK, que se inicia si estaba cerrada. Necesita LUCK 1.4.0 o posterior.
+Pulsa el botón derecho del ratón en el editor y elige **LUCK**. Sus opciones necesitan LUCK 1.4.0 o posterior.
 
-- No se ejecuta nada. La ventana usa su propia fuente de datos, no la de esta carpeta.
-- LUCK lee el archivo del disco. Si tiene cambios sin guardar, la extensión te pregunta antes de guardarlo.
-- Los valores que escribiste en el formulario de parámetros no se pasan. LUCK carga el archivo `.sqlp` con el mismo nombre que el `.sql`, si existe.
+| Opción | Qué hace |
+|---|---|
+| **Abrir el archivo en LUCK** | Abre el archivo en una pestaña nueva de la ventana de LUCK. LUCK lee el archivo del disco: si tiene cambios, la extensión te pregunta antes de guardarlo |
+| **Abrir la consulta en LUCK** | Abre la sentencia del cursor en una pestaña nueva sin nombre, aunque no esté guardada |
+| **Insertar plantilla...** | Escribe en el cursor una de tus plantillas de LUCK, en lugar de la selección |
+| **Ejecutar asistente...** | Ejecuta uno de tus asistentes de LUCK sobre la tabla donde está el cursor |
+
+Las plantillas y los asistentes son los que tienes en LUCK, y se cambian allí.
+
+### En la ventana de LUCK
+
+- No se ejecuta nada al abrir un archivo o una consulta. La ventana se inicia si estaba cerrada, y usa su propia fuente de datos.
+- Los valores que escribiste en el formulario de parámetros no se pasan. Con un archivo, LUCK carga el `.sqlp` del mismo nombre, si existe.
 - La ventana es tuya: sigue abierta cuando cierras VS Code.
+
+### Asistentes
+
+Pon el cursor sobre el nombre de una tabla, como `ventas.pedidos`, y elige un asistente. El nombre va de un espacio o `;` al siguiente, así que deja un espacio entre una tabla y un paréntesis.
+
+- Se ejecuta en la fuente de datos de la barra de estado, con los mismos [avisos](#avisos-antes-de-ejecutar) que `F9`, y sus filas aparecen en la tabla de resultados. Tu archivo no cambia.
+- Si necesita otro valor, la extensión te lo pide, salvo que ya esté en los parámetros del archivo.
+- Los que necesitan la ventana de LUCK no están en la lista: **Explain**, **Copy columns**, **Describe** y **Count by ingestion**.
 
 ## Cancelar
 

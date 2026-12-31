@@ -13,6 +13,7 @@ Press `Ctrl+Shift+P` and type **LUCK**.
 | **LUCK: Save Query to a File** | `F5` |
 | **LUCK: Save Query to a File As...** | `Shift+F5` |
 | **LUCK: Open File in LUCK** | |
+| **LUCK: Open Query in LUCK** | |
 | **LUCK: Insert Template...** | |
 | **LUCK: Run Assistant...** | |
 | **LUCK: Show Results of the Last Run** | |

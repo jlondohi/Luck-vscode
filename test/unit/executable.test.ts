@@ -85,19 +85,19 @@ describe('probeExecutable', () => {
       problem: undefined, version: undefined,
       features: {
         canLimit: false, canStop: false, canListParameters: false, canChooseStatements: false, canProtectFormulas: false, canOpenFiles: false,
-        canListSnippets: false
+        canListSnippets: false, canOpenText: false
       }
     });
     assert.deepEqual(runner.invocations.map(({ args }) => args), [['--help']]);
   });
 
   it('finds out which optional features the program has', async () => {
-    const newer = new FakeRunner({ stdout: `${help} --limit N --stop-on-stdin --list-params FILE --list-statements FILE --statements N --expect-sha256 HASH --protect-formulas --list-snippets` });
+    const newer = new FakeRunner({ stdout: `${help} --limit N --stop-on-stdin --list-params FILE --list-statements FILE --statements N --expect-sha256 HASH --protect-formulas --list-snippets --new-tab-from-stdin` });
     assert.deepEqual(await probeExecutable(executable, newer), {
       problem: undefined, version: undefined,
       features: {
         canLimit: true, canStop: true, canListParameters: true, canChooseStatements: true, canProtectFormulas: true, canOpenFiles: false,
-        canListSnippets: true
+        canListSnippets: true, canOpenText: true
       }
     });
   });

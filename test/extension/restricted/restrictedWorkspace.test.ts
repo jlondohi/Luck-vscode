@@ -4,10 +4,11 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { selectDataSource } from '../../../src/commands/dataSourceCommands';
 import { requireExecutable, selectExecutable } from '../../../src/commands/executableCommands';
-import { openInLuck } from '../../../src/commands/openInLuck';
+import { openInLuck, openQueryInLuck } from '../../../src/commands/openInLuck';
 import { selectParameterFile } from '../../../src/commands/parameterCommands';
 import { FileRunner } from '../../../src/commands/runCommands';
 import { insertTemplate } from '../../../src/commands/snippetCommands';
+import { StatementReviews } from '../../../src/commands/statementReviews';
 import { readExecutablePath, readExtraVariables } from '../../../src/configuration/extensionSettings';
 import { FakeRunner } from '../../fakeRunner';
 import { createTestServices } from '../testServices';
@@ -37,7 +38,9 @@ describe('restricted workspace', () => {
       assert.equal(await openInLuck(services), false);
       assert.equal(await insertTemplate(services), false);
       const file = path.join(__dirname, 'must-not-exist');
+      assert.equal(await openQueryInLuck(services, file, new StatementReviews(services)), false);
       assert.equal(await new FileRunner(services, file).runActiveFile(), undefined);
+      assert.equal(await new FileRunner(services, file).runAssistant(), undefined);
       assert.equal(existsSync(file), false);
       assert.equal(runner.invocations.length + runner.windows.length, 0);
     } finally {

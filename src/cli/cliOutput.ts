@@ -71,6 +71,11 @@ export function hasSnippetOption(helpText: string): boolean {
   return hasOption(helpText, '--list-snippets');
 }
 
+/** Tells whether a program can open a text in a new tab of its window. */
+export function hasNewTabOption(helpText: string): boolean {
+  return hasOption(helpText, '--new-tab-from-stdin');
+}
+
 /** Tells whether a program can be asked to stop through its standard input. */
 export function hasStopOption(helpText: string): boolean {
   return hasOption(helpText, '--stop-on-stdin');

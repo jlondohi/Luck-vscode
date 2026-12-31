@@ -24,7 +24,7 @@ Lo que guardas con `F5` o `Shift+F5` es un archivo normal tuyo.
 
 ## Cuándo se inicia LUCK
 
-- Cuando ejecutas, guardas, listas las fuentes de datos o abres un archivo en LUCK.
+- Cuando ejecutas, guardas, listas las fuentes de datos o usas el menú **LUCK**.
 - Por sí solo, únicamente mientras hay un archivo `.sql` abierto: para encontrar sus parámetros y revisar sus sentencias. No se conecta ni ejecuta nada.
 
 ## Protecciones

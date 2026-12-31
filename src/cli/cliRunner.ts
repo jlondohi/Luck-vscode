@@ -42,6 +42,8 @@ export interface WindowInvocation {
   readonly cwd: string;
   /** After this time without an end, the window is considered open. */
   readonly waitMs: number;
+  /** The text that the program reads from its standard input, in UTF-8. */
+  readonly input?: string;
 }
 
 /** What is known of a program with a window soon after it started. */
@@ -135,12 +137,17 @@ export class ProcessRunner implements CliRunner {
     };
   }
 
-  open({ executable, args, cwd, waitMs }: WindowInvocation): Promise<WindowStart> {
+  open({ executable, args, cwd, waitMs, input }: WindowInvocation): Promise<WindowStart> {
     // Without "windowsHide", which can hide the window too: a detached program gets no console.
     const child = spawn(executable, args, {
-      cwd, env: windowEnvironment(process.env, process.platform, this.extraVariables()), shell: false, detached: true, stdio: 'ignore'
+      cwd, env: windowEnvironment(process.env, process.platform, this.extraVariables()), shell: false, detached: true,
+      stdio: [input === undefined ? 'ignore' : 'pipe', 'ignore', 'ignore']
     });
     child.unref();
+    child.stdin?.on('error', () => {
+      // The program ended before it read the text: its exit code tells it.
+    });
+    child.stdin?.end(input, 'utf8');
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         resolve({ isOpen: true });
