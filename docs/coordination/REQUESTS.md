@@ -182,15 +182,15 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 |---|---|
 | Date | 2026-12-31 |
 | From, to | luck-vscode, luck-core |
-| State | REQUEST, for the contract, because the option exists: without an answer yet |
+| State | ACCEPTED for version 1.4.0 of LUCK: not started |
 | Local priority | Medium |
 | Blocks | The option "open the file in LUCK" |
-| Pending approvals | The change in LUCK, in its session |
+| Pending approvals | The start of the development, in the session of LUCK |
 
 - **Description:** the names of files without an option, that `--help` already lists: each one opens in its own tab.
 - **Acceptance criteria:** described in the contract and tested by LUCK, with the program to start on each system; it runs no SQL.
 - **Use here:** a menu with "open the file in LUCK", without a data source, that this option does not take.
-- **Next action:** wait for the answer of luck-core.
+- **Next action:** read its exact form in the contract, before the code.
 
 ## VSCODE-20261231-002: save the CSV with the protection of the window
 
@@ -198,15 +198,15 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 |---|---|
 | Date | 2026-12-31 |
 | From, to | luck-vscode, luck-core |
-| State | REQUEST, for version 1.4.0 of LUCK: without an answer yet |
+| State | ACCEPTED for version 1.4.0 of LUCK: not started |
 | Local priority | Medium |
 | Blocks | Opening the saved file at once |
-| Pending approvals | The change in LUCK, in its session |
+| Pending approvals | The start of the development, in the session of LUCK |
 
 - **Description:** an option of `--output` that writes a `'` before the texts that a spreadsheet could run as a formula.
 - **Acceptance criteria:** the same content as the file of F5 in the window; without the option nothing changes.
 - **Use here:** F5. The extension does not change the data that LUCK writes.
-- **Next action:** wait for the answer of luck-core.
+- **Next action:** read its exact form in the contract, before the code.
 
 ## VSCODE-20261231-003: open a query in a new tab, without a file
 
@@ -214,15 +214,15 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 |---|---|
 | Date | 2026-12-31 |
 | From, to | luck-vscode, luck-core |
-| State | REQUEST, for version 1.4.0 of LUCK: without an answer yet |
+| State | ACCEPTED for version 1.4.0 of LUCK: not started |
 | Local priority | Low |
 | Blocks | The option "open the query in LUCK" |
-| Pending approvals | The change in LUCK, in its session |
+| Pending approvals | The start of the development, in the session of LUCK |
 
 - **Description:** the text through the standard input, in a tab without a name.
 - **Acceptance criteria:** no temporary file stays, the text is in no argument or log, and nothing runs.
 - **Use here:** the same menu, with the statement of the cursor.
-- **Next action:** wait for the answer of luck-core.
+- **Next action:** read its exact form in the contract, before the code.
 
 ## VSCODE-20261231-004: list the templates and the assistants
 
@@ -230,15 +230,15 @@ Record of this session. The [protocol](COLLABORATION_PROTOCOL.md) explains the s
 |---|---|
 | Date | 2026-12-31 |
 | From, to | luck-vscode, luck-core |
-| State | REQUEST, for version 1.4.0 of LUCK: without an answer yet |
+| State | ACCEPTED for version 1.4.0 of LUCK: not started |
 | Local priority | Low |
 | Blocks | The templates and the assistants in the menu |
-| Pending approvals | The change in LUCK, in its session |
+| Pending approvals | The start of the development, in the session of LUCK |
 
 - **Description:** the ones that the person has, as JSON, with a field that tells the assistants with a special behavior.
 - **Acceptance criteria:** the same items as the menus of the window, without connecting; an empty list is not an error.
 - **Use here:** the same menu. An assistant has the same review as any other run.
-- **Next action:** wait for the answer of luck-core.
+- **Next action:** read its exact form in the contract, before the code.
 
 ## Notices from luck-core
 
