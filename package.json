@@ -83,6 +83,11 @@
         "category": "LUCK"
       },
       {
+        "command": "luck.insertTemplate",
+        "title": "%command.insertTemplate.title%",
+        "category": "LUCK"
+      },
+      {
         "command": "luck.selectParameterFile",
         "title": "%command.selectParameterFile.title%",
         "category": "LUCK",
@@ -166,6 +171,10 @@
         {
           "command": "luck.openInLuck",
           "group": "1_open@1"
+        },
+        {
+          "command": "luck.insertTemplate",
+          "group": "2_snippets@1"
         }
       ],
       "view/title": [

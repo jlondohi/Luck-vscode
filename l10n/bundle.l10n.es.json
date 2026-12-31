@@ -130,5 +130,10 @@
   "To open files in LUCK from here, update LUCK to version 1.4.0 or later.": "Para abrir archivos en LUCK desde aquí, actualiza LUCK a la versión 1.4.0 o posterior.",
   "LUCK: opening {0}": "LUCK: abriendo {0}",
   "LUCK could not be started, so {0} was not opened.": "No se pudo iniciar LUCK, así que {0} no se abrió.",
-  "LUCK ended without opening {0} (exit code {1}).": "LUCK terminó sin abrir {0} (código de salida {1})."
+  "LUCK ended without opening {0} (exit code {1}).": "LUCK terminó sin abrir {0} (código de salida {1}).",
+  "To use the templates and the assistants of LUCK here, update LUCK to version 1.4.0 or later.": "Para usar aquí las plantillas y los asistentes de LUCK, actualiza LUCK a la versión 1.4.0 o posterior.",
+  "LUCK: reading the templates and the assistants": "LUCK: leyendo las plantillas y los asistentes",
+  "LUCK could not give its templates and assistants.": "LUCK no pudo dar sus plantillas y asistentes.",
+  "There is nothing to choose. The list is changed in the settings of LUCK.": "No hay nada que elegir. La lista se cambia en la configuración de LUCK.",
+  "Insert a template of LUCK": "Insertar una plantilla de LUCK"
 }

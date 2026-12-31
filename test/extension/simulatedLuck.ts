@@ -3,7 +3,7 @@ import type { CliExit, CliInvocation, CliProcess, CliRunner, WindowInvocation, W
 import type { ListedStatement } from '../../src/summary/statementList';
 import { statement, summaryText } from '../fixtures';
 
-const help = '--silent --path --dsn --summary --params-file --output --format --limit --stop-on-stdin --list-params --list-statements --statements --expect-sha256 --list-dsn --version --protect-formulas';
+const help = '--silent --path --dsn --summary --params-file --output --format --limit --stop-on-stdin --list-params --list-statements --statements --expect-sha256 --list-dsn --version --protect-formulas --list-snippets';
 
 /** The value of an option in the arguments of a run. */
 export function valueOf(args: readonly string[], option: string): string {
@@ -35,6 +35,16 @@ export class SimulatedLuck implements CliRunner {
   version = '{"schemaVersion": 1, "luck": "1.4.0", "contract": "1.7.0"}';
   /** The parameters that it finds in any file. */
   parameters: string[] = [];
+  /** The templates and the assistants of the person. */
+  snippets: object = {
+    schemaVersion: 1,
+    templates: [{ name: 'Row number', text: 'ROW_NUMBER() OVER (\n  ORDER BY {VAR})' }, { name: 'Drop', text: 'DROP TABLE {TABLE_NAME};' }],
+    assistants: [
+      { name: 'Count', kind: 'query', text: 'SELECT COUNT(*) FROM {table}' },
+      { name: 'Count by {input}', kind: 'query', text: 'SELECT {input}, COUNT(1) FROM {table} GROUP BY 1' },
+      { name: 'Explain', kind: 'explain', text: '{query}' }
+    ]
+  };
   /** What it finds in any file, and what its window would ask. */
   statements: ListedStatement[] = [listed(1, 1)];
   hash = fileHash;
@@ -62,6 +72,8 @@ export class SimulatedLuck implements CliRunner {
       end(0, this.help);
     } else if (invocation.args[0] === '--version') {
       end(0, this.version);
+    } else if (invocation.args[0] === '--list-snippets') {
+      end(0, JSON.stringify(this.snippets));
     } else if (invocation.args[0] === '--list-dsn') {
       end(0, 'LUCK_DEMO\tSimulated\nLUCK_OTHER\tSimulated\n');
     } else if (invocation.args[0] === '--list-params') {

@@ -130,5 +130,10 @@
   "To open files in LUCK from here, update LUCK to version 1.4.0 or later.": "To open files in LUCK from here, update LUCK to version 1.4.0 or later.",
   "LUCK: opening {0}": "LUCK: opening {0}",
   "LUCK could not be started, so {0} was not opened.": "LUCK could not be started, so {0} was not opened.",
-  "LUCK ended without opening {0} (exit code {1}).": "LUCK ended without opening {0} (exit code {1})."
+  "LUCK ended without opening {0} (exit code {1}).": "LUCK ended without opening {0} (exit code {1}).",
+  "To use the templates and the assistants of LUCK here, update LUCK to version 1.4.0 or later.": "To use the templates and the assistants of LUCK here, update LUCK to version 1.4.0 or later.",
+  "LUCK: reading the templates and the assistants": "LUCK: reading the templates and the assistants",
+  "LUCK could not give its templates and assistants.": "LUCK could not give its templates and assistants.",
+  "There is nothing to choose. The list is changed in the settings of LUCK.": "There is nothing to choose. The list is changed in the settings of LUCK.",
+  "Insert a template of LUCK": "Insert a template of LUCK"
 }

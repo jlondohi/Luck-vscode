@@ -7,6 +7,7 @@ import { requireExecutable, selectExecutable } from '../../../src/commands/execu
 import { openInLuck } from '../../../src/commands/openInLuck';
 import { selectParameterFile } from '../../../src/commands/parameterCommands';
 import { FileRunner } from '../../../src/commands/runCommands';
+import { insertTemplate } from '../../../src/commands/snippetCommands';
 import { readExecutablePath, readExtraVariables } from '../../../src/configuration/extensionSettings';
 import { FakeRunner } from '../../fakeRunner';
 import { createTestServices } from '../testServices';
@@ -34,6 +35,7 @@ describe('restricted workspace', () => {
       assert.equal(await selectDataSource(services), undefined);
       await selectParameterFile(services);
       assert.equal(await openInLuck(services), false);
+      assert.equal(await insertTemplate(services), false);
       const file = path.join(__dirname, 'must-not-exist');
       assert.equal(await new FileRunner(services, file).runActiveFile(), undefined);
       assert.equal(existsSync(file), false);

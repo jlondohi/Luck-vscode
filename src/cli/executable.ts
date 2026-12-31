@@ -3,8 +3,8 @@ import * as path from 'node:path';
 import { parseProgramVersion, type ProgramVersion } from '../summary/programVersion';
 import { probeArguments, versionArguments } from './cliArguments';
 import {
-  decodeConsole, hasLimitOption, hasParameterOption, hasProtectOption, hasRequiredOptions, hasStatementOptions, hasStopOption,
-  hasVersionOption
+  decodeConsole, hasLimitOption, hasParameterOption, hasProtectOption, hasRequiredOptions, hasSnippetOption, hasStatementOptions,
+  hasStopOption, hasVersionOption
 } from './cliOutput';
 import type { CliExit, CliRunner } from './cliRunner';
 
@@ -28,6 +28,8 @@ export interface ProgramFeatures {
   readonly canProtectFormulas: boolean;
   /** Whether its contract describes how to open files in its window. */
   readonly canOpenFiles: boolean;
+  /** Whether it can list the templates and the assistants of the person. */
+  readonly canListSnippets: boolean;
 }
 
 /** What a program tells about itself. */
@@ -45,7 +47,7 @@ const openFilesMinor = 7;
 
 const noFeatures: ProgramFeatures = {
   canLimit: false, canStop: false, canListParameters: false, canChooseStatements: false, canProtectFormulas: false,
-  canOpenFiles: false
+  canOpenFiles: false, canListSnippets: false
 };
 
 const probeTimeoutMs = 60_000;
@@ -143,7 +145,8 @@ export async function probeExecutable(executable: string, runner: CliRunner): Pr
     const features = {
       canLimit: hasLimitOption(help), canStop: hasStopOption(help), canListParameters: hasParameterOption(help),
       canChooseStatements: hasStatementOptions(help), canProtectFormulas: hasProtectOption(help),
-      canOpenFiles: version !== undefined && version.contract[1] >= openFilesMinor
+      canOpenFiles: version !== undefined && version.contract[1] >= openFilesMinor,
+      canListSnippets: hasSnippetOption(help)
     };
     return { problem, features, version };
   } catch {

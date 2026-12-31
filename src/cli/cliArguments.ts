@@ -51,6 +51,7 @@ export interface RunOptions {
 
 export const probeArguments: readonly string[] = ['--help'];
 export const versionArguments: readonly string[] = ['--version'];
+export const snippetArguments: readonly string[] = ['--list-snippets'];
 export const listArguments: readonly string[] = ['--list-dsn'];
 
 /** Builds the arguments that ask for the parameters of a file: nothing is connected or executed. */

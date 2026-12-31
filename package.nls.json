@@ -9,6 +9,7 @@
   "command.saveParameters.title": "Save Parameters As...",
   "command.discardParameters.title": "Discard Written Values",
   "command.openInLuck.title": "Open File in LUCK",
+  "command.insertTemplate.title": "Insert Template...",
   "command.openResults.title": "Show Results of the Last Run",
   "command.showLog.title": "Show Log",
   "command.selectExecutable.title": "Select Program",

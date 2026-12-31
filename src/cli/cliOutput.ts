@@ -66,6 +66,11 @@ export function hasProtectOption(helpText: string): boolean {
   return hasOption(helpText, '--protect-formulas');
 }
 
+/** Tells whether a program can list the templates and the assistants of the person. */
+export function hasSnippetOption(helpText: string): boolean {
+  return hasOption(helpText, '--list-snippets');
+}
+
 /** Tells whether a program can be asked to stop through its standard input. */
 export function hasStopOption(helpText: string): boolean {
   return hasOption(helpText, '--stop-on-stdin');
