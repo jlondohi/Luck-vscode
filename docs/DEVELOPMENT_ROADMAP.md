@@ -46,12 +46,16 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-038 | Run the text of the editor without asking to save it | | VERIFIED (simulated and real command line, on Windows and Linux) |
 | VSC-039 | Tell the installed version of LUCK, and refuse an incompatible contract | Request VSCODE-20261229-004, for version 1.4.0 of LUCK | PENDING |
 | VSC-040 | Publish in the Marketplace from GitHub, without a stored credential | VSC-037, and the policy that the developer creates in the page of the publisher | IMPLEMENTED (checked with the release 0.1.0 without uploading; its first upload is the next version) |
+| VSC-041 | Save a query (F5) with the same format as LUCK: name, separator and content of the file | Request VSCODE-20261231-002, for version 1.4.0 of LUCK; the name does not depend on it | PENDING |
+| VSC-042 | Menu of LUCK in the editor, with more options: open the file in LUCK, and open the query in LUCK | Requests VSCODE-20261231-001, and 003 for version 1.4.0 of LUCK | PENDING |
+| VSC-043 | Templates of LUCK in that menu | VSC-042, and request VSCODE-20261231-004, for version 1.4.0 of LUCK | PENDING |
+| VSC-044 | Assistants of LUCK in that menu | VSC-042, and request VSCODE-20261231-004, for version 1.4.0 of LUCK | PENDING |
 
 ## Order of the open tasks
 
 1. High: none.
-2. Medium: VSC-023 with a screen reader, and VSC-016 on an empty computer. VSC-040 before publishing the next version.
-3. Low: VSC-009. VSC-034 and VSC-039 wait for the next version of LUCK.
+2. Medium: VSC-023 with a screen reader, and VSC-016 on an empty computer. VSC-040 before publishing the next version. VSC-041 and VSC-042.
+3. Low: VSC-009. VSC-034, VSC-039, VSC-043 and VSC-044 wait for the next version of LUCK.
 
 ## Completion criteria
 
@@ -95,3 +99,9 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
   option works as before.
 - **VSC-040:** a job that only the developer starts or approves uploads the `.vsix` of the release, the same file, with trusted
   publishing (`vsce publish --oidc`); no secret is stored, and no other job can ask for the permission.
+- **VSC-041:** the same query saved with F5 in the window and in the extension gives files with the same content and the same rule for
+  the name, on Windows and Linux, and no file is replaced.
+- **VSC-042:** each option opens in LUCK the text that is on the screen, or tells why it cannot; it runs no SQL.
+- **VSC-043:** the templates are the ones that the person has in LUCK, and the chosen one is written at the cursor.
+- **VSC-044:** the assistants are the ones that the person has in LUCK; each one works on the table of the cursor, with the same review
+  as any other run.
