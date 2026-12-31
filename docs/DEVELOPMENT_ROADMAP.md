@@ -21,7 +21,7 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 | VSC-013 | Correct the defects of the [audit of 2026-12-25](audits/2026-12-25_consolidated_audit.md): AUD-02 to AUD-07 | VSC-005 | VERIFIED (simulated on Windows and Linux, real command line on Windows) |
 | VSC-014 | Show the data source before the first run after a restart (AUD-01) | Decision of 2026-12-25: activate when a `.sql` file opens | VERIFIED (Windows and Linux) |
 | VSC-015 | Run the tests on the lowest version of VS Code (AUD-10) | | VERIFIED (Windows and Linux) |
-| VSC-016 | Guides for users and for a new computer (AUD-08, AUD-09) | | IMPLEMENTED (not followed on an empty computer) |
+| VSC-016 | Guides for users and for a new computer (AUD-08, AUD-09) | | IMPLEMENTED (to be followed in the final check of 0.2.0) |
 | VSC-017 | Remove the unused `@vscode/test-electron` (AUD-11) | | VERIFIED (Windows and Linux) |
 | VSC-018 | Limit the saved rows (AUD-12), with a setting of 10,000 by default | An option in the contract with LUCK: request VSCODE-20261225-001, closed; users get it with version 1.3.0 of LUCK | VERIFIED (simulated and real command line, on Windows and Linux) |
 | VSC-019 | Automatic tests of the dialogs (AUD-13) | | VERIFIED (Windows and Linux) |
@@ -54,8 +54,17 @@ Status: PENDING, IN PROGRESS, IMPLEMENTED (tests incomplete), VERIFIED (completi
 ## Order of the open tasks
 
 1. High: none.
-2. Medium: VSC-016 on an empty computer. VSC-040 before publishing the next version. VSC-041, whose name of the file does not wait for LUCK.
-3. Low: VSC-009. VSC-034, VSC-039, VSC-042, VSC-043 and VSC-044 wait for the next version of LUCK.
+2. Before publishing 0.2.0: VSC-016, with the final check below. VSC-040 is completed with that publication.
+3. Low: VSC-009. VSC-034, VSC-039, VSC-041, VSC-042, VSC-043 and VSC-044 wait for the next version of LUCK.
+
+## Final check of 0.2.0
+
+The developer does it once, on an empty computer, with the package that is going to be published and the published LUCK. Each
+change that needs a person adds its line here when it is integrated.
+
+- [ ] VSC-016: install LUCK, the driver and the extension, and run the first file, only with the manual.
+- [ ] VSC-041: `F5` and `Shift+F5` name the file with the date and the time, and the file opens well in a spreadsheet.
+- [ ] The form of the parameters is filled only with the keyboard and Narrator.
 
 ## Completion criteria
 
