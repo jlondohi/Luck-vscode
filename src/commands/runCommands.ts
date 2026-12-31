@@ -71,6 +71,8 @@ interface SaveRequest {
   readonly format: SavedFormat;
   /** Without it, a new file in the folder of downloads. */
   readonly target?: string;
+  /** F5 with a LUCK that can protect the texts: as in its window, the file opens at once, usually in a spreadsheet. */
+  readonly forSpreadsheet: boolean;
 }
 
 /** What the user asked for. */
@@ -186,6 +188,7 @@ function showOutcome({ outcome, exit, fileName, dataSource, cancelled }: Finishe
 interface SavedQuery {
   readonly file: string | undefined;
   readonly rows: number | null;
+  readonly forSpreadsheet: boolean;
 }
 
 /** A run that ended, and how to tell it to the user. */
@@ -340,7 +343,7 @@ export class FileRunner implements vscode.Disposable {
     }
     let save: SaveRequest | undefined;
     if (mode === 'save' || mode === 'save-as') {
-      save = await this.chooseTarget(document, mode === 'save-as');
+      save = await this.chooseTarget(document, mode === 'save-as', program);
       if (save === undefined) {
         return undefined;
       }
@@ -355,11 +358,14 @@ export class FileRunner implements vscode.Disposable {
   }
 
   /** Decides where the rows go. Without a folder of downloads, the user chooses. */
-  private async chooseTarget(document: vscode.TextDocument, ask: boolean): Promise<SaveRequest | undefined> {
+  private async chooseTarget(
+    document: vscode.TextDocument, ask: boolean, { canProtectFormulas }: LuckProgram
+  ): Promise<SaveRequest | undefined> {
+    const forSpreadsheet = !ask && canProtectFormulas;
     const downloads = this.services.downloadsFolder();
     const hasDownloads = await stat(downloads).then((info) => info.isDirectory(), () => false);
     if (!ask && hasDownloads) {
-      return { format: 'csv' };
+      return { format: 'csv', forSpreadsheet };
     }
     const fileName = `${savedFileName(new Date())}.csv`;
     // VS Code asks before a file is replaced.
@@ -377,7 +383,7 @@ export class FileRunner implements vscode.Disposable {
       void vscode.window.showErrorMessage(vscode.l10n.t('The name of the file must end in .csv, .parquet or .ndjson. Nothing was executed.'));
       return undefined;
     }
-    return { format, target: chosen.fsPath };
+    return { format, target: chosen.fsPath, forSpreadsheet: forSpreadsheet && format === 'csv' };
   }
 
   /**
@@ -528,7 +534,8 @@ export class FileRunner implements vscode.Disposable {
         output: {
           folder: files.outputFolder, format: save?.format ?? 'csv',
           // A saved query has every row.
-          limit: save === undefined ? this.limitFor(program) : undefined
+          limit: save === undefined ? this.limitFor(program) : undefined,
+          protectFormulas: save?.forSpreadsheet === true
         }
       });
       if (token.isCancellationRequested) {
@@ -592,12 +599,12 @@ export class FileRunner implements vscode.Disposable {
 
   /** Moves the rows to where the user wants them. Returns undefined when it was not possible. */
   private async keepFile(
-    files: RunFolder, statements: readonly StatementResult[], { format, target }: SaveRequest
+    files: RunFolder, statements: readonly StatementResult[], { format, target, forSpreadsheet }: SaveRequest
   ): Promise<SavedQuery | undefined> {
     const [statement] = statements;
     const output = statement?.output ?? null;
     if (output === null) {
-      return { file: undefined, rows: 0 };
+      return { file: undefined, rows: 0, forSpreadsheet: false };
     }
     try {
       if (!(await isSavedOutput(files.outputFolder, output, format))) {
@@ -605,10 +612,10 @@ export class FileRunner implements vscode.Disposable {
       }
       const rows = statement?.rows ?? null;
       if (target === undefined) {
-        return { file: await moveToFreeName(output, this.services.downloadsFolder(), savedFileName(new Date())), rows };
+        return { file: await moveToFreeName(output, this.services.downloadsFolder(), savedFileName(new Date())), rows, forSpreadsheet };
       }
       await moveFile(output, target);
-      return { file: target, rows };
+      return { file: target, rows, forSpreadsheet };
     } catch {
       this.services.log.error('Run: the file could not be saved');
       return undefined;
@@ -620,10 +627,14 @@ export class FileRunner implements vscode.Disposable {
       void vscode.window.showErrorMessage(vscode.l10n.t('LUCK ran {0}, but its rows could not be saved in that place.', name));
       return;
     }
-    const { file, rows } = saved;
+    const { file, rows, forSpreadsheet } = saved;
     if (file === undefined) {
       void vscode.window.showInformationMessage(vscode.l10n.t('LUCK ran {0}. It has no rows to save.', name));
       return;
+    }
+    if (forSpreadsheet && !(await this.openSaved(file))) {
+      // The message below has the button to open it.
+      this.services.log.warn('Run: the saved file could not be opened');
     }
     const open = vscode.l10n.t('Open');
     const show = vscode.l10n.t('Show in Folder');
@@ -635,6 +646,14 @@ export class FileRunner implements vscode.Disposable {
       await vscode.commands.executeCommand('vscode.open', vscode.Uri.file(file));
     } else if (answer === show) {
       await vscode.commands.executeCommand('revealFileInOS', vscode.Uri.file(file));
+    }
+  }
+
+  private async openSaved(file: string): Promise<boolean> {
+    try {
+      return await this.services.openWithSystem(file);
+    } catch {
+      return false;
     }
   }
 

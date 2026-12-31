@@ -18,4 +18,6 @@ export interface CommandServices {
   readonly searchFolders: () => readonly string[];
   /** Where a query is saved when the user does not choose another place. */
   readonly downloadsFolder: () => string;
+  /** Opens a file with the program that the system has for it. False when it is not possible here. */
+  readonly openWithSystem: (file: string) => Thenable<boolean>;
 }

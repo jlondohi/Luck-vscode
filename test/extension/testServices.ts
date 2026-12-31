@@ -48,6 +48,7 @@ export function createTestServices(runner: CliRunner): TestServices {
     // Nothing of the computer that runs the tests is offered.
     searchFolders: () => [],
     downloadsFolder: () => path.join(__dirname, 'no-such-folder'),
+    openWithSystem: () => Promise.reject(new Error('No program opens in the tests')),
     dispose: () => {
       log.dispose();
       dataSource.dispose();

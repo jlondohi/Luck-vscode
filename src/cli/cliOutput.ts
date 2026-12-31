@@ -61,6 +61,11 @@ export function hasStatementOptions(helpText: string): boolean {
   return ['--list-statements', '--statements', '--expect-sha256'].every((option) => hasOption(helpText, option));
 }
 
+/** Tells whether a program can protect the texts of a CSV that a spreadsheet would run as a formula. */
+export function hasProtectOption(helpText: string): boolean {
+  return hasOption(helpText, '--protect-formulas');
+}
+
 /** Tells whether a program can be asked to stop through its standard input. */
 export function hasStopOption(helpText: string): boolean {
   return hasOption(helpText, '--stop-on-stdin');

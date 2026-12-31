@@ -10,6 +10,8 @@ export interface OutputOptions {
   readonly format: SavedFormat;
   /** The most rows saved for each statement; without it, every row is saved. */
   readonly limit?: number | undefined;
+  /** Writes a ' before the texts that a spreadsheet would run as a formula. Only for CSV. */
+  readonly protectFormulas?: boolean;
 }
 
 /** The highest limit that the contract accepts. */
@@ -110,6 +112,12 @@ export function buildRunArguments(options: RunOptions): string[] {
         throw new RangeError('Invalid limit of rows');
       }
       args.push('--limit', output.limit.toString());
+    }
+    if (output.protectFormulas === true) {
+      if (output.format !== 'csv') {
+        throw new RangeError('Only a CSV can protect its formulas');
+      }
+      args.push('--protect-formulas');
     }
   }
   if (stopOnInput === true) {

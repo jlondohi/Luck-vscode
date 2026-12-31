@@ -33,6 +33,9 @@ export function activate(context: vscode.ExtensionContext): void {
     results,
     diagnostics,
     searchFolders: () => searchFolders(process.env, process.platform, homedir()),
-    downloadsFolder: () => path.join(homedir(), 'Downloads')
+    downloadsFolder: () => path.join(homedir(), 'Downloads'),
+    // With WSL, SSH or a container the file is not in the computer of the screen.
+    openWithSystem: (file) =>
+      vscode.env.remoteName === undefined ? vscode.env.openExternal(vscode.Uri.file(file)) : Promise.resolve(false)
   });
 }

@@ -468,7 +468,12 @@ describe('run of the active file', () => {
     editor.selection = new vscode.Selection(0, 0, 0, 0);
     const downloads = path.join(folder, 'Downloads');
     mkdirSync(downloads);
-    services = { ...services, downloadsFolder: () => downloads };
+    const opened: string[] = [];
+    services = {
+      ...services,
+      downloadsFolder: () => downloads,
+      openWithSystem: (file) => Promise.resolve(opened.push(file) > 0)
+    };
     finishWith(0, [{ output: 'rows-01.csv', rows: 1 }]);
     const messages = answerWith(undefined);
     await withWindow({ showInformationMessage: messages.dialog }, async () => {
@@ -477,16 +482,43 @@ describe('run of the active file', () => {
     const [run] = luck.runs;
     assert.ok(run);
     assert.equal(run.args.includes('--limit'), false);
+    assert.ok(run.args.includes('--protect-formulas'));
     assert.equal(valueOf(run.args, '--statements'), '1');
     const [name = '', ...others] = readdirSync(downloads);
     assert.match(name, /^\d{8}-\d{6}\.csv$/);
     assert.deepEqual(others, []);
     assert.equal(readFileSync(path.join(downloads, name), 'utf8'), 'id\n1\n');
+    assert.deepEqual(opened, [path.join(downloads, name)]);
     assert.equal(services.results.shown, undefined);
     const [text, ...buttons] = messages.calls[0] ?? [];
     assert.match(String(text), /^Saved 1 rows in .*\d{8}-\d{6}\.csv$/);
     assert.deepEqual(buttons, ['Open', 'Show in Folder']);
     assert.deepEqual(leftFiles(), []);
+  });
+
+  it('opens no file when LUCK cannot protect its texts, or when the user chose the place', async () => {
+    const editor = await openFile();
+    editor.selection = new vscode.Selection(0, 0, 0, 0);
+    const downloads = path.join(folder, 'Downloads');
+    mkdirSync(downloads);
+    const opened: string[] = [];
+    services = { ...services, downloadsFolder: () => downloads, openWithSystem: (file) => Promise.resolve(opened.push(file) > 0) };
+    finishWith(0, [{ output: 'rows-01.csv', rows: 1 }]);
+    const messages = answerWith(undefined);
+    const place = answerWith(vscode.Uri.file(path.join(folder, 'chosen.csv')));
+    await withWindow({ showSaveDialog: place.dialog, showInformationMessage: messages.dialog }, async () => {
+      assert.equal((await createRunner().saveStatement(undefined, true))?.kind, 'completed');
+      luck.help = luck.help.replace(' --protect-formulas', '');
+      const older = path.join(folder, 'older', path.basename(settings().get<string>('executablePath') ?? ''));
+      mkdirSync(path.dirname(older));
+      writeFileSync(older, '');
+      await settings().update('executablePath', older, vscode.ConfigurationTarget.Global);
+      assert.equal((await createRunner().saveStatement(undefined, false))?.kind, 'completed');
+    });
+    assert.equal(luck.runs.length, 2);
+    assert.ok(luck.runs.every(({ args }) => !args.includes('--protect-formulas')));
+    assert.deepEqual(opened, []);
+    assert.deepEqual(messages.calls.map((call) => call.slice(1)), [['Open', 'Show in Folder'], ['Open', 'Show in Folder']]);
   });
 
   it('asks where to save, and runs nothing without an answer or with another format', async () => {

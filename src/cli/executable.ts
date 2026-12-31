@@ -3,7 +3,8 @@ import * as path from 'node:path';
 import { parseProgramVersion, type ProgramVersion } from '../summary/programVersion';
 import { probeArguments, versionArguments } from './cliArguments';
 import {
-  decodeConsole, hasLimitOption, hasParameterOption, hasRequiredOptions, hasStatementOptions, hasStopOption, hasVersionOption
+  decodeConsole, hasLimitOption, hasParameterOption, hasProtectOption, hasRequiredOptions, hasStatementOptions, hasStopOption,
+  hasVersionOption
 } from './cliOutput';
 import type { CliExit, CliRunner } from './cliRunner';
 
@@ -23,6 +24,8 @@ export interface ProgramFeatures {
   readonly canListParameters: boolean;
   /** Whether it can list and review the statements of a file, and run only some. */
   readonly canChooseStatements: boolean;
+  /** Whether it can protect the texts of a CSV that a spreadsheet would run as a formula. */
+  readonly canProtectFormulas: boolean;
 }
 
 /** What a program tells about itself. */
@@ -36,7 +39,9 @@ export interface ProgramProbe {
 /** The contract that this version of the extension knows. Another major number changes what it already has. */
 const contractMajor = 1;
 
-const noFeatures: ProgramFeatures = { canLimit: false, canStop: false, canListParameters: false, canChooseStatements: false };
+const noFeatures: ProgramFeatures = {
+  canLimit: false, canStop: false, canListParameters: false, canChooseStatements: false, canProtectFormulas: false
+};
 
 const probeTimeoutMs = 60_000;
 
@@ -113,7 +118,7 @@ export async function probeExecutable(executable: string, runner: CliRunner): Pr
     const problem = exit.code === 0 && hasRequiredOptions(help) ? undefined : 'not-supported';
     const features = {
       canLimit: hasLimitOption(help), canStop: hasStopOption(help), canListParameters: hasParameterOption(help),
-      canChooseStatements: hasStatementOptions(help)
+      canChooseStatements: hasStatementOptions(help), canProtectFormulas: hasProtectOption(help)
     };
     return { problem, features, version };
   } catch {

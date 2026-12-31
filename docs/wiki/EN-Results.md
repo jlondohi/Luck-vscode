@@ -25,13 +25,14 @@ When a column has numbers with too many digits, or values that are not numbers, 
 
 | Key | Command | What it does |
 |---|---|---|
-| `F5` | **LUCK: Save Query to a File** | Saves the query of the cursor as CSV in your Downloads folder |
+| `F5` | **LUCK: Save Query to a File** | Saves the query of the cursor as CSV in your Downloads folder, and opens it |
 | `Shift+F5` | **LUCK: Save Query to a File As...** | Asks for the place and the format: CSV, Parquet or NDJSON |
 
-Both run the query, save **all** its rows, whatever the limit of the table, and do not show them. A message tells where the file is, with buttons to open it or to show its folder.
+Both run the query, save **all** its rows, whatever the limit of the table, and do not show them. A message tells where the file is, with buttons to open it in VS Code or to show its folder.
 
 - The name is the date and the time, as in LUCK: `20260102-030405.csv`. `Shift+F5` proposes it, and you can change it.
 - `F5` never replaces a file: if the name exists, it adds a number, such as `20260102-030405-2.csv`.
+- With LUCK 1.4.0 or later, `F5` opens the file with the program of your system for CSV, usually a spreadsheet. A text that it could run as a formula, such as `=1+1`, gets a `'` before. `Shift+F5` writes the values as they are, and opens nothing.
 - The CSV is separated by `;` where the system writes decimals with a comma, and by `,` otherwise.
 - LUCK reads the whole result in memory before it writes the file, so a very large one needs enough memory.
 

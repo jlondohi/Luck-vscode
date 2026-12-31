@@ -7,6 +7,15 @@ const sqlFile = path.join(folder, 'my report.sql');
 const summaryFile = path.join(folder, 'summary.json');
 
 describe('buildRunArguments', () => {
+  it('protects the formulas of a CSV only when it is asked', () => {
+    const argumentsOf = (output: object) =>
+      buildRunArguments({ sqlFile, dataSource: 'A', summaryFile, output: { folder, format: 'csv', ...output } });
+    assert.ok(argumentsOf({ protectFormulas: true }).includes('--protect-formulas'));
+    assert.ok(!argumentsOf({}).includes('--protect-formulas'));
+    assert.ok(!argumentsOf({ protectFormulas: false }).includes('--protect-formulas'));
+    assert.throws(() => argumentsOf({ format: 'parquet', protectFormulas: true }), RangeError);
+  });
+
   it('keeps spaces and Unicode inside one argument', () => {
     assert.deepEqual(buildRunArguments({ sqlFile, dataSource: 'Año 1', summaryFile }), [
       '--silent', '--path', sqlFile, '--dsn=Año 1', '--summary', summaryFile

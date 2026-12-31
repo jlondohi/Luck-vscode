@@ -25,13 +25,14 @@ Cuando una columna tiene números con demasiados dígitos, o valores que no son 
 
 | Tecla | Comando | Qué hace |
 |---|---|---|
-| `F5` | **LUCK: Guardar la consulta en un archivo** | Guarda la consulta del cursor como CSV en tu carpeta de Descargas |
+| `F5` | **LUCK: Guardar la consulta en un archivo** | Guarda la consulta del cursor como CSV en tu carpeta de Descargas, y lo abre |
 | `Shift+F5` | **LUCK: Guardar la consulta en un archivo como...** | Pregunta el lugar y el formato: CSV, Parquet o NDJSON |
 
-Las dos ejecutan la consulta, guardan **todas** sus filas, sea cual sea el límite de la tabla, y no las muestran. Un mensaje dice dónde está el archivo, con botones para abrirlo o mostrar su carpeta.
+Las dos ejecutan la consulta, guardan **todas** sus filas, sea cual sea el límite de la tabla, y no las muestran. Un mensaje dice dónde está el archivo, con botones para abrirlo en VS Code o mostrar su carpeta.
 
 - El nombre es la fecha y la hora, como en LUCK: `20260102-030405.csv`. `Shift+F5` lo propone, y puedes cambiarlo.
 - `F5` nunca reemplaza un archivo: si el nombre existe, añade un número, como `20260102-030405-2.csv`.
+- Con LUCK 1.4.0 o posterior, `F5` abre el archivo con el programa de tu sistema para CSV, normalmente una hoja de cálculo. Un texto que ese programa podría ejecutar como fórmula, como `=1+1`, lleva un `'` delante. `Shift+F5` escribe los valores tal como son y no abre nada.
 - El CSV se separa con `;` si el sistema escribe los decimales con coma, y con `,` en otro caso.
 - LUCK lee todo el resultado en memoria antes de escribir el archivo, así que uno muy grande necesita memoria suficiente.
 
